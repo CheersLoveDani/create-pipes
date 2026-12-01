@@ -9,6 +9,8 @@ import io.github.cheerslovedani.createpipes.block.ItemPipeBlock;
 import io.github.cheerslovedani.createpipes.blockentity.DiamondPipeBlockEntity;
 import io.github.cheerslovedani.createpipes.blockentity.ExtractionPipeBlockEntity;
 import io.github.cheerslovedani.createpipes.logic.FilterMode;
+import io.github.cheerslovedani.createpipes.menu.DiamondPipeMenu;
+import io.github.cheerslovedani.createpipes.menu.EmeraldPipeMenu;
 import io.github.cheerslovedani.createpipes.logic.SpeedRules;
 import io.github.cheerslovedani.createpipes.pipe.PipeHost;
 import io.github.cheerslovedani.createpipes.pipe.PipeTicker;
@@ -16,18 +18,22 @@ import io.github.cheerslovedani.createpipes.pipe.PipeTransport;
 import io.github.cheerslovedani.createpipes.pipe.PipeType;
 import io.github.cheerslovedani.createpipes.pipe.TravellingItem;
 import io.github.cheerslovedani.createpipes.registry.ModBlocks;
+import io.github.cheerslovedani.createpipes.registry.ModMenus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HopperBlock;
@@ -478,6 +484,54 @@ public final class PipeGameTests {
         helper.assertTrue(restored.colour == item.colour, "same colour");
         helper.assertTrue(restored.input == Direction.WEST && restored.output == Direction.EAST, "same route");
         helper.assertTrue(restored.speed == item.speed, "same speed");
+        helper.succeed();
+    }
+
+    // ------------------------------------------------------------------ filter screens
+
+    @GameTest(template = EMPTY)
+    public static void diamondPipeFilterMenuUsesGhostItems(GameTestHelper helper) {
+        pipe(helper, at(2, 2), PipeType.DIAMOND);
+        // A stand-in player that is not added to the level (Create cannot send packets to mock players).
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        DiamondPipeMenu menu = new DiamondPipeMenu(ModMenus.DIAMOND_PIPE.get(), 1, player.getInventory(),
+                helper.<DiamondPipeBlockEntity>getBlockEntity(at(2, 2)));
+        DiamondPipeBlockEntity diamond = helper.getBlockEntity(at(2, 2));
+
+        menu.setCarried(new ItemStack(Items.DIAMOND, 32));
+        menu.clicked(10, 0, ClickType.PICKUP, player);
+        helper.assertTrue(diamond.filters().getStackInSlot(10).is(Items.DIAMOND), "clicking sets the filter");
+        helper.assertTrue(diamond.filters().getStackInSlot(10).getCount() == 1, "filters hold a single ghost item");
+        helper.assertTrue(menu.getCarried().getCount() == 32, "the held stack is not consumed");
+
+        menu.setCarried(ItemStack.EMPTY);
+        menu.clicked(10, 0, ClickType.PICKUP, player);
+        helper.assertTrue(diamond.filters().getStackInSlot(10).isEmpty(), "clicking empty-handed clears it");
+        helper.assertTrue(menu.getCarried().isEmpty(), "nothing can be taken out of a filter");
+
+        player.getInventory().setItem(9, new ItemStack(Items.EMERALD, 5));
+        menu.quickMoveStack(player, 54); // first player inventory slot after the 54 filters
+        helper.assertTrue(diamond.filters().getStackInSlot(0).is(Items.EMERALD), "shift-click adds a filter");
+        helper.assertTrue(player.getInventory().getItem(9).getCount() == 5, "and keeps the items");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void emeraldPipeMenuCyclesModesAndWoodenPipeHasNoMenu(GameTestHelper helper) {
+        kineticPipe(helper, at(2, 2), PipeType.EMERALD, Direction.EAST);
+        kineticPipe(helper, at(5, 2), PipeType.WOODEN, Direction.EAST);
+        ExtractionPipeBlockEntity wooden = helper.getBlockEntity(at(5, 2));
+        ExtractionPipeBlockEntity emerald = helper.getBlockEntity(at(2, 2));
+        helper.assertTrue(!wooden.hasFilter(), "wooden pipes have no filter screen");
+        helper.assertTrue(emerald.hasFilter(), "emerald pipes do");
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        EmeraldPipeMenu menu = (EmeraldPipeMenu) emerald.menuProvider().createMenu(1, player.getInventory(), player);
+        helper.assertTrue(menu.mode() == FilterMode.WHITELIST, "default mode");
+        menu.clickMenuButton(player, EmeraldPipeMenu.BUTTON_NEXT_MODE);
+        helper.assertTrue(emerald.mode() == FilterMode.BLACKLIST && menu.mode() == FilterMode.BLACKLIST, "blacklist");
+        menu.clickMenuButton(player, EmeraldPipeMenu.BUTTON_NEXT_MODE);
+        menu.clickMenuButton(player, EmeraldPipeMenu.BUTTON_NEXT_MODE);
+        helper.assertTrue(emerald.mode() == FilterMode.WHITELIST, "modes wrap round");
         helper.succeed();
     }
 

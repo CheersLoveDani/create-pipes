@@ -115,22 +115,6 @@ def band_texture():
     return image
 
 
-def gear_texture():
-    rng = random.Random("gear")
-    image = Image.new("RGBA", (16, 16), CLEAR)
-    px = image.load()
-    for y in range(16):
-        for x in range(16):
-            grain = 1.0 + 0.06 * ((x + y // 3) % 4 == 0) - 0.08 * (y % 4 == 3)
-            px[x, y] = shade((148, 108, 70), grain, 6, rng)
-    for i in range(16):
-        px[i, 0] = px[0, i] = shade((148, 108, 70), 0.62)
-        px[i, 15] = px[15, i] = shade((148, 108, 70), 0.62)
-    for x, y in ((3, 3), (12, 3), (3, 12), (12, 12)):
-        px[x, y] = shade(ANDESITE, 1.0)
-    return image
-
-
 def icon():
     """Mod logo: a wooden pipe with its gear, drawn at 16x16 and scaled up."""
     rng = random.Random("icon")
@@ -170,7 +154,6 @@ def main():
         pipe_texture("diamond_" + side, MATERIALS["diamond"][0], 12, band=(colour, (0, 1, 2, 13, 14, 15))).save(
             BLOCK / f"diamond_pipe_{side}.png")
     band_texture().save(BLOCK / "pipe_band.png")
-    gear_texture().save(BLOCK / "gear.png")
     icon().save(ROOT / "src/main/resources/icon.png")
     print("textures written to", BLOCK)
 

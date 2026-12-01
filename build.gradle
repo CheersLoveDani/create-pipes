@@ -25,7 +25,10 @@ repositories {
     mavenCentral()
 }
 
-sourceSets.main.resources { srcDir 'src/generated/resources' }
+sourceSets.main.resources {
+    srcDir 'src/generated/resources'
+    exclude '.cache/**' // data generator bookkeeping, not part of the mod
+}
 
 neoForge {
     version = project.neo_version
@@ -38,6 +41,10 @@ neoForge {
     runs {
         client {
             client()
+            // gradlew runClient -PquickPlay=<world folder> opens that single-player world directly.
+            if (project.hasProperty('quickPlay')) {
+                programArguments.addAll '--quickPlaySingleplayer', project.property('quickPlay').toString()
+            }
         }
         server {
             server()

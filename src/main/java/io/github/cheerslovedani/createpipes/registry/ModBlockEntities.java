@@ -32,14 +32,14 @@ public final class ModBlockEntities {
 
     public static final BlockEntityEntry<ExtractionPipeBlockEntity> EXTRACTION_PIPE = REGISTRATE
             .blockEntity("extraction_pipe", ExtractionPipeBlockEntity::new)
-            .visual(() -> SingleAxisRotatingVisual.of(ModPartialModels.GEAR), false)
+            .visual(() -> SingleAxisRotatingVisual.of(ModPartialModels.COG), false)
             .validBlocks(ModBlocks.get(PipeType.WOODEN), ModBlocks.get(PipeType.EMERALD))
             .renderer(() -> KineticPipeRenderer::new)
             .register();
 
     public static final BlockEntityEntry<ObsidianPipeBlockEntity> OBSIDIAN_PIPE = REGISTRATE
             .blockEntity("obsidian_pipe", ObsidianPipeBlockEntity::new)
-            .visual(() -> SingleAxisRotatingVisual.of(ModPartialModels.GEAR), false)
+            .visual(() -> SingleAxisRotatingVisual.of(ModPartialModels.COG), false)
             .validBlocks(ModBlocks.get(PipeType.OBSIDIAN))
             .renderer(() -> KineticPipeRenderer::new)
             .register();

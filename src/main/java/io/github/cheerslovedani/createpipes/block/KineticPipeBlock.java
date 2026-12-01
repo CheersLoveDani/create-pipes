@@ -103,9 +103,9 @@ public class KineticPipeBlock extends ItemPipeBlock implements ICogWheel {
         VoxelShape shape = SHAPES[axis.ordinal()][mask];
         if (shape == null) {
             VoxelShape gear = switch (axis) {
-                case X -> Block.box(6, 1, 1, 10, 15, 15);
-                case Y -> Block.box(1, 6, 1, 15, 10, 15);
-                case Z -> Block.box(1, 1, 6, 15, 15, 10);
+                case X -> Block.box(6, 0, 0, 10, 16, 16);
+                case Y -> Block.box(0, 6, 0, 16, 10, 16);
+                case Z -> Block.box(0, 0, 6, 16, 16, 10);
             };
             SHAPES[axis.ordinal()][mask] = shape = Shapes.or(shape(mask), gear).optimize();
         }
