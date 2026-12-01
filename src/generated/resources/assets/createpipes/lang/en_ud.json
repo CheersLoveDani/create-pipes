@@ -55,6 +55,7 @@
   "block.createpipes.wooden_pipe.tooltip.behaviour1": "˙sǝdıd pןɐɹǝɯǝ ɹo uǝpooʍ ɹǝɥʇo oʇ ʇɔǝuuoɔ ʇou sǝoᗡ ˙spuǝ dɐʍs oʇ ‾ɥɔuǝɹM‾ ɐ ǝs∩ ˙‾ɹǝʇsɐɟ‾ ɯǝɥʇ sǝɥɔunɐן puɐ ǝʞoɹʇs ɹǝd ‾sɯǝʇı ǝɹoɯ‾ sןןnd ‾uoıʇɐʇoɹ ɹǝʇsɐℲ‾",
   "block.createpipes.wooden_pipe.tooltip.condition1": "uoıʇɐʇoᴚ ʎq pǝɹǝʍoԀ uǝɥM",
   "block.createpipes.wooden_pipe.tooltip.summary": "˙ǝuıן ǝɥʇ uʍop ɯǝɥʇ spuǝs puɐ ‾puǝ pǝpuɐq‾ sʇı ʇɐ ʎɹoʇuǝʌuı ǝɥʇ ɟo ʇno sɯǝʇı sןןnԀ",
+  "config.jade.plugin_createpipes.pipe_contents": "sʇuǝʇuoɔ ǝdıԀ",
   "createpipes.goggles.extraction": ":uoıʇɔɐɹʇxƎ",
   "createpipes.goggles.extraction_rate": "s/sɯǝʇı %1$s",
   "createpipes.goggles.items": "sɯǝʇı %1$s",
@@ -76,5 +77,6 @@
   "createpipes.gui.side.south": "ɥʇnoS",
   "createpipes.gui.side.up": "d∩",
   "createpipes.gui.side.west": "ʇsǝM",
+  "createpipes.jade.contents": "sʞɔɐʇs %2$s uı sɯǝʇı %1$s buıʎɹɹɐƆ",
   "itemGroup.createpipes": "sǝdıԀ ǝʇɐǝɹƆ"
 }

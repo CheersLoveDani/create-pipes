@@ -22,6 +22,8 @@ public final class ModLang {
         add("createpipes.goggles.pipe_contents", "Pipe Contents:");
         add("createpipes.goggles.items", "%1$s items");
         add("createpipes.goggles.speed", "up to %1$s blocks/s");
+        add("createpipes.jade.contents", "Carrying %1$s items in %2$s stacks");
+        add("config.jade.plugin_createpipes.pipe_contents", "Pipe contents");
         add("createpipes.goggles.extraction", "Extraction:");
         add("createpipes.goggles.extraction_rate", "%1$s items/s");
         add("createpipes.goggles.launch_speed", "launched at %1$s blocks/s");

@@ -55,6 +55,7 @@
   "block.createpipes.wooden_pipe.tooltip.behaviour1": "_Faster rotation_ pulls _more items_ per stroke and launches them _faster_. Use a _Wrench_ to swap ends. Does not connect to other wooden or emerald pipes.",
   "block.createpipes.wooden_pipe.tooltip.condition1": "When Powered by Rotation",
   "block.createpipes.wooden_pipe.tooltip.summary": "Pulls items out of the inventory at its _banded end_ and sends them down the line.",
+  "config.jade.plugin_createpipes.pipe_contents": "Pipe contents",
   "createpipes.goggles.extraction": "Extraction:",
   "createpipes.goggles.extraction_rate": "%1$s items/s",
   "createpipes.goggles.items": "%1$s items",
@@ -76,5 +77,6 @@
   "createpipes.gui.side.south": "South",
   "createpipes.gui.side.up": "Up",
   "createpipes.gui.side.west": "West",
+  "createpipes.jade.contents": "Carrying %1$s items in %2$s stacks",
   "itemGroup.createpipes": "Create Pipes"
 }

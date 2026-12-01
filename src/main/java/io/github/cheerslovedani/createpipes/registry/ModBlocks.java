@@ -60,6 +60,7 @@ public final class ModBlocks {
                         .isViewBlocking((state, level, pos) -> false))
                 .tag(type == PipeType.WOODEN ? BlockTags.MINEABLE_WITH_AXE : BlockTags.MINEABLE_WITH_PICKAXE)
                 .tag(ModTags.PIPES)
+                .transform(builder -> type.isKinetic() ? builder.tag(ModTags.CARRY_ON_BLACKLIST) : builder)
                 .blockstate((context, provider) -> PipeModels.blockstate(type, context, provider))
                 .recipe((context, provider) -> PipeRecipes.build(type, context, provider))
                 .onRegister(block -> {

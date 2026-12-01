@@ -35,17 +35,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 public class ExtractionPipeBlockEntity extends KineticPipeBlockEntity {
     public static final int FILTER_SLOTS = 9;
 
-    private final ItemStackHandler filters = new ItemStackHandler(FILTER_SLOTS) {
-        @Override
-        protected void onContentsChanged(int slot) {
-            setChanged();
-        }
-
-        @Override
-        public int getSlotLimit(int slot) {
-            return 1;
-        }
-    };
+    private final PipeFilters filters = new PipeFilters(FILTER_SLOTS, this::setChanged);
     private FilterMode mode = FilterMode.WHITELIST;
     private int roundRobinSlot;
 
@@ -57,7 +47,7 @@ public class ExtractionPipeBlockEntity extends KineticPipeBlockEntity {
         return pipeType() == PipeType.EMERALD;
     }
 
-    public ItemStackHandler filters() {
+    public PipeFilters filters() {
         return filters;
     }
 
@@ -97,20 +87,18 @@ public class ExtractionPipeBlockEntity extends KineticPipeBlockEntity {
     /** @return false if the inventory holds nothing this pipe may take */
     private boolean pull(IItemHandler source, Direction facing, float rpm) {
         boolean roundRobin = hasFilter() && mode == FilterMode.ROUND_ROBIN;
-        ItemStack wanted = ItemStack.EMPTY;
         if (roundRobin) {
             roundRobinSlot = nextFilterSlot(roundRobinSlot);
             if (roundRobinSlot < 0) {
                 roundRobinSlot = 0;
                 return false;
             }
-            wanted = filters.getStackInSlot(roundRobinSlot);
         }
         for (int slot = 0; slot < source.getSlots(); slot++) {
             ItemStack available = source.extractItem(slot, 64, true);
             if (available.isEmpty())
                 continue;
-            if (roundRobin ? !ItemStack.isSameItem(available, wanted) : !passesFilter(available))
+            if (roundRobin ? !filters.matches(roundRobinSlot, available, level) : !passesFilter(available))
                 continue;
             int amount = battery.itemsToPull(roundRobin ? 1 : available.getCount());
             if (amount <= 0)
@@ -142,9 +130,7 @@ public class ExtractionPipeBlockEntity extends KineticPipeBlockEntity {
     private boolean passesFilter(ItemStack stack) {
         if (!hasFilter())
             return true;
-        boolean listed = false;
-        for (int i = 0; i < FILTER_SLOTS && !listed; i++)
-            listed = ItemStack.isSameItem(filters.getStackInSlot(i), stack);
+        boolean listed = filters.anyMatches(0, FILTER_SLOTS, stack, level);
         return (mode == FilterMode.BLACKLIST) != listed;
     }
 

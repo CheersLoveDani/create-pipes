@@ -25,18 +25,10 @@ public class DiamondPipeBlockEntity extends PipeBlockEntity implements MenuProvi
     public static final int SLOTS_PER_SIDE = 9;
 
     /** Slot index = side (down, up, north, south, west, east) * 9 + column. */
-    private final ItemStackHandler filters = new ItemStackHandler(6 * SLOTS_PER_SIDE) {
-        @Override
-        protected void onContentsChanged(int slot) {
-            updateUnfilteredSides();
-            setChanged();
-        }
-
-        @Override
-        public int getSlotLimit(int slot) {
-            return 1;
-        }
-    };
+    private final PipeFilters filters = new PipeFilters(6 * SLOTS_PER_SIDE, () -> {
+        updateUnfilteredSides();
+        setChanged();
+    });
     /** Sides with no filter at all (bit per direction); kept up to date so routing stays cheap. */
     private int unfilteredSides = Routing.ALL_SIDES;
 
@@ -44,7 +36,7 @@ public class DiamondPipeBlockEntity extends PipeBlockEntity implements MenuProvi
         super(type, pos, state);
     }
 
-    public ItemStackHandler filters() {
+    public PipeFilters filters() {
         return filters;
     }
 
@@ -67,12 +59,8 @@ public class DiamondPipeBlockEntity extends PipeBlockEntity implements MenuProvi
         for (int side = 0; side < 6; side++) {
             if ((filtered & (1 << side)) == 0)
                 continue;
-            for (int i = 0; i < SLOTS_PER_SIDE; i++) {
-                if (ItemStack.isSameItem(filters.getStackInSlot(side * SLOTS_PER_SIDE + i), item.stack)) {
-                    matching |= 1 << side;
-                    break;
-                }
-            }
+            if (filters.anyMatches(side * SLOTS_PER_SIDE, (side + 1) * SLOTS_PER_SIDE, item.stack, level))
+                matching |= 1 << side;
         }
         return Routing.diamond(candidates, matching, unfilteredSides);
     }

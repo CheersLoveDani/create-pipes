@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0
+
+- Create's List, Attribute and Package Filters can be placed in diamond and emerald pipe filter slots.
+- JEI: drag items from the item list into filter slots.
+- Jade: shows how many items a pipe is carrying.
+- Inventory Profiles Next and Mouse Tweaks no longer touch filter slots (the sort key could scramble them).
+- Carry On cannot pick up powered pipes.
+- Tests against Create's vaults, depots and chutes.
+
 ## 0.1.2
 
 - Fixed: on clients, an item entering an inventory stayed visible at the end of the pipe for up to a second.

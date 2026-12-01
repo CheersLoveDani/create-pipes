@@ -8,6 +8,7 @@ import com.simibubi.create.foundation.item.TooltipModifier;
 import io.github.cheerslovedani.createpipes.client.CreatePipesClient;
 import io.github.cheerslovedani.createpipes.config.PipesConfig;
 import io.github.cheerslovedani.createpipes.net.ClientPayloads;
+import io.github.cheerslovedani.createpipes.net.GhostSlotPayload;
 import io.github.cheerslovedani.createpipes.net.PipeItemsPayload;
 import io.github.cheerslovedani.createpipes.pipe.PipeTicker;
 import io.github.cheerslovedani.createpipes.registry.ModBlockEntities;
@@ -72,8 +73,10 @@ public final class CreatePipes {
     }
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToClient(PipeItemsPayload.TYPE, PipeItemsPayload.STREAM_CODEC,
-                (payload, context) -> ClientPayloads.handle(payload, context));
+        event.registrar("1")
+                .playToClient(PipeItemsPayload.TYPE, PipeItemsPayload.STREAM_CODEC,
+                        (payload, context) -> ClientPayloads.handle(payload, context))
+                .playToServer(GhostSlotPayload.TYPE, GhostSlotPayload.STREAM_CODEC, GhostSlotPayload::handle);
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {

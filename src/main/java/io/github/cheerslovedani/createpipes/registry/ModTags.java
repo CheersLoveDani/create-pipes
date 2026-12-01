@@ -11,6 +11,10 @@ public final class ModTags {
     public static final TagKey<Block> PIPES = TagKey.create(Registries.BLOCK, CreatePipes.asResource("pipes"));
     public static final TagKey<Item> PIPE_ITEMS = TagKey.create(Registries.ITEM, CreatePipes.asResource("pipes"));
 
+    /** Carry On must not pick these up: a carried kinetic block keeps stale rotation data. */
+    public static final TagKey<Block> CARRY_ON_BLACKLIST = TagKey.create(Registries.BLOCK,
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("carryon", "block_blacklist"));
+
     private ModTags() {
     }
 }

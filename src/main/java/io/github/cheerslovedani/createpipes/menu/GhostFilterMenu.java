@@ -1,5 +1,7 @@
 package io.github.cheerslovedani.createpipes.menu;
 
+import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
+
 import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
@@ -18,6 +20,7 @@ import net.neoforged.neoforge.items.SlotItemHandler;
  * A menu whose own slots are filters: clicking one with an item stores a single-item copy and
  * clicking it empty-handed clears it. No real item ever enters or leaves a filter slot.
  */
+@IPNPlayerSideOnly
 public abstract class GhostFilterMenu extends AbstractContainerMenu {
     protected final IItemHandlerModifiable filters;
     @Nullable
@@ -51,6 +54,16 @@ public abstract class GhostFilterMenu extends AbstractContainerMenu {
             addSlot(new Slot(inventory, column, left + column * 18, top + 58));
     }
 
+    public int ghostSlotCount() {
+        return ghostSlots;
+    }
+
+    /** Sets a filter directly, for items that are not in the player's hand (recipe viewers). */
+    public void setGhost(int slot, ItemStack stack) {
+        if (slot >= 0 && slot < ghostSlots)
+            filters.setStackInSlot(slot, stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1));
+    }
+
     public BlockPos pos() {
         return pos;
     }
@@ -78,7 +91,7 @@ public abstract class GhostFilterMenu extends AbstractContainerMenu {
         if (stack.isEmpty())
             return ItemStack.EMPTY;
         for (int i = 0; i < ghostSlots; i++)
-            if (ItemStack.isSameItem(filters.getStackInSlot(i), stack))
+            if (ItemStack.isSameItemSameComponents(filters.getStackInSlot(i), stack))
                 return ItemStack.EMPTY;
         for (int i = 0; i < ghostSlots; i++) {
             if (filters.getStackInSlot(i).isEmpty()) {
