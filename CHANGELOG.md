@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+- Fixed: on clients, an item entering an inventory stayed visible at the end of the pipe for up to a second.
+- Checked on a dedicated server with two players, with Sodium, Iris and shaders, and alongside a 100-mod pack.
+- New soak test: a closed loop running for twenty minutes of game time.
+
 ## 0.1.1
 
 - Wooden and emerald pipes no longer pull items when nothing is attached behind them.

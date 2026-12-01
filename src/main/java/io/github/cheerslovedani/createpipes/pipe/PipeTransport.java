@@ -206,8 +206,10 @@ public final class PipeTransport {
             if (item.progress < 1f)
                 continue;
             if (client) {
+                // Into a pipe: wait for the message that the next segment took over (or that the
+                // item bounced). Into anything else no message follows, so the item is gone now.
                 item.progress = 1f;
-                if (++item.waitTicks > CLIENT_GRACE_TICKS)
+                if (++item.waitTicks > CLIENT_GRACE_TICKS || !handsOverToPipe(item, level))
                     remove(i, level, true);
             } else if (arrive(item, level)) {
                 remove(i, level, false);
@@ -215,6 +217,11 @@ public final class PipeTransport {
                 item.progress = 1f; // held: the next chunk is not loaded yet
             }
         }
+    }
+
+    private boolean handsOverToPipe(TravellingItem item, Level level) {
+        return item.output != null
+                && level.getBlockEntity(be.getBlockPos().relative(item.output)) instanceof PipeHost;
     }
 
     private void remove(int index, Level level, boolean client) {

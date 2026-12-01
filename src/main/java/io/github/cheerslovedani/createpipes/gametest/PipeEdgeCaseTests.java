@@ -541,6 +541,35 @@ public final class PipeEdgeCaseTests {
         helper.succeed();
     }
 
+    /** Runs the client half of the movement code, which has no server to hand items over to. */
+    @GameTest(template = EMPTY)
+    public static void clientDropsItemsAtInventoriesAtOnceButWaitsForPipes(GameTestHelper helper) {
+        pipe(helper, at(1, 2), PipeType.COBBLESTONE);
+        barrel(helper, at(2, 2));
+        pipe(helper, at(5, 2), PipeType.COBBLESTONE);
+        pipe(helper, at(6, 2), PipeType.COBBLESTONE);
+        PipeTransport intoBarrel = transport(helper, at(1, 2));
+        PipeTransport intoPipe = transport(helper, at(5, 2));
+        insert(helper, at(1, 2), Direction.WEST, new ItemStack(Items.REDSTONE));
+        insert(helper, at(5, 2), Direction.WEST, new ItemStack(Items.REDSTONE));
+        long time = helper.getLevel().getGameTime();
+        for (int i = 1; i <= 6; i++) {
+            intoBarrel.tick(time + i, true);
+            intoPipe.tick(time + i, true);
+        }
+        helper.assertTrue(intoBarrel.items().size() == 1 && intoPipe.items().size() == 1, "still travelling");
+        for (int i = 7; i <= 10; i++) {
+            intoBarrel.tick(time + i, true);
+            intoPipe.tick(time + i, true);
+        }
+        helper.assertTrue(intoBarrel.isEmpty(), "an item entering an inventory disappears at once");
+        helper.assertTrue(intoPipe.items().size() == 1, "an item entering a pipe waits for the hand-over");
+        for (int i = 11; i <= 40; i++)
+            intoPipe.tick(time + i, true);
+        helper.assertTrue(intoPipe.isEmpty(), "but not for ever");
+        helper.succeed();
+    }
+
     // ------------------------------------------------------------------ settings (own batch: they are global)
 
     @BeforeBatch(batch = "settings")
@@ -608,6 +637,74 @@ public final class PipeEdgeCaseTests {
             int dropped = onGround(helper, Items.REDSTONE);
             helper.assertTrue(delivered + dropped == 12 && delivered >= 2,
                     "all 12 accounted for: " + delivered + " delivered, " + dropped + " dropped");
+        });
+    }
+
+    // ------------------------------------------------------------------ long running
+
+    /**
+     * Twenty minutes of game time of two powered pipes pumping the same items round a closed loop
+     * between two barrels. Nothing may be lost, duplicated or left behind in the ticker.
+     */
+    @GameTest(template = EMPTY, timeoutTicks = 24_200, batch = "soak")
+    public static void closedLoopRunsForTwentyMinutesWithoutLosingAnything(GameTestHelper helper) {
+        floor(helper, 0, 8);
+        barrel(helper, at(1, 2), new ItemStack(Items.REDSTONE, 64), new ItemStack(Items.COAL, 64),
+                new ItemStack(Items.FLINT, 64), new ItemStack(Items.DIAMOND_SWORD), new ItemStack(Items.LAPIS_LAZULI, 64));
+        barrel(helper, at(5, 2));
+        // Out: barrel A <- wooden - gold - cobblestone -> barrel B
+        kineticPipe(helper, at(2, 2), PipeType.WOODEN, Direction.WEST);
+        pipe(helper, at(4, 2), PipeType.COBBLESTONE);
+        pipe(helper, at(3, 2), PipeType.GOLD);
+        kineticPipe(helper, at(2, 2), PipeType.WOODEN, Direction.WEST);
+        power(helper, at(2, 2), 128);
+        // Back: barrel B <- wooden, then round the south side to barrel A
+        List<BlockPos> back = List.of(at(5, 4), at(4, 4), at(3, 4), at(2, 4), at(1, 4), at(1, 3));
+        kineticPipe(helper, at(5, 3), PipeType.WOODEN, Direction.NORTH);
+        for (int pass = 0; pass < 2; pass++)
+            for (BlockPos pos : back)
+                pipe(helper, pos, PipeType.QUARTZ);
+        kineticPipe(helper, at(5, 3), PipeType.WOODEN, Direction.NORTH);
+        helper.setBlock(at(5, 3).above(), com.simibubi.create.AllBlocks.COGWHEEL.getDefaultState().setValue(
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS, Direction.Axis.Z));
+        BlockPos motor = at(5, 2).above();
+        helper.setBlock(motor, com.simibubi.create.AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, Direction.SOUTH));
+        helper.runAfterDelay(2, () -> helper.<com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity>
+                getBlockEntity(motor).generatedSpeed.setValue(200));
+
+        List<BlockPos> pipes = new ArrayList<>(back);
+        pipes.addAll(List.of(at(2, 2), at(3, 2), at(4, 2), at(5, 3)));
+        Item[] kinds = {Items.REDSTONE, Items.COAL, Items.FLINT, Items.DIAMOND_SWORD, Items.LAPIS_LAZULI};
+        int[] expected = {64, 64, 64, 1, 64};
+        int[] arrivedAtB = {0};
+        Runnable check = () -> {
+            for (int i = 0; i < kinds.length; i++) {
+                int found = count(helper, at(1, 2), kinds[i]) + count(helper, at(5, 2), kinds[i])
+                        + onGround(helper, kinds[i]);
+                for (BlockPos pos : pipes)
+                    for (TravellingItem item : transport(helper, pos).items())
+                        if (item.stack.is(kinds[i]))
+                            found += item.stack.getCount();
+                helper.assertTrue(found == expected[i], "tick " + helper.getTick() + ": " + kinds[i] + " expected "
+                        + expected[i] + ", found " + found);
+                helper.assertTrue(onGround(helper, kinds[i]) == 0, "nothing may spill from a working loop");
+            }
+            List<PipeTransport> active = io.github.cheerslovedani.createpipes.pipe.PipeTicker.active(helper.getLevel());
+            helper.assertTrue(new java.util.HashSet<>(active).size() == active.size(), "a pipe is ticked twice");
+            for (BlockPos pos : pipes)
+                helper.assertTrue(transport(helper, pos).items().size() <= 16, "items are piling up in " + pos);
+        };
+        helper.onEachTick(() -> {
+            if (count(helper, at(5, 2), Items.REDSTONE) > 0)
+                arrivedAtB[0]++;
+            if (helper.getTick() % 500 == 0)
+                check.run();
+        });
+        helper.runAtTickTime(24_000, () -> {
+            check.run();
+            helper.assertTrue(arrivedAtB[0] > 100, "items should keep going round, seen at B " + arrivedAtB[0]);
+            helper.succeed();
         });
     }
 
