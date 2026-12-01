@@ -2,6 +2,25 @@
   "multipart": [
     {
       "apply": {
+        "model": "createpipes:block/emerald_pipe_sleeve",
+        "x": 90
+      },
+      "when": {
+        "down": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/emerald_pipe_cap",
+        "x": 90
+      },
+      "when": {
+        "down": "false",
+        "facing": "down|up"
+      }
+    },
+    {
+      "apply": {
         "model": "createpipes:block/emerald_pipe_arm_working",
         "x": 90
       },
@@ -29,6 +48,55 @@
     },
     {
       "apply": {
+        "model": "createpipes:block/pipe/collar_andesite",
+        "x": 90
+      },
+      "when": {
+        "facing": "down",
+        "tier": "andesite"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/collar_brass",
+        "x": 90
+      },
+      "when": {
+        "facing": "down",
+        "tier": "brass"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/collar_precision",
+        "x": 90
+      },
+      "when": {
+        "facing": "down",
+        "tier": "precision"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/emerald_pipe_sleeve",
+        "x": 270
+      },
+      "when": {
+        "up": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/emerald_pipe_cap",
+        "x": 270
+      },
+      "when": {
+        "facing": "up|down",
+        "up": "false"
+      }
+    },
+    {
+      "apply": {
         "model": "createpipes:block/emerald_pipe_arm_working",
         "x": 270
       },
@@ -52,6 +120,53 @@
       },
       "when": {
         "facing": "north|south|west|east"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/collar_andesite",
+        "x": 270
+      },
+      "when": {
+        "facing": "up",
+        "tier": "andesite"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/collar_brass",
+        "x": 270
+      },
+      "when": {
+        "facing": "up",
+        "tier": "brass"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/collar_precision",
+        "x": 270
+      },
+      "when": {
+        "facing": "up",
+        "tier": "precision"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/emerald_pipe_sleeve"
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/emerald_pipe_cap"
+      },
+      "when": {
+        "facing": "north|south",
+        "north": "false"
       }
     },
     {
@@ -80,6 +195,52 @@
     },
     {
       "apply": {
+        "model": "createpipes:block/pipe/collar_andesite"
+      },
+      "when": {
+        "facing": "north",
+        "tier": "andesite"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/collar_brass"
+      },
+      "when": {
+        "facing": "north",
+        "tier": "brass"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/collar_precision"
+      },
+      "when": {
+        "facing": "north",
+        "tier": "precision"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/emerald_pipe_sleeve",
+        "y": 180
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/emerald_pipe_cap",
+        "y": 180
+      },
+      "when": {
+        "facing": "south|north",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
         "model": "createpipes:block/emerald_pipe_arm_working",
         "y": 180
       },
@@ -107,6 +268,55 @@
     },
     {
       "apply": {
+        "model": "createpipes:block/pipe/collar_andesite",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tier": "andesite"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/collar_brass",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tier": "brass"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/collar_precision",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "tier": "precision"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/emerald_pipe_sleeve",
+        "y": 270
+      },
+      "when": {
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/emerald_pipe_cap",
+        "y": 270
+      },
+      "when": {
+        "facing": "west|east",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
         "model": "createpipes:block/emerald_pipe_arm_working",
         "y": 270
       },
@@ -134,6 +344,55 @@
     },
     {
       "apply": {
+        "model": "createpipes:block/pipe/collar_andesite",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tier": "andesite"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/collar_brass",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tier": "brass"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/collar_precision",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "tier": "precision"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/emerald_pipe_sleeve",
+        "y": 90
+      },
+      "when": {
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/emerald_pipe_cap",
+        "y": 90
+      },
+      "when": {
+        "east": "false",
+        "facing": "east|west"
+      }
+    },
+    {
+      "apply": {
         "model": "createpipes:block/emerald_pipe_arm_working",
         "y": 90
       },
@@ -157,6 +416,36 @@
       },
       "when": {
         "facing": "down|up|north|south"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/collar_andesite",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tier": "andesite"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/collar_brass",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tier": "brass"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/collar_precision",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "tier": "precision"
       }
     }
   ]

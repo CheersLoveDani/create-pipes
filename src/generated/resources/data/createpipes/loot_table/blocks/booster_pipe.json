@@ -1,0 +1,56 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "block": "createpipes:booster_pipe",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "tier": "basic"
+                  }
+                }
+              ],
+              "name": "createpipes:booster_pipe"
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "block": "createpipes:booster_pipe",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "tier": "andesite"
+                  }
+                }
+              ],
+              "name": "createpipes:andesite_booster_pipe"
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "block": "createpipes:booster_pipe",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "tier": "brass"
+                  }
+                }
+              ],
+              "name": "createpipes:brass_booster_pipe"
+            }
+          ]
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "createpipes:blocks/booster_pipe"
+}

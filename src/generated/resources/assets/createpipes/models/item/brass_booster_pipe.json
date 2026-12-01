@@ -1,0 +1,6 @@
+{
+  "parent": "createpipes:block/pipe/item_booster_brass",
+  "textures": {
+    "pipe": "createpipes:block/booster_pipe"
+  }
+}

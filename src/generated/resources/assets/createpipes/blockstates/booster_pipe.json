@@ -1,0 +1,366 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "createpipes:block/booster_pipe_sleeve",
+        "x": 90
+      },
+      "when": {
+        "down": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/booster_pipe_cap",
+        "x": 90
+      },
+      "when": {
+        "down": "false",
+        "facing": "down|up"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/booster_pipe_arm",
+        "x": 90
+      },
+      "when": {
+        "facing": "down|up"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/booster_pipe_face",
+        "x": 90
+      },
+      "when": {
+        "facing": "north|south|west|east"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/collar_andesite",
+        "x": 90
+      },
+      "when": {
+        "facing": "down|up",
+        "tier": "andesite"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/collar_brass",
+        "x": 90
+      },
+      "when": {
+        "facing": "down|up",
+        "tier": "brass"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/booster_pipe_sleeve",
+        "x": 270
+      },
+      "when": {
+        "up": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/booster_pipe_cap",
+        "x": 270
+      },
+      "when": {
+        "facing": "up|down",
+        "up": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/booster_pipe_arm",
+        "x": 270
+      },
+      "when": {
+        "facing": "up|down"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/booster_pipe_face",
+        "x": 270
+      },
+      "when": {
+        "facing": "north|south|west|east"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/booster_box",
+        "x": 270
+      },
+      "when": {
+        "facing": "up|down"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/collar_andesite",
+        "x": 270
+      },
+      "when": {
+        "facing": "up|down",
+        "tier": "andesite"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/collar_brass",
+        "x": 270
+      },
+      "when": {
+        "facing": "up|down",
+        "tier": "brass"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/booster_pipe_sleeve"
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/booster_pipe_cap"
+      },
+      "when": {
+        "facing": "north|south",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/booster_pipe_arm"
+      },
+      "when": {
+        "facing": "north|south"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/booster_pipe_face"
+      },
+      "when": {
+        "facing": "down|up|west|east"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/booster_box"
+      },
+      "when": {
+        "facing": "north|south"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/collar_andesite"
+      },
+      "when": {
+        "facing": "north|south",
+        "tier": "andesite"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/collar_brass"
+      },
+      "when": {
+        "facing": "north|south",
+        "tier": "brass"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/booster_pipe_sleeve",
+        "y": 180
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/booster_pipe_cap",
+        "y": 180
+      },
+      "when": {
+        "facing": "south|north",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/booster_pipe_arm",
+        "y": 180
+      },
+      "when": {
+        "facing": "south|north"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/booster_pipe_face",
+        "y": 180
+      },
+      "when": {
+        "facing": "down|up|west|east"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/collar_andesite",
+        "y": 180
+      },
+      "when": {
+        "facing": "south|north",
+        "tier": "andesite"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/collar_brass",
+        "y": 180
+      },
+      "when": {
+        "facing": "south|north",
+        "tier": "brass"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/booster_pipe_sleeve",
+        "y": 270
+      },
+      "when": {
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/booster_pipe_cap",
+        "y": 270
+      },
+      "when": {
+        "facing": "west|east",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/booster_pipe_arm",
+        "y": 270
+      },
+      "when": {
+        "facing": "west|east"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/booster_pipe_face",
+        "y": 270
+      },
+      "when": {
+        "facing": "down|up|north|south"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/collar_andesite",
+        "y": 270
+      },
+      "when": {
+        "facing": "west|east",
+        "tier": "andesite"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/collar_brass",
+        "y": 270
+      },
+      "when": {
+        "facing": "west|east",
+        "tier": "brass"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/booster_pipe_sleeve",
+        "y": 90
+      },
+      "when": {
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/booster_pipe_cap",
+        "y": 90
+      },
+      "when": {
+        "east": "false",
+        "facing": "east|west"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/booster_pipe_arm",
+        "y": 90
+      },
+      "when": {
+        "facing": "east|west"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/booster_pipe_face",
+        "y": 90
+      },
+      "when": {
+        "facing": "down|up|north|south"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/booster_box",
+        "y": 90
+      },
+      "when": {
+        "facing": "east|west"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/collar_andesite",
+        "y": 90
+      },
+      "when": {
+        "facing": "east|west",
+        "tier": "andesite"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/pipe/collar_brass",
+        "y": 90
+      },
+      "when": {
+        "facing": "east|west",
+        "tier": "brass"
+      }
+    }
+  ]
+}

@@ -3,15 +3,63 @@
   "pools": [
     {
       "bonus_rolls": 0.0,
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ],
       "entries": [
         {
-          "type": "minecraft:item",
-          "name": "createpipes:emerald_pipe"
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "block": "createpipes:emerald_pipe",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "tier": "basic"
+                  }
+                }
+              ],
+              "name": "createpipes:emerald_pipe"
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "block": "createpipes:emerald_pipe",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "tier": "andesite"
+                  }
+                }
+              ],
+              "name": "createpipes:andesite_emerald_pipe"
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "block": "createpipes:emerald_pipe",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "tier": "brass"
+                  }
+                }
+              ],
+              "name": "createpipes:brass_emerald_pipe"
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "block": "createpipes:emerald_pipe",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "tier": "precision"
+                  }
+                }
+              ],
+              "name": "createpipes:precision_emerald_pipe"
+            }
+          ]
         }
       ],
       "rolls": 1.0

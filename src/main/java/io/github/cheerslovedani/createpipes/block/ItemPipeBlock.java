@@ -44,6 +44,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.Tags;
+import com.simibubi.create.content.logistics.funnel.AbstractFunnelBlock;
 import net.neoforged.neoforge.items.IItemHandler;
 
 /**
@@ -117,6 +118,10 @@ public class ItemPipeBlock extends Block implements SimpleWaterloggedBlock, IWre
         if (neighbour.getBlock() instanceof ItemPipeBlock other)
             return ConnectionRules.canPipesConnect(type, other.type)
                     && other.allowsSide(neighbour, side.getOpposite());
+        // A funnel mounted on this pipe feeds it. It has no inventory of its own to find, and
+        // nothing is ever routed towards it; the arm is there so the two look joined.
+        if (neighbour.getBlock() instanceof AbstractFunnelBlock && AbstractFunnelBlock.getFunnelFacing(neighbour) == side)
+            return true;
         if (!type.connectsToInventories() || !(level instanceof Level world))
             return false;
         IItemHandler handler = world.getCapability(Capabilities.ItemHandler.BLOCK, neighbourPos, side.getOpposite());

@@ -69,13 +69,18 @@ neoForge {
         server {
             server()
             programArgument '--nogui'
+            // Its own folder: run/mods may hold client-only mods that a server cannot load.
+            gameDirectory = project.file('run/server')
         }
         gameTestServer {
             type = 'gameTestServer'
+            gameDirectory = project.file('run/gametest')
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
         data {
             data()
+            // Its own folder, so mods dropped into run/mods for testing do not load here.
+            gameDirectory = project.file('run/data')
             programArguments.addAll '--mod', project.mod_id, '--all',
                     '--output', file('src/generated/resources/').getAbsolutePath(),
                     '--existing', file('src/main/resources/').getAbsolutePath()

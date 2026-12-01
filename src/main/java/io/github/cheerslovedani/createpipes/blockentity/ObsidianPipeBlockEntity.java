@@ -85,7 +85,7 @@ public class ObsidianPipeBlockEntity extends KineticPipeBlockEntity {
             else
                 entity.setItem(stack);
             battery.spend(costPerItem * amount);
-            transport().insert(new TravellingItem(taken, SpeedRules.extractionSpeed(rpm)), facing, 0f);
+            transport().insert(new TravellingItem(taken, SpeedRules.EXTRACTION_SPEED), facing, 0f);
             return true;
         }
         return false;

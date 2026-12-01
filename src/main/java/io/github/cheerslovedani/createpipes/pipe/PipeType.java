@@ -18,8 +18,8 @@ public enum PipeType {
     /** Connects to pipes only, never to inventories. */
     SANDSTONE(Kind.TRANSPORT, 0.01f),
     QUARTZ(Kind.TRANSPORT, 0.0025f),
-    /** Speeds items up instead of slowing them down. */
-    GOLD(Kind.TRANSPORT, 0f),
+    /** Open: Mechanical Arms can put items in and take passing items out. Otherwise a plain pipe. */
+    COPPER(Kind.TRANSPORT, 0.01f),
     /** One output side, chosen with a wrench or a redstone pulse. */
     IRON(Kind.TRANSPORT, 0.01f),
     /** Sorts items by per-side filters. */
@@ -31,10 +31,12 @@ public enum PipeType {
     /** Paints passing items with its colour. */
     LAPIS(Kind.TRANSPORT, 0.0025f),
     /** Sends items painted in its colour out of one side, everything else out of the others. */
-    DAIZULI(Kind.TRANSPORT, 0.0025f);
+    DAIZULI(Kind.TRANSPORT, 0.0025f),
+    /** A small gearbox round the pipe throws items onward, or back, at a speed set by rotation. */
+    BOOSTER(Kind.BOOST, 0.01f);
 
     public enum Kind {
-        TRANSPORT, EXTRACTION, VACUUM
+        TRANSPORT, EXTRACTION, VACUUM, BOOST
     }
 
     private final Kind kind;
@@ -68,7 +70,7 @@ public enum PipeType {
 
     /** Whether an item with nowhere to go may turn round instead of dropping out. */
     public boolean allowsBounce() {
-        return this == IRON || this == CLAY || this == DAIZULI;
+        return this == IRON || this == CLAY || this == DAIZULI || this == BOOSTER;
     }
 
     public boolean connectsToInventories() {

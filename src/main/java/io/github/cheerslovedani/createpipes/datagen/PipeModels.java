@@ -7,6 +7,8 @@ import com.tterrag.registrate.providers.DataGenContext;
 import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
 import com.tterrag.registrate.providers.RegistrateItemModelProvider;
 
+import io.github.cheerslovedani.createpipes.block.ExtractionPipeBlock;
+import io.github.cheerslovedani.createpipes.block.ExtractionTier;
 import io.github.cheerslovedani.createpipes.block.ItemPipeBlock;
 import io.github.cheerslovedani.createpipes.pipe.PipeType;
 import net.minecraft.core.Direction;
@@ -35,12 +37,50 @@ public final class PipeModels {
         MultiPartBlockStateBuilder builder = provider.getMultipartBuilder(context.get());
 
         for (Direction side : DIRECTIONS) {
+            // Reaches into whatever the pipe is connected to, so narrow blocks leave no gap.
+            ModelFile sleeve = part(provider, id + "_sleeve", "arm_sleeve", id);
+            add(builder, sleeve, side).condition(ItemPipeBlock.sideProperty(side), true).end();
+            if (type.isKinetic()) {
+                // Both arms are always there, so one that leads nowhere gets a closed end.
+                ModelFile cap = provider.models().withExistingParent("block/" + id + "_cap",
+                                provider.modLoc("block/pipe/arm_cap"))
+                        .texture("cap", provider.modLoc("block/" + id + "_cap"));
+                add(builder, cap, side).condition(ItemPipeBlock.FACING, side, side.getOpposite())
+                        .condition(ItemPipeBlock.sideProperty(side), false).end();
+            }
+            if (type == PipeType.BOOSTER) {
+                // A straight piece with nothing to tell its ends apart.
+                add(builder, arm, side).condition(ItemPipeBlock.FACING, side, side.getOpposite()).end();
+                add(builder, face, side).condition(ItemPipeBlock.FACING, perpendicular(side)).end();
+                if (side == Direction.NORTH || side == Direction.EAST || side == Direction.UP) {
+                    // The gearbox, modelled for a pipe running north-south.
+                    ModelFile box = provider.models().getExistingFile(provider.modLoc("block/pipe/booster_box"));
+                    add(builder, box, side).condition(ItemPipeBlock.FACING, side, side.getOpposite()).end();
+                }
+                for (ExtractionTier tier : new ExtractionTier[] {ExtractionTier.ANDESITE, ExtractionTier.BRASS}) {
+                    ModelFile collar = provider.models().getExistingFile(
+                            provider.modLoc("block/pipe/collar_" + tier.getSerializedName()));
+                    add(builder, collar, side).condition(ItemPipeBlock.FACING, side, side.getOpposite())
+                            .condition(ExtractionPipeBlock.TIER, tier).end();
+                }
+                continue;
+            }
             if (type.isKinetic()) {
                 // A straight piece: both ends always shown, the working end marked with a band.
                 ModelFile working = part(provider, id + "_arm_working", "arm", id + "_working");
                 add(builder, working, side).condition(ItemPipeBlock.FACING, side).end();
                 add(builder, arm, side).condition(ItemPipeBlock.FACING, side.getOpposite()).end();
                 add(builder, face, side).condition(ItemPipeBlock.FACING, perpendicular(side)).end();
+                if (type.kind() == PipeType.Kind.EXTRACTION)
+                    for (ExtractionTier tier : ExtractionTier.values()) {
+                        if (tier == ExtractionTier.BASIC)
+                            continue;
+                        // Upgrades show as a collar round the working end.
+                        ModelFile collar = provider.models().getExistingFile(
+                                provider.modLoc("block/pipe/collar_" + tier.getSerializedName()));
+                        add(builder, collar, side).condition(ItemPipeBlock.FACING, side)
+                                .condition(ExtractionPipeBlock.TIER, tier).end();
+                    }
                 continue;
             }
             add(builder, face, side).condition(ItemPipeBlock.sideProperty(side), false).end();
@@ -71,8 +111,18 @@ public final class PipeModels {
 
     public static void item(PipeType type, DataGenContext<Item, ? extends Item> context,
                             RegistrateItemModelProvider provider) {
-        String parent = type.isKinetic() ? "block/pipe/item_kinetic"
+        String parent = type == PipeType.BOOSTER ? "block/pipe/item_booster"
+                : type.isKinetic() ? "block/pipe/item_kinetic"
                 : type == PipeType.LAPIS || type == PipeType.DAIZULI ? "block/pipe/item_banded" : "block/pipe/item";
+        provider.withExistingParent(context.getName(), provider.modLoc(parent))
+                .texture("pipe", provider.modLoc("block/" + type.id()));
+    }
+
+    /** Upgraded pipes: the basic item with a collar in the material of the tier. */
+    public static void tierItem(PipeType type, ExtractionTier tier, DataGenContext<Item, ? extends Item> context,
+                                RegistrateItemModelProvider provider) {
+        String parent = "block/pipe/item_" + (type == PipeType.BOOSTER ? "booster" : "kinetic") + "_"
+                + tier.getSerializedName();
         provider.withExistingParent(context.getName(), provider.modLoc(parent))
                 .texture("pipe", provider.modLoc("block/" + type.id()));
     }

@@ -22,6 +22,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -85,6 +86,40 @@ public final class PipeTransport {
             PipeTicker.activate(this);
     }
 
+    // ------------------------------------------------------------------ server: open pipes
+
+    /**
+     * Takes (part of) the stack at the given index out of the pipe, the way a Mechanical Arm does
+     * with a copper pipe. Server only.
+     */
+    public ItemStack take(int index, int amount, boolean simulate) {
+        Level level = be.getLevel();
+        if (level == null || level.isClientSide || index < 0 || index >= items.size() || amount <= 0)
+            return ItemStack.EMPTY;
+        TravellingItem item = items.get(index);
+        if (simulate)
+            return item.stack.copyWithCount(Math.min(amount, item.stack.getCount()));
+        ItemStack taken = item.stack.split(amount);
+        if (item.stack.isEmpty())
+            items.remove(index);
+        markUnsaved(level);
+        // Clients only ever hear of items entering, so resend what is left.
+        BlockState state = be.getBlockState();
+        level.sendBlockUpdated(be.getBlockPos(), state, state, Block.UPDATE_CLIENTS);
+        return taken;
+    }
+
+    /** The side something dropped in from outside comes from: the top if it is free. */
+    public Direction openSide() {
+        BlockState state = be.getBlockState();
+        if (!ItemPipeBlock.isConnected(state, Direction.UP))
+            return Direction.UP;
+        for (Direction side : DIRECTIONS)
+            if (!ItemPipeBlock.isConnected(state, side))
+                return side;
+        return Direction.UP;
+    }
+
     // ------------------------------------------------------------------ server: entering
 
     /**
@@ -97,8 +132,8 @@ public final class PipeTransport {
         Level level = be.getLevel();
         if (level == null || level.isClientSide || item.stack.isEmpty())
             return;
-        item.speed = SpeedRules.onEnter(type, item.speed);
         item.input = from;
+        item.speed = host.entrySpeed(item, SpeedRules.onEnter(type, item.speed));
         item.progress = Math.max(0f, Math.min(carry, 0.45f));
         item.centreDone = false;
         item.waitTicks = 0;
@@ -116,6 +151,7 @@ public final class PipeTransport {
         BlockPos pos = be.getBlockPos();
         int candidates = 0;
         int inventorySides = 0;
+        boolean inventoryFull = false;
         for (Direction side : DIRECTIONS) {
             if (side == item.input || !ItemPipeBlock.isConnected(state, side))
                 continue;
@@ -131,11 +167,16 @@ public final class PipeTransport {
             if (handler != null && accepts(handler, item.stack)) {
                 candidates |= 1 << side.get3DDataValue();
                 inventorySides |= 1 << side.get3DDataValue();
+            } else if (handler != null) {
+                inventoryFull = true;
             }
         }
         candidates = host.filterOutputs(item, candidates, inventorySides);
         if (candidates == 0) {
-            item.output = mayTurnBack(item, state) ? item.input : null;
+            // An inventory that is there but has no room sends the item back the way it came, as
+            // often as it takes: a full depot or chest backs the line up, it does not spill it.
+            boolean back = inventoryFull && ItemPipeBlock.isConnected(state, item.input) || mayTurnBack(item, state);
+            item.output = back ? item.input : null;
             return;
         }
         RandomSource random = level.random;
@@ -295,22 +336,33 @@ public final class PipeTransport {
 
     // ------------------------------------------------------------------ dropping
 
+    /** Half the width of an item entity plus a little, so it never starts inside the pipe. */
+    private static final float ENTITY_CLEARANCE = 0.15f;
+
     /**
-     * Throws the item out of the pipe as an entity.
+     * Throws the item out of the pipe as an entity, along {@code direction}.
      *
-     * @param distance how far from the centre along {@code direction} it appears
+     * <p>The entity must start outside the pipe's own shape. One that starts inside it is pushed
+     * out by the game through the nearest free side, which made items pop out sideways.
+     *
+     * @param distance how far from the centre the item was when it left: 0 at the centre, 0.5 at
+     *                 the end of an arm
      */
     private void drop(TravellingItem item, Level level, float distance, Direction direction) {
         BlockPos pos = be.getBlockPos();
-        double x = pos.getX() + 0.5 + direction.getStepX() * distance;
-        double y = pos.getY() + 0.3 + direction.getStepY() * distance;
-        double z = pos.getZ() + 0.5 + direction.getStepZ() * distance;
+        // Past the core (a quarter block from the centre) or past the end of the arm.
+        // Geared pipes have both arms whether or not anything is connected to them.
+        BlockState state = be.getBlockState();
+        boolean arm = type.isKinetic() ? state.getValue(ItemPipeBlock.FACING).getAxis() == direction.getAxis()
+                : distance > 0f && ItemPipeBlock.isConnected(state, direction);
+        float out = (arm ? 0.5f : 0.25f) + ENTITY_CLEARANCE;
+        double x = pos.getX() + 0.5 + direction.getStepX() * out;
+        double y = pos.getY() + 0.5 - 0.125 + direction.getStepY() * out;
+        double z = pos.getZ() + 0.5 + direction.getStepZ() * out;
         ItemEntity entity = new ItemEntity(level, x, y, z, item.stack);
-        double push = Math.min(0.3, item.speed * 5);
-        RandomSource random = level.random;
-        entity.setDeltaMovement(direction.getStepX() * push + random.nextGaussian() * 0.02,
-                direction.getStepY() * push + random.nextGaussian() * 0.02,
-                direction.getStepZ() * push + random.nextGaussian() * 0.02);
+        // Straight on, gently: enough to clear the pipe, not enough to overshoot a belt below it.
+        double push = direction.getAxis().isVertical() ? 0 : Math.min(0.12, item.speed * 2);
+        entity.setDeltaMovement(direction.getStepX() * push, 0, direction.getStepZ() * push);
         entity.setDefaultPickUpDelay();
         entity.getPersistentData().putLong(DROPPED_TAG, level.getGameTime());
         level.addFreshEntity(entity);

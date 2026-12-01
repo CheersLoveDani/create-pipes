@@ -1,0 +1,6 @@
+{
+  "parent": "createpipes:block/pipe/arm_cap",
+  "textures": {
+    "cap": "createpipes:block/emerald_pipe_cap"
+  }
+}

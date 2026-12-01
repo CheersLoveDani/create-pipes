@@ -1,6 +1,6 @@
 package io.github.cheerslovedani.createpipes.menu;
 
-import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
+import org.anti_ad.mc.ipn.api.IPNIgnore;
 
 import io.github.cheerslovedani.createpipes.blockentity.DiamondPipeBlockEntity;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -9,7 +9,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 /** Six rows of nine filters, one row per side (down, up, north, south, west, east). */
-@IPNPlayerSideOnly
+@IPNIgnore
 public class DiamondPipeMenu extends GhostFilterMenu {
     public static final int ROWS = 6;
 

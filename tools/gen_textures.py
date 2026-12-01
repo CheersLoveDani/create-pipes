@@ -31,13 +31,14 @@ MATERIALS = {
     "stone": ((150, 150, 150), 8),
     "sandstone": ((222, 208, 160), 8),
     "quartz": ((238, 232, 224), 5),
-    "gold": ((248, 210, 62), 14),
+    "copper": ((196, 112, 80), 12),
     "iron": ((204, 206, 210), 8),
     "diamond": ((104, 224, 218), 12),
     "clay": ((160, 167, 182), 7),
     "void": ((34, 32, 40), 6),
     "lapis": ((40, 74, 168), 12),
     "daizuli": ((40, 74, 168), 12),
+    "booster": ((248, 210, 62), 14),
 }
 # Diamond pipe arms and the rows of its screen share these colours.
 SIDE_COLOURS = {
@@ -90,13 +91,33 @@ def pipe_texture(name, base, noise, band=None, rails=None, core=True):
                     colour = shade(base, 0.55, noise // 3, rng)
                 elif ring == 1:
                     colour = shade(base, 1.1 if x == 1 or y == 1 else 0.85, noise, rng)
-                elif (x + y) % 5 == 0:
-                    colour = GLASS
+                elif (x + y) % 5 == 0 and not name.startswith("copper"):
+                    colour = GLASS  # copper pipes are open: no glass
                 else:
                     colour = CLEAR
                 if name.startswith("void") and ring >= 2:
                     colour = shade((70, 30, 110), 1.0, 20, rng) if (x * 3 + y) % 4 == 0 else (12, 10, 16, 255)
                 px[4 + x, 4 + y] = colour
+    return image
+
+
+def cap_texture(name, base, noise):
+    """The closed end of a pipe that always has two arms: a solid plate with a rim and four rivets."""
+    rng = random.Random(name + "cap")
+    image = Image.new("RGBA", (16, 16), CLEAR)
+    px = image.load()
+    for y in range(8):
+        for x in range(8):
+            ring = min(x, y, 7 - x, 7 - y)
+            if ring == 0:
+                colour = shade(base, 0.55, noise // 3, rng)
+            elif ring == 1:
+                colour = shade(base, 1.1 if x == 1 or y == 1 else 0.85, noise, rng)
+            elif (x, y) in ((2, 2), (5, 2), (2, 5), (5, 5)):
+                colour = shade(base, 0.5, 0, rng)
+            else:
+                colour = shade(base, 0.72, noise // 2, rng)
+            px[4 + x, 4 + y] = colour
     return image
 
 
@@ -145,6 +166,9 @@ def main():
         base, noise = MATERIALS[name]
         pipe_texture(name + "w", base, noise, band=(BRASS, (0, 1, 3, 12, 14, 15))).save(
             BLOCK / f"{name}_pipe_working.png")
+    for name in ("wooden", "emerald", "obsidian", "booster"):
+        base, noise = MATERIALS[name]
+        cap_texture(name, base, noise).save(BLOCK / f"{name}_pipe_cap.png")
     # The output arm of an iron or daizuli pipe.
     pipe_texture("iron_out", MATERIALS["iron"][0], 8, band=((214, 92, 40), (1, 2, 13, 14))).save(
         BLOCK / "iron_pipe_output.png")
@@ -154,7 +178,7 @@ def main():
         pipe_texture("diamond_" + side, MATERIALS["diamond"][0], 12, band=(colour, (0, 1, 2, 13, 14, 15))).save(
             BLOCK / f"diamond_pipe_{side}.png")
     band_texture().save(BLOCK / "pipe_band.png")
-    icon().save(ROOT / "src/main/resources/icon.png")
+    # The mod logo is rendered from the wooden pipe item by tools/gen_icon.py.
     print("textures written to", BLOCK)
 
 

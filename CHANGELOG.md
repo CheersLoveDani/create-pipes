@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.3.0
+
+- **Extraction tiers.** Wooden and emerald pipes now pull one item every five seconds at any speed
+  and always launch items at 1 block a second. Andesite, Brass and Precision versions pull 0.8, 3.2
+  and up to 25.6 items a second; each needs a minimum speed and more stress, and the precision one
+  has a value box for its rate. This replaces the old rule, where rotation speed set both how much
+  was pulled and how fast it left.
+- **Booster pipe.** A small shaft-driven gearbox round the pipe throws items along it at a speed set
+  by rotation, or back the way they came when turned the other way. Andesite and Brass versions gain
+  from faster rotation, up to 6 blocks a second.
+- **Gold pipes are gone**: the booster pipe is the golden one now, made with golden sheets. Gold pipes
+  in existing worlds become booster pipes.
+- **Copper pipe.** An open pipe: Mechanical Arms can drop items into it and pick passing items out of it.
+- **More of Create works with pipes**: Smart Observers and Display Links see the items inside, Threshold
+  Switches read how full a pipe is, the Clipboard copies diamond and emerald filters, and schematics
+  ask for the right tier item and keep filters.
+- **The wooden pipe is now called the Extractor Pipe** (its id is still `wooden_pipe`). It pulls even
+  with nothing connected behind it: the items come out of its open end.
+- A full inventory sends items back down the pipe instead of spilling them.
+- Items leaving an open pipe end come out straight, not through the side.
+- **Recipes that use Create.** Every tier is its own item: andesite at the crafting table with andesite
+  alloy and a large cogwheel, brass with a Deployer and a brass sheet, precision with Mechanical
+  Crafters, a precision mechanism and an electron tube.
+- **Ponder scenes** for every pipe.
+- Fixed: an extraction pipe left running in front of an empty inventory saved up energy and pulled a
+  large burst when items arrived.
+
 ## 0.2.0
 
 - Create's List, Attribute and Package Filters can be placed in diamond and emerald pipe filter slots.

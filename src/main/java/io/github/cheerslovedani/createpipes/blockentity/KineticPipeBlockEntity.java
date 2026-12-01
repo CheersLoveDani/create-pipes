@@ -5,6 +5,8 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.content.redstone.thresholdSwitch.ThresholdSwitchObservable;
 
 import io.github.cheerslovedani.createpipes.block.ItemPipeBlock;
 import io.github.cheerslovedani.createpipes.logic.ExtractionBattery;
@@ -16,6 +18,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -24,7 +27,8 @@ import net.neoforged.neoforge.items.IItemHandler;
  * Base of the pipes driven by rotation. Create's kinetic block entity handles the network, stress
  * and the spinning gear; {@link PipeTransport} handles the items, exactly as in plain pipes.
  */
-public abstract class KineticPipeBlockEntity extends KineticBlockEntity implements PipeHost {
+public abstract class KineticPipeBlockEntity extends KineticBlockEntity
+        implements PipeHost, ThresholdSwitchObservable {
     private final PipeType type;
     private final PipeTransport transport;
     private final IItemHandler[] insertionHandlers = new IItemHandler[6];
@@ -34,6 +38,33 @@ public abstract class KineticPipeBlockEntity extends KineticBlockEntity implemen
         super(blockEntityType, pos, state);
         this.type = state.getBlock() instanceof ItemPipeBlock pipe ? pipe.type() : PipeType.WOODEN;
         this.transport = new PipeTransport(this);
+    }
+
+    /** Runs inside the super constructor, before the fields above are set. */
+    @Override
+    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+        super.addBehaviours(behaviours);
+        behaviours.add(PipeCreateCompat.items(this));
+    }
+
+    @Override
+    public int getMaxValue() {
+        return PipeCreateCompat.maxStacks();
+    }
+
+    @Override
+    public int getMinValue() {
+        return 0;
+    }
+
+    @Override
+    public int getCurrentValue() {
+        return PipeCreateCompat.stacks(this);
+    }
+
+    @Override
+    public MutableComponent format(int value) {
+        return PipeCreateCompat.formatStacks(value);
     }
 
     @Override

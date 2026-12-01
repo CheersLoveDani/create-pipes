@@ -1,6 +1,7 @@
 package io.github.cheerslovedani.createpipes.registry;
 
 import io.github.cheerslovedani.createpipes.CreatePipes;
+import io.github.cheerslovedani.createpipes.block.ExtractionTier;
 import io.github.cheerslovedani.createpipes.pipe.PipeType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -21,8 +22,12 @@ public final class ModCreativeTab {
                     .withTabsBefore(ResourceLocation.fromNamespaceAndPath("create", "palettes"))
                     .icon(() -> ModBlocks.get(PipeType.WOODEN).asStack())
                     .displayItems((parameters, output) -> {
-                        for (PipeType type : PipeType.values())
+                        for (PipeType type : PipeType.values()) {
                             output.accept(ModBlocks.get(type).asStack());
+                            for (ExtractionTier tier : ModBlocks.tiers(type))
+                                if (tier != ExtractionTier.BASIC)
+                                    output.accept(ModBlocks.item(type, tier));
+                        }
                     })
                     .build());
 

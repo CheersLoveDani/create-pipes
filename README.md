@@ -14,11 +14,11 @@
 
 </div>
 
-![A wooden pipe pulling items out of a barrel, its cog driven by a Create cogwheel](docs/images/wooden_pipe.png)
+![An extractor pipe pulling items out of a barrel, its cog driven by a Create cogwheel](docs/images/wooden_pipe.png)
 
 Create Pipes adds the classic thin item pipes to Create: items you can watch travel through
 glass-windowed pipes, sorted, painted, sped up and delivered. Extraction is powered the Create way:
-wooden pipes carry a cog that meshes with any cogwheel, and the faster it turns, the more they
+extractor pipes carry a cog that meshes with any cogwheel, and the faster it turns, the more they
 pull and the faster the items fly.
 
 - **14 pipes** with BuildCraft's rules for connecting, routing and item speed
@@ -46,19 +46,21 @@ pull and the faster the items fly.
 
 ## The pipes
 
-Every recipe is one row, `material, glass, material`, and makes **8 pipes**. The three powered
-pipes also take a Create cogwheel above the glass.
+Every recipe is one row, `material, glass, material`, and makes **8 pipes**. The extractor, emerald
+and obsidian pipes also take a Create cogwheel above the glass. The booster pipe and the better
+tiers of powered pipes have their own recipes, see [Rotation](#rotation).
 
 | Pipe | Material | What it does |
 |---|---|---|
-| **Wooden** ⚙ | Planks | Pulls items out of the inventory at its banded end. Needs rotation. |
-| **Emerald** ⚙ | Emerald | A wooden pipe with a 9-slot filter: whitelist, blacklist or round robin. |
+| **Extractor** ⚙ | Planks | Pulls items out of the inventory at its banded end. Needs rotation. Comes in four tiers. |
+| **Emerald** ⚙ | Emerald | An extractor pipe with a 9-slot filter: whitelist, blacklist or round robin. |
 | **Obsidian** ⚙ | Obsidian | Sucks up dropped items at its open mouth; rotation extends its reach to 4 blocks. |
 | **Cobblestone** | Cobblestone | The basic pipe. Items slow down quickly. |
 | **Stone** | Stone | Items slow down half as quickly. |
 | **Quartz** | Quartz block | Items slow down a quarter as quickly. |
+| **Booster** ⚙ | Golden sheets, shafts, pipe | Throws items onward (or back) at a speed set by rotation. Comes in three tiers. |
 | **Sandstone** | Sandstone | Connects to pipes only, never to inventories. |
-| **Gold** | Gold ingot | Multiplies item speed by four. |
+| **Copper** | Copper sheet | Open pipe: Mechanical Arms can drop items in and pick passing items out. Otherwise a plain pipe. |
 | **Iron** | Iron ingot | One output side. A wrench or a redstone pulse moves it. |
 | **Diamond** | Diamond | Sorts items with a filter row for each side. |
 | **Clay** | Clay block | Fills adjacent inventories before passing items on. |
@@ -66,7 +68,7 @@ pipes also take a Create cogwheel above the glass.
 | **Lapis** | Lapis block | Paints passing items with its colour. |
 | **Daizuli** | Lapis block + diamond | Sends items painted in its colour out of one side, all others elsewhere. |
 
-⚙ = has a cog and needs rotational force.
+⚙ = needs rotational force.
 
 ### Which pipes connect
 
@@ -74,21 +76,21 @@ Pipes connect to each other and to anything that holds items, with these excepti
 
 - **Cobblestone, stone and quartz** pipes do not connect to each other, so lines can run side by
   side without mixing.
-- **Wooden and emerald** pipes do not connect to each other.
+- **Extractor and emerald** pipes do not connect to each other.
 - **Obsidian** pipes do not connect to each other.
 - **Sandstone and void** pipes ignore inventories.
 
 ## Getting started
 
-1. Place a **wooden pipe** against a chest. Its banded end faces the chest.
+1. Place a **extractor pipe** against a chest. Its banded end faces the chest.
 2. Continue the line from its other end with any transport pipe, and end it at another inventory.
-3. Put a **cogwheel** next to the wooden pipe's cog and turn it (water wheel, windmill, anything).
+3. Put a **cogwheel** next to the extractor pipe's cog and turn it (water wheel, windmill, anything).
 
 Items start flowing. Hold a **wrench** to adjust things:
 
 | Pipe | Wrench | Other |
 |---|---|---|
-| Wooden, emerald, obsidian | Swap the working end | |
+| Extractor, emerald, obsidian | Swap the working end | |
 | Iron | Choose the output (click an arm), or step to the next | Redstone pulse steps to the next |
 | Daizuli | Choose the output | Right-click with a dye to set the colour |
 | Lapis | Next colour | Right-click with a dye to set the colour |
@@ -102,9 +104,9 @@ current speed. The **F3** screen shows how many pipes around you are carrying it
 
 The rules are BuildCraft 7.1's, read from its source code.
 
-- **Speed** is between 0.2 and 3 blocks per second. Each time an item enters a pipe it loses
-  speed: 0.2 blocks/s in most pipes, 0.1 in stone, 0.05 in quartz, lapis and daizuli. A **gold**
-  pipe multiplies speed by four. So: quartz for long runs, a gold pipe every few blocks to stay
+- **Speed** is between 0.2 and 3 blocks per second (up to 6 from a brass booster). Each time an item enters a pipe it loses
+  speed: 0.2 blocks/s in most pipes, 0.1 in stone, 0.05 in quartz, lapis and daizuli. A **booster**
+  pipe sets it from its rotation. So: quartz for long runs, a booster pipe every so often to stay
   fast.
 - **Routing**: at a junction an item picks a random side that can take it, never the one it came
   from. Special pipes narrow that choice (iron, diamond, clay, daizuli).
@@ -117,17 +119,61 @@ The rules are BuildCraft 7.1's, read from its source code.
 
 ## Rotation
 
-The cog on a powered pipe is a small cogwheel: put it beside another small cogwheel or diagonal to
-a large one. Stress impact is 1 SU per RPM (configurable).
+Extractor, emerald and obsidian pipes carry a small cogwheel: put it beside another small cogwheel or
+diagonal to a large one. A booster pipe has no cog: a shaft runs through its box and out of both
+sides, so drive it with a shaft.
 
-| Speed | Wooden pipe pulls about | Items leave at |
-|---|---|---|
-| 16 RPM | 4 items a second | 0.2 blocks/s |
-| 64 RPM | 16 items a second | 0.75 blocks/s |
-| 256 RPM | a stack a second | 3 blocks/s |
+### Extraction tiers
 
-Under the hood it is BuildCraft's engine logic with rotation as the fuel: energy builds up each
-tick, an item costs 10, and the pipe pulls at most every 8 ticks.
+An extractor or emerald pipe pulls at a **fixed rate** once it turns fast enough for its tier; turning
+it faster changes nothing. Items always leave at 1 block a second; a booster pipe is what makes a
+line fast. Every tier is its own item, crafted from the one below it.
+
+| Pipe | Made from | Needs | Pulls | Stress |
+|---|---|---|---|---|
+| Extractor / Emerald | planks or emerald, glass, cogwheel | any rotation | 0.2 items/s | 1 SU/RPM |
+| Andesite ... | the basic pipe + andesite alloy + large cogwheel (crafting table) | 32 RPM | 0.8 items/s | 2 SU/RPM |
+| Brass ... | a **Deployer** applies a brass sheet to the andesite pipe | 64 RPM | 3.2 items/s | 4 SU/RPM |
+| Precision ... | **Mechanical Crafters**: brass pipe, precision mechanism, electron tube, two brass sheets | 128 RPM | 1.6 to 25.6 items/s | 0.5 to 8 SU/RPM |
+
+- Below its minimum speed a tier does nothing. Goggles say so.
+- Stress is per RPM, so run a pipe at its minimum speed: faster only costs more.
+- The precision tier has a value box on the pipe for its multiplier (x1 to x16). Stress follows it.
+- A pipe that sits idle does not save up: when items arrive it carries on at its normal pace.
+- All tiers are the same block, so a broken pipe drops the item of its tier.
+
+### Booster pipe
+
+A straight pipe through a small gearbox, with a shaft across it. While the shaft turns, every item
+that enters is thrown along the pipe at a speed set by the rotation, never slower than it already
+was. Turning the other way throws items back the way they came, so it also works as a one-way
+gate. Standing still, or below its minimum speed, it is a plain pipe.
+
+| Pipe | Made from | Works from | Gains up to | Fastest throw | Stress |
+|---|---|---|---|---|---|
+| Booster | cobblestone pipe, two golden sheets, two shafts (makes 2) | any speed | 64 RPM | 1.5 blocks/s | 1 SU/RPM |
+| Andesite Booster | booster + andesite alloy + large cogwheel | 32 RPM | 128 RPM | 3 blocks/s | 2 SU/RPM |
+| Brass Booster | a **Deployer** applies a brass sheet to the andesite booster | 64 RPM | 256 RPM | 6 blocks/s | 4 SU/RPM |
+
+## With the rest of Create
+
+| Create block | What happens |
+|---|---|
+| Chests, barrels, vaults, depots, basins, millstones, saws, crushing wheels, deployers, crafters, chutes, item drains, packagers, toolboxes, portable storage interfaces | Pipes connect and deliver into them; extractor and emerald pipes pull out of them. |
+| Belts | A pipe pointing at a belt drops items onto it; an extraction pipe takes items off it. |
+| Funnels | A funnel placed on a pipe puts items into it. Funnels cannot take items out of pipes. |
+| Mechanical Arm | Works with **copper pipes only**: as an output it drops items in, as an input it picks out items passing through. |
+| Smart Observer | Pointed at a pipe, it pulses when an item matching its filter is inside. |
+| Threshold Switch | Pointed at a pipe, it reads how many stacks are inside (out of the pipe's limit, 64 by default). |
+| Display Link | "Combine Item Names" shows what the pipe is carrying. |
+| Clipboard | Copies the filters of a diamond or emerald pipe to another one. |
+| Schematicannon | Asks for the right tier item and prints filters and settings, never the items inside. |
+| Wrench, goggles | Wrench swaps ends, picks the iron output or picks the pipe up (sneaking); goggles show contents and rates. |
+| Blaze Burner, Mechanical Press, Mixer, Spout | No connection, as with Create's own funnels and chutes: use a depot, belt or basin. |
+| Encased Fan | Does not process items inside pipes. |
+| Contraptions | Pipes cannot be pushed or carried by contraptions. |
+
+Worlds from before 0.3.0: gold pipes turn into booster pipes.
 
 ## Works with
 
@@ -153,10 +199,9 @@ pipe for data packs and other mods.
 - **Powered pipes are straight pieces**, like Create's mechanical pump: one working end, one end to
   the pipe line, and a cog round the middle. Branch with the next pipe.
 - **Pipes never explode.** A full pipe (64 stacks) refuses more, and the refused item bounces.
-- **Powered pipes wait for a line.** A wooden or emerald pipe with nothing attached behind it pulls
-  nothing, instead of emptying the chest onto the floor.
-- **Launch speed scales with RPM.** BuildCraft always launched at the minimum speed.
-- **Emerald pipes** cost the same energy per item as wooden pipes, and filters can be in any slot.
+- **Full inventories send items back** instead of spilling them.
+- **Extraction is paced by tier, not by energy.** Items always launch at 1 block a second.
+- **Emerald pipes** cost the same energy per item as extractor pipes, and filters can be in any slot.
 - **Diamond pipes** pick at random among several matching sides instead of alternating.
 - **Not included:** fluid and power pipes (Create has pipes and shafts), stripes and emzuli pipes,
   pipe painting, gates and facades.
@@ -170,9 +215,9 @@ pipe for data packs and other mods.
 | `speedMultiplier` | 1.0 | Multiplies item speed in every pipe. |
 | `maxStacksPerPipe` | 64 | Stacks one pipe holds before refusing more. |
 | `bounceWhenBlocked` | false | If true, an item with no way forward turns back once before it drops, so a backed-up line returns items to their source instead of spilling them. |
-| `energyPerRpm` | 0.125 | Extraction energy per tick per RPM (10 energy per item). |
+| `energyPerRpm` | 0.125 | Energy an obsidian pipe gains per tick per RPM (10 energy per item and block of reach). |
 | `obsidianRange` | 4 | Reach of a powered obsidian pipe, in blocks. |
-| `stressImpact` | 1.0 | Stress impact of powered pipes, in SU per RPM. |
+| `stressImpact` | 1.0 | Multiplies the stress impact of every powered pipe. |
 
 `config/createpipes-client.toml`:
 

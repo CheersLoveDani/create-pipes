@@ -1,0 +1,16 @@
+{
+  "type": "create:deploying",
+  "ingredients": [
+    {
+      "item": "createpipes:andesite_emerald_pipe"
+    },
+    {
+      "item": "create:brass_sheet"
+    }
+  ],
+  "results": [
+    {
+      "id": "createpipes:brass_emerald_pipe"
+    }
+  ]
+}

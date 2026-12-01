@@ -5,6 +5,8 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 
 import io.github.cheerslovedani.createpipes.CreatePipes;
+import io.github.cheerslovedani.createpipes.block.ExtractionPipeBlock;
+import io.github.cheerslovedani.createpipes.block.ExtractionTier;
 import io.github.cheerslovedani.createpipes.block.ItemPipeBlock;
 import io.github.cheerslovedani.createpipes.blockentity.DiamondPipeBlockEntity;
 import io.github.cheerslovedani.createpipes.blockentity.ExtractionPipeBlockEntity;
@@ -78,8 +80,17 @@ public final class PipeGameTests {
         place(helper, pos, ModBlocks.get(type).getDefaultState());
     }
 
+    /** Extracting pipes get the top tier, so tests about transport do not wait for slow pulls. */
     static void kineticPipe(GameTestHelper helper, BlockPos pos, PipeType type, Direction facing) {
-        place(helper, pos, ModBlocks.get(type).getDefaultState().setValue(ItemPipeBlock.FACING, facing));
+        kineticPipe(helper, pos, type, facing, ExtractionTier.PRECISION);
+    }
+
+    static void kineticPipe(GameTestHelper helper, BlockPos pos, PipeType type, Direction facing,
+                            ExtractionTier tier) {
+        BlockState state = ModBlocks.get(type).getDefaultState().setValue(ItemPipeBlock.FACING, facing);
+        if (state.hasProperty(ExtractionPipeBlock.TIER))
+            state = state.setValue(ExtractionPipeBlock.TIER, tier);
+        place(helper, pos, state);
     }
 
     static void barrel(GameTestHelper helper, BlockPos pos, ItemStack... contents) {
@@ -150,12 +161,12 @@ public final class PipeGameTests {
         pipe(helper, at(2, 1), PipeType.STONE);
         pipe(helper, at(3, 1), PipeType.STONE);
         pipe(helper, at(4, 1), PipeType.QUARTZ);
-        pipe(helper, at(5, 1), PipeType.GOLD);
+        pipe(helper, at(5, 1), PipeType.IRON);
         assertConnected(helper, at(1, 1), Direction.EAST, false); // cobblestone | stone
         assertConnected(helper, at(2, 1), Direction.WEST, false);
         assertConnected(helper, at(2, 1), Direction.EAST, true); // stone - stone
         assertConnected(helper, at(3, 1), Direction.EAST, false); // stone | quartz
-        assertConnected(helper, at(4, 1), Direction.EAST, true); // quartz - gold
+        assertConnected(helper, at(4, 1), Direction.EAST, true); // quartz - iron
         assertConnected(helper, at(5, 1), Direction.WEST, true);
         helper.succeed();
     }
@@ -265,12 +276,12 @@ public final class PipeGameTests {
     // ------------------------------------------------------------------ transport and routing
 
     @GameTest(template = EMPTY)
-    public static void goldAcceleratesOthersSlowDown(GameTestHelper helper) {
-        pipe(helper, at(1, 2), PipeType.GOLD);
+    public static void pipesSlowItemsDown(GameTestHelper helper) {
+        pipe(helper, at(1, 2), PipeType.QUARTZ);
         pipe(helper, at(3, 2), PipeType.COBBLESTONE);
-        TravellingItem slow = new TravellingItem(new ItemStack(Items.STICK), 0.01f);
-        transport(helper, at(1, 2)).insert(slow, Direction.WEST, 0f);
-        helper.assertTrue(Math.abs(slow.speed - 0.04f) < 1e-6f, "gold: 0.01 -> 0.04, got " + slow.speed);
+        TravellingItem smooth = new TravellingItem(new ItemStack(Items.STICK), 0.10f);
+        transport(helper, at(1, 2)).insert(smooth, Direction.WEST, 0f);
+        helper.assertTrue(Math.abs(smooth.speed - 0.0975f) < 1e-6f, "quartz: 0.10 -> 0.0975, got " + smooth.speed);
         TravellingItem fast = new TravellingItem(new ItemStack(Items.STICK), 0.10f);
         transport(helper, at(3, 2)).insert(fast, Direction.WEST, 0f);
         helper.assertTrue(Math.abs(fast.speed - 0.09f) < 1e-6f, "cobblestone: 0.10 -> 0.09, got " + fast.speed);
@@ -570,7 +581,7 @@ public final class PipeGameTests {
         for (int line = 0; line < lines; line++) {
             int z = 1 + line * 2;
             for (int x = 1; x <= length; x++)
-                pipe(helper, at(x, z), x % 6 == 1 ? PipeType.GOLD : PipeType.QUARTZ);
+                pipe(helper, at(x, z), x % 6 == 1 ? PipeType.QUARTZ : PipeType.QUARTZ);
             pipe(helper, at(length + 1, z), PipeType.VOID);
         }
         helper.onEachTick(() -> {

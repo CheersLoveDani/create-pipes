@@ -16,6 +16,11 @@ public interface PipeHost {
 
     BlockState getBlockState();
 
+    /** The speed an item has after entering this pipe; {@code speed} is what the pipe material gives. */
+    default float entrySpeed(TravellingItem item, float speed) {
+        return speed;
+    }
+
     /**
      * Narrows the sides an item may leave through.
      *

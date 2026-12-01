@@ -1,6 +1,6 @@
 package io.github.cheerslovedani.createpipes.menu;
 
-import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
+import org.anti_ad.mc.ipn.api.IPNIgnore;
 
 import javax.annotation.Nullable;
 
@@ -14,7 +14,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 /** Nine filters in a 3x3 grid and a button that steps through the extraction modes. */
-@IPNPlayerSideOnly
+@IPNIgnore
 public class EmeraldPipeMenu extends GhostFilterMenu {
     public static final int BUTTON_NEXT_MODE = 0;
 

@@ -6,10 +6,12 @@ import com.tterrag.registrate.util.entry.BlockEntityEntry;
 import com.tterrag.registrate.util.nullness.NonNullSupplier;
 
 import io.github.cheerslovedani.createpipes.CreatePipes;
+import io.github.cheerslovedani.createpipes.blockentity.BoosterPipeBlockEntity;
 import io.github.cheerslovedani.createpipes.blockentity.DiamondPipeBlockEntity;
 import io.github.cheerslovedani.createpipes.blockentity.ExtractionPipeBlockEntity;
 import io.github.cheerslovedani.createpipes.blockentity.ObsidianPipeBlockEntity;
 import io.github.cheerslovedani.createpipes.blockentity.PipeBlockEntity;
+import io.github.cheerslovedani.createpipes.client.BoosterPipeRenderer;
 import io.github.cheerslovedani.createpipes.client.KineticPipeRenderer;
 import io.github.cheerslovedani.createpipes.client.ModPartialModels;
 import io.github.cheerslovedani.createpipes.pipe.PipeType;
@@ -44,6 +46,13 @@ public final class ModBlockEntities {
             .renderer(() -> KineticPipeRenderer::new)
             .register();
 
+    public static final BlockEntityEntry<BoosterPipeBlockEntity> BOOSTER_PIPE = REGISTRATE
+            .blockEntity("booster_pipe", BoosterPipeBlockEntity::new)
+            .visual(() -> SingleAxisRotatingVisual::shaft, false)
+            .validBlocks(ModBlocks.get(PipeType.BOOSTER))
+            .renderer(() -> BoosterPipeRenderer::new)
+            .register();
+
     private ModBlockEntities() {
     }
 
@@ -59,6 +68,7 @@ public final class ModBlockEntities {
         return switch (type) {
             case WOODEN, EMERALD -> EXTRACTION_PIPE.get();
             case OBSIDIAN -> OBSIDIAN_PIPE.get();
+            case BOOSTER -> BOOSTER_PIPE.get();
             case DIAMOND -> DIAMOND_PIPE.get();
             default -> PIPE.get();
         };

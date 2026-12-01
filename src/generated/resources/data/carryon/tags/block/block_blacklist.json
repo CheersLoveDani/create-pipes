@@ -2,6 +2,7 @@
   "values": [
     "createpipes:wooden_pipe",
     "createpipes:emerald_pipe",
-    "createpipes:obsidian_pipe"
+    "createpipes:obsidian_pipe",
+    "createpipes:booster_pipe"
   ]
 }

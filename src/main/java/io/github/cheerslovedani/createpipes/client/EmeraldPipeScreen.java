@@ -1,6 +1,6 @@
 package io.github.cheerslovedani.createpipes.client;
 
-import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
+import org.anti_ad.mc.ipn.api.IPNIgnore;
 import yalter.mousetweaks.api.MouseTweaksDisableWheelTweak;
 
 import java.util.Locale;
@@ -17,7 +17,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 /** Nine filters on the vanilla 3x3 background, plus a button that steps through the modes. */
 // Ghost slots: inventory sorters and wheel tweaks must leave the filter slots alone.
-@IPNPlayerSideOnly
+@IPNIgnore
 @MouseTweaksDisableWheelTweak
 public class EmeraldPipeScreen extends AbstractContainerScreen<EmeraldPipeMenu> {
     private static final ResourceLocation BACKGROUND =

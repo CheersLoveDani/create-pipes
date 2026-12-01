@@ -1,0 +1,6 @@
+{
+  "parent": "createpipes:block/pipe/item_kinetic_brass",
+  "textures": {
+    "pipe": "createpipes:block/emerald_pipe"
+  }
+}

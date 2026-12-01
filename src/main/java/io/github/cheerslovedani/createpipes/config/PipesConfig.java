@@ -51,14 +51,16 @@ public final class PipesConfig {
         server.pop();
         server.push("kinetics");
         ENERGY_PER_RPM = server
-                .comment("Extraction energy gained per tick for each RPM. An item costs 10 energy, so the",
-                        "default pulls about one stack per second at 256 RPM.")
+                .comment("Energy an obsidian pipe gains per tick for each RPM. Sucking an item in costs 10",
+                        "energy for every block of distance.")
                 .defineInRange("energyPerRpm", 0.125, 0.001, 10.0);
         OBSIDIAN_RANGE = server
                 .comment("How many blocks in front of itself a powered obsidian pipe can reach.")
                 .defineInRange("obsidianRange", 4, 0, 8);
         EXTRACTION_STRESS = server
-                .comment("Stress impact of wooden, emerald and obsidian pipes, in SU per RPM.")
+                .comment("Multiplies the stress impact of every powered pipe. At 1.0 a basic wooden pipe,",
+                        "an obsidian pipe and a booster pipe cost 1 SU per RPM, and upgraded extraction",
+                        "pipes cost 2, 4 and up to 8.")
                 .defineInRange("stressImpact", 1.0, 0.0, 64.0);
         server.pop();
         SERVER_SPEC = server.build();

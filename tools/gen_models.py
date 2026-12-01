@@ -92,11 +92,74 @@ def cog_elements():
     return elements
 
 
+def lying(elements):
+    """Turns elements modelled round an upright (Y) pipe into the same thing round a north-south
+    (Z) pipe, by swapping the Y and Z axes. Items show every pipe lying the same way."""
+    names = {"up": "south", "down": "north", "south": "up", "north": "down"}
+    swap = lambda p: [p[0], p[2], p[1]]
+    turned = []
+    for element in elements:
+        new = {"from": swap(element["from"]), "to": swap(element["to"]),
+               "faces": {names.get(side, side): face for side, face in element["faces"].items()}}
+        if "rotation" in element:
+            rotation = dict(element["rotation"])
+            rotation["axis"] = {"y": "z", "z": "y"}.get(rotation["axis"], rotation["axis"])
+            rotation["origin"] = swap(rotation["origin"])
+            new["rotation"] = rotation
+        turned.append(new)
+    return turned
+
+
+def booster_box_elements():
+    """The booster pipe gearbox, for a pipe running north-south with the shaft east-west: a small
+    copy of the look of a Create gearbox, with casing plates above and below a darker core."""
+    casing = lambda uv: {"texture": "#casing", "uv": uv}
+    core = lambda uv: {"texture": "#core", "uv": uv}
+    plate = lambda y0, y1, v: {"from": [2, y0, 3], "to": [14, y1, 13], "faces": {
+        "north": casing([2, v, 14, v + 1.5]), "south": casing([2, v, 14, v + 1.5]),
+        "east": casing([3, v, 13, v + 1.5]), "west": casing([3, v, 13, v + 1.5]),
+        "up": casing([2, 3, 14, 13]), "down": casing([2, 3, 14, 13])}}
+    return [
+        plate(2, 3.5, 14.5),
+        plate(12.5, 14, 0),
+        {"from": [2.5, 3.5, 3.5], "to": [13.5, 12.5, 12.5], "faces": {
+            "north": core([2.5, 3.5, 13.5, 12.5]), "south": core([2.5, 3.5, 13.5, 12.5]),
+            "east": core([3.5, 3.5, 12.5, 12.5]), "west": core([3.5, 3.5, 12.5, 12.5])}},
+    ]
+
+
+BOX_TEXTURES = {"casing": "create:block/andesite_casing", "core": "create:block/gearbox"}
+
+
+def collar(texture):
+    """An upgrade collar round the working (north) arm, textured with a Create block."""
+    face = {"texture": "#collar", "uv": [0, 0, 10, 2]}
+    end = {"texture": "#collar", "uv": [3, 3, 13, 13]}
+    return {**BASE, "textures": {"collar": texture, "particle": "#collar"}, "elements": [
+        {"from": [3, 3, 0.5], "to": [13, 13, 2.5], "faces": {
+            "up": face, "down": face, "east": face, "west": face, "north": end, "south": end}}]}
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    write("booster_box", {**BASE, "textures": {**BOX_TEXTURES, "particle": "#casing"},
+                          "elements": booster_box_elements()})
+    write("collar_andesite", collar("create:block/andesite_casing"))
+    write("collar_brass", collar("create:block/brass_casing"))
+    write("collar_precision", collar("create:block/railway_casing"))
     # A connected side: the pipe running from the core to the north edge of the block.
     write("arm", {**BASE, "textures": {"particle": "#pipe"}, "elements": [
         {"from": [4, 4, 0], "to": [12, 12, 4], "faces": {"up": PIPE, "down": PIPE, "east": PIPE, "west": PIPE}}]})
+    # A connected arm carries on a little past the edge of the block, slightly thinner than the pipe.
+    # Against a chute, tank or anything else narrower than a block it bridges the gap; inside a
+    # full block or the arm of the next pipe it cannot be seen.
+    ud = {"texture": "#pipe", "uv": [4, 0, 12, 3]}
+    ew = {"texture": "#pipe", "uv": [0, 4, 3, 12]}
+    write("arm_sleeve", {**BASE, "textures": {"particle": "#pipe"}, "elements": [
+        {"from": [4.5, 4.5, -3], "to": [11.5, 11.5, 0], "faces": {"up": ud, "down": ud, "east": ew, "west": ew}}]})
+    # The end of an arm that leads nowhere, for pipes that always show both arms.
+    write("arm_cap", {**BASE, "textures": {"particle": "#cap"}, "elements": [
+        {"from": [4, 4, 0], "to": [12, 12, 4], "faces": {"north": {"texture": "#cap", "uv": [4, 4, 12, 12]}}}]})
     # An unconnected side: the closed north face of the core.
     write("core_face", {**BASE, "textures": {"particle": "#pipe"}, "elements": [
         {"from": [4, 4, 4], "to": [12, 12, 12], "faces": {"north": PIPE}}]})
@@ -121,13 +184,38 @@ def main():
                                   "up": band([4, 0, 12, 16]), "down": band([4, 0, 12, 16]),
                                   "east": band([0, 4, 16, 12]), "west": band([0, 4, 16, 12])}}]})
 
-    # The spinning cog of kinetic pipes (drawn by code), and their item: upright pipe plus cog.
+    # The spinning cog of kinetic pipes (drawn by code), and their item: the same straight pipe as the others, plus the cog.
     cog_textures = {"cog": "create:block/cogwheel", "particle": "#cog"}
     write("cog", {**BASE, "textures": cog_textures, "elements": cog_elements()})
-    upright = {"from": [4, 0, 4], "to": [12, 16, 12], "faces": {
-        "north": PIPE, "south": PIPE, "east": PIPE, "west": PIPE, "up": cap, "down": cap}}
     write("item_kinetic", {**BASE, "textures": {"particle": "#pipe", "cog": "create:block/cogwheel"},
-                           "display": DISPLAY, "elements": [upright] + cog_elements()})
+                           "display": DISPLAY, "elements": [straight] + lying(cog_elements())})
+    axis = {"texture": "#axis", "uv": [6, 0, 10, 16], "rotation": 90}
+    axis_end = {"texture": "#axis_top", "uv": [6, 6, 10, 10]}
+    shaft = {"from": [0, 6, 6], "to": [16, 10, 10], "faces": {
+        "north": axis, "south": axis, "up": axis, "down": axis, "east": axis_end, "west": axis_end}}
+    write("item_booster", {**BASE, "textures": {"particle": "#pipe", **BOX_TEXTURES,
+                                                "axis": "create:block/axis", "axis_top": "create:block/axis_top"},
+                           "display": DISPLAY, "elements": [straight, shaft] + booster_box_elements()})
+    # Items of the upgraded tiers: the basic item plus collars in the material of the tier.
+    booster_textures = {"particle": "#pipe", **BOX_TEXTURES, "axis": "create:block/axis",
+                        "axis_top": "create:block/axis_top"}
+    for tier, texture in (("andesite", "create:block/andesite_casing"), ("brass", "create:block/brass_casing"),
+                          ("precision", "create:block/railway_casing")):
+        side = {"texture": "#collar", "uv": [0, 0, 10, 2]}
+        end = {"texture": "#collar", "uv": [3, 3, 13, 13]}
+        ring = {"from": [3, 12.5, 3], "to": [13, 14.5, 13], "faces": {
+            "north": side, "south": side, "east": side, "west": side, "up": end, "down": end}}
+        write(f"item_kinetic_{tier}", {**BASE, "textures": {"particle": "#pipe", "cog": "create:block/cogwheel",
+                                                            "collar": texture},
+                                       "display": DISPLAY,
+                                       "elements": [straight] + lying(cog_elements() + [ring])})
+        if tier == "precision":
+            continue
+        rings = [{"from": [3, 3, z], "to": [13, 13, z + 2], "faces": {
+            "up": side, "down": side, "east": side, "west": side, "north": end, "south": end}} for z in (0.5, 13.5)]
+        write(f"item_booster_{tier}", {**BASE, "textures": {**booster_textures, "collar": texture},
+                                       "display": DISPLAY,
+                                       "elements": [straight, shaft] + booster_box_elements() + rings})
     print("models written to", OUT)
 
 

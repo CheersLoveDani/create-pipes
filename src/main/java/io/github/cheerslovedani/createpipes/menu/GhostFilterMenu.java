@@ -1,6 +1,6 @@
 package io.github.cheerslovedani.createpipes.menu;
 
-import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
+import org.anti_ad.mc.ipn.api.IPNIgnore;
 
 import javax.annotation.Nullable;
 
@@ -20,7 +20,7 @@ import net.neoforged.neoforge.items.SlotItemHandler;
  * A menu whose own slots are filters: clicking one with an item stores a single-item copy and
  * clicking it empty-handed clears it. No real item ever enters or leaves a filter slot.
  */
-@IPNPlayerSideOnly
+@IPNIgnore
 public abstract class GhostFilterMenu extends AbstractContainerMenu {
     protected final IItemHandlerModifiable filters;
     @Nullable

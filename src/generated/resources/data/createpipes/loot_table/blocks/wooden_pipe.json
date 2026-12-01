@@ -3,15 +3,63 @@
   "pools": [
     {
       "bonus_rolls": 0.0,
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ],
       "entries": [
         {
-          "type": "minecraft:item",
-          "name": "createpipes:wooden_pipe"
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "block": "createpipes:wooden_pipe",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "tier": "basic"
+                  }
+                }
+              ],
+              "name": "createpipes:wooden_pipe"
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "block": "createpipes:wooden_pipe",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "tier": "andesite"
+                  }
+                }
+              ],
+              "name": "createpipes:andesite_wooden_pipe"
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "block": "createpipes:wooden_pipe",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "tier": "brass"
+                  }
+                }
+              ],
+              "name": "createpipes:brass_wooden_pipe"
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "block": "createpipes:wooden_pipe",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "tier": "precision"
+                  }
+                }
+              ],
+              "name": "createpipes:precision_wooden_pipe"
+            }
+          ]
         }
       ],
       "rolls": 1.0

@@ -1,5 +1,10 @@
 package io.github.cheerslovedani.createpipes;
 
+import com.simibubi.create.api.registry.CreateRegistries;
+import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPointType;
+import io.github.cheerslovedani.createpipes.compat.CopperPipeArmPoint;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.item.ItemDescription;
 import com.simibubi.create.foundation.item.KineticStats;
@@ -42,12 +47,20 @@ public final class CreatePipes {
             .setTooltipModifierFactory(item -> new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE)
                     .andThen(TooltipModifier.mapNull(KineticStats.create(item))));
 
+    private static final DeferredRegister<ArmInteractionPointType> ARM_POINTS =
+            DeferredRegister.create(CreateRegistries.ARM_INTERACTION_POINT_TYPE, ID);
+
     public CreatePipes(IEventBus modBus, ModContainer container) {
         REGISTRATE.registerEventListeners(modBus);
         ModCreativeTab.register(modBus);
         ModBlocks.register();
         ModBlockEntities.register();
         ModMenus.register();
+        ARM_POINTS.register("copper_pipe", CopperPipeArmPoint::new);
+        ARM_POINTS.register(modBus);
+        // The gold pipe became the booster pipe in 0.3.0.
+        BuiltInRegistries.BLOCK.addAlias(asResource("gold_pipe"), asResource("booster_pipe"));
+        BuiltInRegistries.ITEM.addAlias(asResource("gold_pipe"), asResource("booster_pipe"));
         ModLang.register();
 
         container.registerConfig(ModConfig.Type.SERVER, PipesConfig.SERVER_SPEC);

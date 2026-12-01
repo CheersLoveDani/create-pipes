@@ -1,6 +1,6 @@
 package io.github.cheerslovedani.createpipes.client;
 
-import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
+import org.anti_ad.mc.ipn.api.IPNIgnore;
 import yalter.mousetweaks.api.MouseTweaksDisableWheelTweak;
 
 import io.github.cheerslovedani.createpipes.menu.DiamondPipeMenu;
@@ -15,7 +15,7 @@ import net.minecraft.world.entity.player.Inventory;
  * matches the colour of the pipe arm on that side.
  */
 // Ghost slots: inventory sorters and wheel tweaks must leave the filter slots alone.
-@IPNPlayerSideOnly
+@IPNIgnore
 @MouseTweaksDisableWheelTweak
 public class DiamondPipeScreen extends AbstractContainerScreen<DiamondPipeMenu> {
     private static final ResourceLocation BACKGROUND =

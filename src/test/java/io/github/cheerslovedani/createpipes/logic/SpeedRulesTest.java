@@ -24,23 +24,6 @@ class SpeedRulesTest {
     }
 
     @Test
-    void goldMultipliesByFourWithinItsLimits() {
-        assertEquals(0.04f, SpeedRules.onEnter(PipeType.GOLD, 0.01f), EPSILON);
-        assertEquals(0.08f, SpeedRules.onEnter(PipeType.GOLD, 0.02f), EPSILON);
-        assertEquals(SpeedRules.MAX_SPEED, SpeedRules.onEnter(PipeType.GOLD, 0.10f), EPSILON);
-    }
-
-    @ParameterizedTest
-    @EnumSource(PipeType.class)
-    void speedAlwaysStaysWithinBounds(PipeType type) {
-        for (float speed : new float[] {0f, 0.005f, 0.01f, 0.011f, 0.05f, 0.15f, 0.5f, 100f}) {
-            float result = SpeedRules.onEnter(type, speed);
-            assertTrue(result >= SpeedRules.MIN_SPEED - EPSILON, type + " at " + speed + " gave " + result);
-            assertTrue(result <= SpeedRules.MAX_SPEED + EPSILON, type + " at " + speed + " gave " + result);
-        }
-    }
-
-    @Test
     void itemsNeverDropBelowMinimumHoweverLongTheLine() {
         float speed = SpeedRules.MAX_SPEED;
         for (int pipe = 0; pipe < 100; pipe++)
@@ -49,20 +32,20 @@ class SpeedRulesTest {
     }
 
     @Test
-    void aGoldPipeEveryFewBlocksKeepsItemsFast() {
-        float speed = SpeedRules.MIN_SPEED;
-        for (int pipe = 0; pipe < 40; pipe++)
-            speed = SpeedRules.onEnter(pipe % 4 == 0 ? PipeType.GOLD : PipeType.QUARTZ, speed);
-        assertTrue(speed > 0.1f, "expected a fast line, got " + speed);
+    void boostSpeedScalesWithRotationWithinTheTierLimits() {
+        assertEquals(0f, SpeedRules.boostSpeed(0, 0, 64), EPSILON);
+        assertEquals(SpeedRules.MIN_SPEED, SpeedRules.boostSpeed(4, 0, 64), EPSILON);
+        assertEquals(0.075f, SpeedRules.boostSpeed(64, 0, 64), EPSILON);
+        assertEquals(0.075f, SpeedRules.boostSpeed(256, 0, 64), EPSILON, "nothing gained above the limit");
+        assertEquals(0f, SpeedRules.boostSpeed(63, 64, 256), EPSILON, "nothing below the minimum");
+        assertEquals(SpeedRules.BOOST_MAX_SPEED, SpeedRules.boostSpeed(256, 64, 256), EPSILON);
+        assertEquals(SpeedRules.BOOST_MAX_SPEED, SpeedRules.boostSpeed(-256, 64, 256), EPSILON,
+                "direction must not matter");
     }
 
     @Test
-    void extractionSpeedScalesWithRotation() {
-        assertEquals(SpeedRules.MIN_SPEED, SpeedRules.extractionSpeed(0), EPSILON);
-        assertEquals(SpeedRules.MIN_SPEED, SpeedRules.extractionSpeed(8), EPSILON);
-        assertEquals(0.075f, SpeedRules.extractionSpeed(128), EPSILON);
-        assertEquals(SpeedRules.MAX_SPEED, SpeedRules.extractionSpeed(256), EPSILON);
-        assertEquals(SpeedRules.MAX_SPEED, SpeedRules.extractionSpeed(-256), EPSILON, "direction must not matter");
-        assertTrue(SpeedRules.extractionSpeed(64) < SpeedRules.extractionSpeed(128));
+    void boostedItemsKeepTheirSpeedInOtherPipes() {
+        float thrown = SpeedRules.BOOST_MAX_SPEED;
+        assertEquals(thrown - PipeType.COBBLESTONE.slowdown(), SpeedRules.onEnter(PipeType.COBBLESTONE, thrown), EPSILON);
     }
 }

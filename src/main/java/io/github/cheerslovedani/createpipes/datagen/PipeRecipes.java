@@ -1,11 +1,13 @@
 package io.github.cheerslovedani.createpipes.datagen;
 
 import com.simibubi.create.AllBlocks;
+import com.simibubi.create.AllItems;
 import com.tterrag.registrate.providers.DataGenContext;
 import com.tterrag.registrate.providers.RegistrateRecipeProvider;
 
 import io.github.cheerslovedani.createpipes.block.ItemPipeBlock;
 import io.github.cheerslovedani.createpipes.pipe.PipeType;
+import io.github.cheerslovedani.createpipes.registry.ModBlocks;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.tags.ItemTags;
@@ -24,6 +26,17 @@ public final class PipeRecipes {
 
     public static void build(PipeType type, DataGenContext<Block, ItemPipeBlock> context,
                              RegistrateRecipeProvider provider) {
+        if (type == PipeType.BOOSTER) {
+            // A shaft through a golden housing round a pipe.
+            ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, context.get(), 2)
+                    .pattern(" S ").pattern("CPC").pattern(" S ")
+                    .define('S', AllBlocks.SHAFT.get())
+                    .define('C', AllItems.GOLDEN_SHEET.get())
+                    .define('P', ModBlocks.get(PipeType.COBBLESTONE).get())
+                    .unlockedBy("has_golden_sheet", RegistrateRecipeProvider.has(AllItems.GOLDEN_SHEET.get()))
+                    .save(provider);
+            return;
+        }
         Ingredient left = left(type);
         Ingredient right = right(type);
         ShapedRecipeBuilder builder = ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, context.get(), 8);
@@ -46,12 +59,13 @@ public final class PipeRecipes {
             case STONE -> Ingredient.of(Tags.Items.STONES);
             case SANDSTONE -> Ingredient.of(Tags.Items.SANDSTONE_BLOCKS);
             case QUARTZ -> Ingredient.of(Items.QUARTZ_BLOCK);
-            case GOLD -> Ingredient.of(Tags.Items.INGOTS_GOLD);
+            case COPPER -> Ingredient.of(AllItems.COPPER_SHEET.get());
             case IRON -> Ingredient.of(Tags.Items.INGOTS_IRON);
             case DIAMOND -> Ingredient.of(Tags.Items.GEMS_DIAMOND);
             case CLAY -> Ingredient.of(Items.CLAY);
             case VOID -> Ingredient.of(Tags.Items.DYES_BLACK);
             case LAPIS, DAIZULI -> Ingredient.of(Tags.Items.STORAGE_BLOCKS_LAPIS);
+            case BOOSTER -> Ingredient.EMPTY; // has its own recipe above
         };
     }
 

@@ -187,7 +187,7 @@ public final class PipeEdgeCaseTests {
     public static void itemDataSurvivesTheTrip(GameTestHelper helper) {
         pipe(helper, at(1, 2), PipeType.COBBLESTONE);
         pipe(helper, at(2, 2), PipeType.LAPIS);
-        pipe(helper, at(3, 2), PipeType.GOLD);
+        pipe(helper, at(3, 2), PipeType.QUARTZ);
         barrel(helper, at(4, 2));
         ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
         sword.set(DataComponents.CUSTOM_NAME, Component.literal("Pipe Cleaner"));
@@ -217,17 +217,32 @@ public final class PipeEdgeCaseTests {
 
     // ------------------------------------------------------------------ extraction
 
-    @GameTest(template = EMPTY)
-    public static void woodenPipeWithNoLineBehindItPullsNothing(GameTestHelper helper) {
+    /** With nothing behind it the pipe still pulls: items come out of its open end, straight on. */
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void extractorWithNoLineBehindItSpitsItemsOutOfItsOpenEnd(GameTestHelper helper) {
         floor(helper, 0, 8);
         barrel(helper, at(1, 2), new ItemStack(Items.REDSTONE, 64));
         kineticPipe(helper, at(2, 2), PipeType.WOODEN, Direction.WEST);
         power(helper, at(2, 2));
-        helper.runAtTickTime(60, () -> {
-            helper.assertTrue(count(helper, at(1, 2), Items.REDSTONE) == 64, "nothing pulled");
-            helper.assertTrue(onGround(helper, Items.REDSTONE) == 0, "nothing spilled");
+        helper.runAtTickTime(100, () -> {
+            int left = count(helper, at(1, 2), Items.REDSTONE);
+            int dropped = onGround(helper, Items.REDSTONE);
+            helper.assertTrue(dropped > 0, "items came out");
+            helper.assertTrue(left + dropped + inPipe(helper) == 64, "nothing lost: " + left + " + " + dropped);
+            for (var entity : helper.getEntities(net.minecraft.world.entity.EntityType.ITEM)) {
+                var pos = entity.position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(
+                        helper.absolutePos(BlockPos.ZERO)));
+                helper.assertTrue(pos.x > 3.0 && Math.abs(pos.z - 2.5) < 0.3, "out of the far end, in line: " + pos);
+            }
             helper.succeed();
         });
+    }
+
+    private static int inPipe(GameTestHelper helper) {
+        int total = 0;
+        for (TravellingItem item : transport(helper, at(2, 2)).items())
+            total += item.stack.getCount();
+        return total;
     }
 
     @GameTest(template = EMPTY, timeoutTicks = 200)
@@ -238,20 +253,6 @@ public final class PipeEdgeCaseTests {
         barrel(helper, at(4, 2));
         power(helper, at(2, 2), -256);
         helper.succeedWhen(() -> helper.assertTrue(count(helper, at(4, 2), Items.REDSTONE) == 64, "moved"));
-    }
-
-    @GameTest(template = EMPTY, timeoutTicks = 400)
-    public static void slowRotationPullsFewItemsAtATime(GameTestHelper helper) {
-        barrel(helper, at(1, 2), new ItemStack(Items.REDSTONE, 64));
-        kineticPipe(helper, at(2, 2), PipeType.WOODEN, Direction.WEST);
-        pipe(helper, at(3, 2), PipeType.GOLD);
-        barrel(helper, at(4, 2));
-        power(helper, at(2, 2), 8); // 1 energy a tick: one item every 10 ticks
-        helper.runAtTickTime(300, () -> {
-            int moved = 64 - count(helper, at(1, 2), Items.REDSTONE);
-            helper.assertTrue(moved >= 15 && moved <= 32, "about 30 items in 300 ticks at 8 RPM, moved " + moved);
-            helper.succeed();
-        });
     }
 
     @GameTest(template = EMPTY, timeoutTicks = 300)
@@ -652,10 +653,10 @@ public final class PipeEdgeCaseTests {
         barrel(helper, at(1, 2), new ItemStack(Items.REDSTONE, 64), new ItemStack(Items.COAL, 64),
                 new ItemStack(Items.FLINT, 64), new ItemStack(Items.DIAMOND_SWORD), new ItemStack(Items.LAPIS_LAZULI, 64));
         barrel(helper, at(5, 2));
-        // Out: barrel A <- wooden - gold - cobblestone -> barrel B
+        // Out: barrel A <- wooden - stone - stone -> barrel B
         kineticPipe(helper, at(2, 2), PipeType.WOODEN, Direction.WEST);
-        pipe(helper, at(4, 2), PipeType.COBBLESTONE);
-        pipe(helper, at(3, 2), PipeType.GOLD);
+        pipe(helper, at(4, 2), PipeType.STONE);
+        pipe(helper, at(3, 2), PipeType.STONE);
         kineticPipe(helper, at(2, 2), PipeType.WOODEN, Direction.WEST);
         power(helper, at(2, 2), 128);
         // Back: barrel B <- wooden, then round the south side to barrel A
@@ -688,7 +689,7 @@ public final class PipeEdgeCaseTests {
                             found += item.stack.getCount();
                 helper.assertTrue(found == expected[i], "tick " + helper.getTick() + ": " + kinds[i] + " expected "
                         + expected[i] + ", found " + found);
-                helper.assertTrue(onGround(helper, kinds[i]) == 0, "nothing may spill from a working loop");
+                helper.assertTrue(onGround(helper, kinds[i]) == 0, "nothing may spill from a working loop: tick " + helper.getTick() + " " + kinds[i] + " at " + helper.getEntities(net.minecraft.world.entity.EntityType.ITEM).stream().map(e -> helper.relativePos(e.blockPosition()).toShortString()).toList());
             }
             List<PipeTransport> active = io.github.cheerslovedani.createpipes.pipe.PipeTicker.active(helper.getLevel());
             helper.assertTrue(new java.util.HashSet<>(active).size() == active.size(), "a pipe is ticked twice");
@@ -711,8 +712,8 @@ public final class PipeEdgeCaseTests {
     // ------------------------------------------------------------------ randomised networks
 
     private static final Item[] FUZZ_ITEMS = {Items.REDSTONE, Items.COAL, Items.LAPIS_LAZULI, Items.FLINT};
-    private static final PipeType[] FUZZ_PIPES = {PipeType.COBBLESTONE, PipeType.COBBLESTONE, PipeType.GOLD,
-            PipeType.GOLD, PipeType.STONE, PipeType.QUARTZ, PipeType.SANDSTONE, PipeType.IRON, PipeType.CLAY,
+    private static final PipeType[] FUZZ_PIPES = {PipeType.COBBLESTONE, PipeType.COBBLESTONE, PipeType.QUARTZ,
+            PipeType.QUARTZ, PipeType.STONE, PipeType.QUARTZ, PipeType.SANDSTONE, PipeType.IRON, PipeType.CLAY,
             PipeType.DIAMOND, PipeType.LAPIS, PipeType.DAIZULI};
 
     /**

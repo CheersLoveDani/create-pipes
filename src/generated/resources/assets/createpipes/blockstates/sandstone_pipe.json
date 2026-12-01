@@ -2,6 +2,15 @@
   "multipart": [
     {
       "apply": {
+        "model": "createpipes:block/sandstone_pipe_sleeve",
+        "x": 90
+      },
+      "when": {
+        "down": "true"
+      }
+    },
+    {
+      "apply": {
         "model": "createpipes:block/sandstone_pipe_face",
         "x": 90
       },
@@ -16,6 +25,15 @@
       },
       "when": {
         "down": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/sandstone_pipe_sleeve",
+        "x": 270
+      },
+      "when": {
+        "up": "true"
       }
     },
     {
@@ -38,6 +56,14 @@
     },
     {
       "apply": {
+        "model": "createpipes:block/sandstone_pipe_sleeve"
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
         "model": "createpipes:block/sandstone_pipe_face"
       },
       "when": {
@@ -50,6 +76,15 @@
       },
       "when": {
         "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/sandstone_pipe_sleeve",
+        "y": 180
+      },
+      "when": {
+        "south": "true"
       }
     },
     {
@@ -72,6 +107,15 @@
     },
     {
       "apply": {
+        "model": "createpipes:block/sandstone_pipe_sleeve",
+        "y": 270
+      },
+      "when": {
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
         "model": "createpipes:block/sandstone_pipe_face",
         "y": 270
       },
@@ -86,6 +130,15 @@
       },
       "when": {
         "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/sandstone_pipe_sleeve",
+        "y": 90
+      },
+      "when": {
+        "east": "true"
       }
     },
     {

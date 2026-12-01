@@ -1,7 +1,0 @@
-{
-  "parent": "createpipes:block/pipe/core_face",
-  "textures": {
-    "particle": "createpipes:block/gold_pipe",
-    "pipe": "createpipes:block/gold_pipe"
-  }
-}

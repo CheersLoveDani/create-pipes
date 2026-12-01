@@ -41,7 +41,7 @@ class ConnectionRulesTest {
     @Test
     void everythingElseConnects() {
         assertTrue(ConnectionRules.canPipesConnect(WOODEN, COBBLESTONE));
-        assertTrue(ConnectionRules.canPipesConnect(GOLD, STONE));
+        assertTrue(ConnectionRules.canPipesConnect(IRON, STONE));
         assertTrue(ConnectionRules.canPipesConnect(SANDSTONE, QUARTZ));
         assertTrue(ConnectionRules.canPipesConnect(IRON, DIAMOND));
         assertTrue(ConnectionRules.canPipesConnect(LAPIS, DAIZULI));
@@ -67,6 +67,7 @@ class ConnectionRulesTest {
     @Test
     void onlyKineticPipesNeedRotation() {
         for (PipeType type : PipeType.values())
-            assertEquals(type == WOODEN || type == EMERALD || type == OBSIDIAN, type.isKinetic(), type.toString());
+            assertEquals(type == WOODEN || type == EMERALD || type == OBSIDIAN || type == PipeType.BOOSTER,
+                    type.isKinetic(), type.toString());
     }
 }

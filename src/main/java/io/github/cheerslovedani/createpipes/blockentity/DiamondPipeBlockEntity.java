@@ -4,6 +4,8 @@ import io.github.cheerslovedani.createpipes.logic.Routing;
 import io.github.cheerslovedani.createpipes.menu.DiamondPipeMenu;
 import io.github.cheerslovedani.createpipes.pipe.TravellingItem;
 import io.github.cheerslovedani.createpipes.registry.ModMenus;
+import com.simibubi.create.content.equipment.clipboard.ClipboardCloneable;
+import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -21,7 +23,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
  * Sorting pipe: nine filter slots per side. Filters hold ghost items (copies, never real stacks),
  * so nothing drops when the pipe is broken.
  */
-public class DiamondPipeBlockEntity extends PipeBlockEntity implements MenuProvider {
+public class DiamondPipeBlockEntity extends PipeBlockEntity implements MenuProvider, ClipboardCloneable {
     public static final int SLOTS_PER_SIDE = 9;
 
     /** Slot index = side (down, up, north, south, west, east) * 9 + column. */
@@ -66,14 +68,48 @@ public class DiamondPipeBlockEntity extends PipeBlockEntity implements MenuProvi
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+        super.write(tag, registries, clientPacket);
         tag.put("Filters", filters.serializeNBT(registries));
     }
 
+    /** What a schematic keeps: the filters, never the items inside. */
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
+        super.writeSafe(tag, registries);
+        tag.put("Filters", filters.serializeNBT(registries));
+    }
+
+    // ------------------------------------------------------------------ clipboard
+
+    @Override
+    public String getClipboardKey() {
+        return "CreatePipesDiamondFilters";
+    }
+
+    @Override
+    public boolean writeToClipboard(HolderLookup.Provider registries, CompoundTag tag, Direction side) {
+        tag.put("Filters", filters.serializeNBT(registries));
+        return true;
+    }
+
+    @Override
+    public boolean readFromClipboard(HolderLookup.Provider registries, CompoundTag tag, Player player, Direction side,
+                                     boolean simulate) {
+        if (!tag.contains("Filters"))
+            return false;
+        if (simulate)
+            return true;
+        filters.deserializeNBT(registries, tag.getCompound("Filters"));
+        updateUnfilteredSides();
+        setChanged();
+        sendData();
+        return true;
+    }
+
+    @Override
+    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+        super.read(tag, registries, clientPacket);
         if (tag.contains("Filters")) {
             filters.deserializeNBT(registries, tag.getCompound("Filters"));
             updateUnfilteredSides();

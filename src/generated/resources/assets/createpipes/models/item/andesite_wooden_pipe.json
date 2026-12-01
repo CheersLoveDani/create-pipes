@@ -1,0 +1,6 @@
+{
+  "parent": "createpipes:block/pipe/item_kinetic_andesite",
+  "textures": {
+    "pipe": "createpipes:block/wooden_pipe"
+  }
+}

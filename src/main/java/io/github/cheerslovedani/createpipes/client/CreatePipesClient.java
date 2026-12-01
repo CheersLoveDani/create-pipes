@@ -23,6 +23,9 @@ public final class CreatePipesClient {
         ModPartialModels.init();
         modBus.addListener(CreatePipesClient::registerBlockColours);
         modBus.addListener(CreatePipesClient::registerItemColours);
+        modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) ->
+                net.createmod.ponder.foundation.PonderIndex.addPlugin(
+                        new io.github.cheerslovedani.createpipes.ponder.PipesPonderPlugin()));
         NeoForge.EVENT_BUS.addListener(PipeItemRenderer::onRenderStage);
         NeoForge.EVENT_BUS.addListener(CreatePipesClient::addDebugText);
     }

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "createpipes:booster_pipe"
+    },
+    {
+      "item": "create:andesite_alloy"
+    },
+    {
+      "item": "create:large_cogwheel"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "createpipes:andesite_booster_pipe"
+  }
+}
