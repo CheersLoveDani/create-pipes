@@ -29,6 +29,8 @@ public final class TravellingItem {
     @Nullable
     public Direction output;
     public boolean centreDone;
+    /** How often the item has found no way forward; it may turn back once before it drops. */
+    public byte deadEnds;
 
     /** Game time of the tick in which the item entered, so it is not moved twice in that tick. */
     public transient long skipTick = Long.MIN_VALUE;
@@ -50,6 +52,7 @@ public final class TravellingItem {
         tag.putByte("In", (byte) input.get3DDataValue());
         tag.putByte("Out", (byte) (output == null ? -1 : output.get3DDataValue()));
         tag.putBoolean("Centre", centreDone);
+        tag.putByte("DeadEnds", deadEnds);
         return tag;
     }
 
@@ -65,6 +68,7 @@ public final class TravellingItem {
         item.input = side(tag.getByte("In"), Direction.NORTH);
         item.output = side(tag.getByte("Out"), null);
         item.centreDone = tag.getBoolean("Centre");
+        item.deadEnds = tag.getByte("DeadEnds");
         return item;
     }
 

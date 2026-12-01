@@ -16,6 +16,7 @@ public final class PipesConfig {
     private static final ModConfigSpec.DoubleValue ENERGY_PER_RPM;
     private static final ModConfigSpec.IntValue MAX_STACKS_PER_PIPE;
     private static final ModConfigSpec.IntValue OBSIDIAN_RANGE;
+    private static final ModConfigSpec.BooleanValue BOUNCE_WHEN_BLOCKED;
     private static final ModConfigSpec.DoubleValue EXTRACTION_STRESS;
 
     private static final ModConfigSpec.IntValue ITEM_RENDER_DISTANCE;
@@ -26,6 +27,7 @@ public final class PipesConfig {
     public static float energyPerRpm = 0.125f;
     public static int maxStacksPerPipe = 64;
     public static int obsidianRange = 4;
+    public static boolean bounceWhenBlocked = false;
     public static double extractionStress = 1.0;
     public static int itemRenderDistance = 48;
     public static int maxRenderedStacks = 8;
@@ -41,6 +43,11 @@ public final class PipesConfig {
                 .comment("How many stacks one pipe segment holds before it refuses more. Refused items",
                         "bounce back instead of making the pipe explode.")
                 .defineInRange("maxStacksPerPipe", 64, 1, 1024);
+        BOUNCE_WHEN_BLOCKED = server
+                .comment("What an item does when it enters a pipe and finds no way forward. false: it drops",
+                        "out, as in BuildCraft. true: it turns back once first, so a backed-up line returns",
+                        "items to where they came from, and only drops them if that is blocked too.")
+                .define("bounceWhenBlocked", false);
         server.pop();
         server.push("kinetics");
         ENERGY_PER_RPM = server
@@ -77,6 +84,7 @@ public final class PipesConfig {
             energyPerRpm = ENERGY_PER_RPM.get().floatValue();
             maxStacksPerPipe = MAX_STACKS_PER_PIPE.get();
             obsidianRange = OBSIDIAN_RANGE.get();
+            bounceWhenBlocked = BOUNCE_WHEN_BLOCKED.get();
             extractionStress = EXTRACTION_STRESS.get();
         } else if (event.getConfig().getSpec() == CLIENT_SPEC) {
             itemRenderDistance = ITEM_RENDER_DISTANCE.get();

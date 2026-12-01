@@ -95,7 +95,7 @@ public final class PipeTransport {
      */
     public void insert(TravellingItem item, Direction from, float carry) {
         Level level = be.getLevel();
-        if (level == null || level.isClientSide)
+        if (level == null || level.isClientSide || item.stack.isEmpty())
             return;
         item.speed = SpeedRules.onEnter(type, item.speed);
         item.input = from;
@@ -135,13 +135,28 @@ public final class PipeTransport {
         }
         candidates = host.filterOutputs(item, candidates, inventorySides);
         if (candidates == 0) {
-            boolean bounce = type.allowsBounce() && ItemPipeBlock.isConnected(state, item.input);
-            item.output = bounce ? item.input : null;
+            item.output = mayTurnBack(item, state) ? item.input : null;
             return;
         }
         RandomSource random = level.random;
         int count = Integer.bitCount(candidates);
         item.output = DIRECTIONS[Routing.nth(candidates, count == 1 ? 0 : random.nextInt(count))];
+    }
+
+    /**
+     * Nowhere to go: iron, clay and daizuli pipes always send the item back the way it came. Other
+     * pipes do so once per item (if configured), so a backed-up line returns its items to where
+     * they came from instead of spilling them, while an item that is truly stuck still drops.
+     */
+    private boolean mayTurnBack(TravellingItem item, BlockState state) {
+        if (!ItemPipeBlock.isConnected(state, item.input))
+            return false;
+        if (type.allowsBounce())
+            return true;
+        if (!PipesConfig.bounceWhenBlocked || item.deadEnds > 0)
+            return false;
+        item.deadEnds++;
+        return true;
     }
 
     private static boolean accepts(IItemHandler handler, ItemStack stack) {
@@ -170,7 +185,8 @@ public final class PipeTransport {
 
     // ------------------------------------------------------------------ ticking
 
-    void tick(long gameTime, boolean client) {
+    /** Moves every item one tick. Called by {@link PipeTicker}; public for tests. */
+    public void tick(long gameTime, boolean client) {
         Level level = be.getLevel();
         if (level == null)
             return;
@@ -349,7 +365,8 @@ public final class PipeTransport {
             return;
         ListTag list = new ListTag();
         for (TravellingItem item : items)
-            list.add(item.save(registries));
+            if (!item.stack.isEmpty())
+                list.add(item.save(registries));
         tag.put("PipeItems", list);
     }
 

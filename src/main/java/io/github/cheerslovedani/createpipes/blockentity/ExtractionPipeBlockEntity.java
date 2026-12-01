@@ -82,7 +82,9 @@ public class ExtractionPipeBlockEntity extends KineticPipeBlockEntity {
         if (!battery.ready() || !transport().canAccept())
             return;
         Direction facing = facing();
+        // Pull only when there is an inventory in front and somewhere behind for the items to go.
         if (!ItemPipeBlock.isConnected(getBlockState(), facing)
+                || !ItemPipeBlock.isConnected(getBlockState(), facing.getOpposite())
                 || level.getBlockEntity(worldPosition.relative(facing)) instanceof PipeHost) {
             battery.onNothingFound();
             return;

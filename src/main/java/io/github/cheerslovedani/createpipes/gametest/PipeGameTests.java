@@ -63,33 +63,33 @@ public final class PipeGameTests {
 
     // ------------------------------------------------------------------ helpers
 
-    private static BlockPos at(int x, int z) {
+    static BlockPos at(int x, int z) {
         return new BlockPos(x, 1, z);
     }
 
     /** Places a block the way a player would, so it works out its own connections. */
-    private static void place(GameTestHelper helper, BlockPos pos, BlockState state) {
+    static void place(GameTestHelper helper, BlockPos pos, BlockState state) {
         BlockPos absolute = helper.absolutePos(pos);
         helper.getLevel().setBlock(absolute, Block.updateFromNeighbourShapes(state, helper.getLevel(), absolute),
                 Block.UPDATE_ALL);
     }
 
-    private static void pipe(GameTestHelper helper, BlockPos pos, PipeType type) {
+    static void pipe(GameTestHelper helper, BlockPos pos, PipeType type) {
         place(helper, pos, ModBlocks.get(type).getDefaultState());
     }
 
-    private static void kineticPipe(GameTestHelper helper, BlockPos pos, PipeType type, Direction facing) {
+    static void kineticPipe(GameTestHelper helper, BlockPos pos, PipeType type, Direction facing) {
         place(helper, pos, ModBlocks.get(type).getDefaultState().setValue(ItemPipeBlock.FACING, facing));
     }
 
-    private static void barrel(GameTestHelper helper, BlockPos pos, ItemStack... contents) {
+    static void barrel(GameTestHelper helper, BlockPos pos, ItemStack... contents) {
         helper.setBlock(pos, Blocks.BARREL);
         Container container = helper.getBlockEntity(pos);
         for (int i = 0; i < contents.length; i++)
             container.setItem(i, contents[i]);
     }
 
-    private static void fullBarrel(GameTestHelper helper, BlockPos pos, Item item) {
+    static void fullBarrel(GameTestHelper helper, BlockPos pos, Item item) {
         helper.setBlock(pos, Blocks.BARREL);
         Container container = helper.getBlockEntity(pos);
         for (int i = 0; i < container.getContainerSize(); i++)
@@ -97,30 +97,35 @@ public final class PipeGameTests {
     }
 
     /** A stone floor under the given area, so dropped items stay inside the test. */
-    private static void floor(GameTestHelper helper, int fromX, int toX) {
+    static void floor(GameTestHelper helper, int fromX, int toX) {
         for (int x = fromX; x <= toX; x++)
             for (int z = 0; z <= 4; z++)
                 helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
     }
 
-    private static int count(GameTestHelper helper, BlockPos pos, Item item) {
+    static int count(GameTestHelper helper, BlockPos pos, Item item) {
         Container container = helper.getBlockEntity(pos);
         return container.countItem(item);
     }
 
-    private static PipeTransport transport(GameTestHelper helper, BlockPos pos) {
+    static PipeTransport transport(GameTestHelper helper, BlockPos pos) {
         BlockEntity be = helper.getBlockEntity(pos);
         if (!(be instanceof PipeHost host))
             throw new IllegalStateException("No pipe at " + pos);
         return host.transport();
     }
 
-    private static void insert(GameTestHelper helper, BlockPos pos, Direction from, ItemStack stack) {
+    static void insert(GameTestHelper helper, BlockPos pos, Direction from, ItemStack stack) {
         transport(helper, pos).insert(new TravellingItem(stack, SpeedRules.MAX_SPEED), from, 0f);
     }
 
     /** Drives the kinetic pipe at {@code pipePos} (rotation axis x) at 256 RPM. */
-    private static void power(GameTestHelper helper, BlockPos pipePos) {
+    static void power(GameTestHelper helper, BlockPos pipePos) {
+        power(helper, pipePos, 256);
+    }
+
+    /** Drives the kinetic pipe at {@code pipePos} (rotation axis x) at the given motor speed. */
+    static void power(GameTestHelper helper, BlockPos pipePos, int rpm) {
         BlockPos cog = pipePos.above();
         BlockPos motor = cog.west();
         helper.setBlock(cog, AllBlocks.COGWHEEL.getDefaultState()
@@ -129,11 +134,11 @@ public final class PipeGameTests {
                 .setValue(BlockStateProperties.FACING, Direction.EAST));
         helper.runAfterDelay(2, () -> {
             CreativeMotorBlockEntity be = helper.getBlockEntity(motor);
-            be.generatedSpeed.setValue(256);
+            be.generatedSpeed.setValue(rpm);
         });
     }
 
-    private static void assertConnected(GameTestHelper helper, BlockPos pos, Direction side, boolean expected) {
+    static void assertConnected(GameTestHelper helper, BlockPos pos, Direction side, boolean expected) {
         helper.assertBlockProperty(pos, ItemPipeBlock.sideProperty(side), expected);
     }
 

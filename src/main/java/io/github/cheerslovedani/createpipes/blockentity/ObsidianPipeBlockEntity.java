@@ -2,6 +2,7 @@ package io.github.cheerslovedani.createpipes.blockentity;
 
 import java.util.List;
 
+import io.github.cheerslovedani.createpipes.block.ItemPipeBlock;
 import io.github.cheerslovedani.createpipes.config.PipesConfig;
 import io.github.cheerslovedani.createpipes.logic.ExtractionBattery;
 import io.github.cheerslovedani.createpipes.logic.SpeedRules;
@@ -46,9 +47,10 @@ public class ObsidianPipeBlockEntity extends KineticPipeBlockEntity {
         if (++scanCooldown < SCAN_INTERVAL)
             return;
         scanCooldown = 0;
-        if (!transport().canAccept())
-            return;
         Direction facing = facing();
+        // With nothing behind it the pipe would only spit the items straight back out.
+        if (!transport().canAccept() || !ItemPipeBlock.isConnected(getBlockState(), facing.getOpposite()))
+            return;
         // Free: the half block in front of the mouth.
         AABB mouth = new AABB(worldPosition).move(facing.getStepX() * 0.5, facing.getStepY() * 0.5,
                 facing.getStepZ() * 0.5);
