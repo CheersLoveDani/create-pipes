@@ -198,6 +198,8 @@ You need a JDK 21. Gradle downloads everything else.
 ```
 
 `./gradlew runClient -PquickPlay=<world folder>` opens a single-player world directly.
+`./gradlew runClient -PquickJoin=<host:port>` joins a server directly (for example one started with
+`./gradlew runServer`).
 
 There are two layers of tests:
 
