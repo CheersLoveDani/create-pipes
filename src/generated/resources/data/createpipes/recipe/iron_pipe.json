@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "tag": "c:glass_blocks/colorless"
+    },
+    "L": {
+      "tag": "c:ingots/iron"
+    },
+    "R": {
+      "tag": "c:ingots/iron"
+    }
+  },
+  "pattern": [
+    "LGR"
+  ],
+  "result": {
+    "count": 8,
+    "id": "createpipes:iron_pipe"
+  }
+}

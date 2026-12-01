@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "tag": "c:glass_blocks/colorless"
+    },
+    "L": {
+      "tag": "c:cobblestones"
+    },
+    "R": {
+      "tag": "c:cobblestones"
+    }
+  },
+  "pattern": [
+    "LGR"
+  ],
+  "result": {
+    "count": 8,
+    "id": "createpipes:cobblestone_pipe"
+  }
+}

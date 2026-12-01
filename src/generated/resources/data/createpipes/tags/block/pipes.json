@@ -1,0 +1,18 @@
+{
+  "values": [
+    "createpipes:wooden_pipe",
+    "createpipes:emerald_pipe",
+    "createpipes:obsidian_pipe",
+    "createpipes:cobblestone_pipe",
+    "createpipes:stone_pipe",
+    "createpipes:sandstone_pipe",
+    "createpipes:quartz_pipe",
+    "createpipes:gold_pipe",
+    "createpipes:iron_pipe",
+    "createpipes:diamond_pipe",
+    "createpipes:clay_pipe",
+    "createpipes:void_pipe",
+    "createpipes:lapis_pipe",
+    "createpipes:daizuli_pipe"
+  ]
+}

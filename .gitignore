@@ -1,0 +1,14 @@
+.gradle/
+build/
+run/
+runs/
+out/
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.eclipse/
+bin/
+.DS_Store
+src/generated/resources/.cache/

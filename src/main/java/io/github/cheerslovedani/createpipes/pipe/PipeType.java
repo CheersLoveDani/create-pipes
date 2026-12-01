@@ -1,0 +1,77 @@
+package io.github.cheerslovedani.createpipes.pipe;
+
+import java.util.Locale;
+
+/**
+ * Every pipe the mod adds. Deliberately free of Minecraft classes so the rules that depend on it
+ * ({@code logic} package) can be unit tested without starting the game.
+ */
+public enum PipeType {
+    /** Pulls items out of an inventory when driven by rotation. */
+    WOODEN(Kind.EXTRACTION, 0.01f),
+    /** Wooden pipe with a filter and round-robin mode. */
+    EMERALD(Kind.EXTRACTION, 0.01f),
+    /** Sucks up dropped items; rotation extends its reach. */
+    OBSIDIAN(Kind.VACUUM, 0.01f),
+    COBBLESTONE(Kind.TRANSPORT, 0.01f),
+    STONE(Kind.TRANSPORT, 0.005f),
+    /** Connects to pipes only, never to inventories. */
+    SANDSTONE(Kind.TRANSPORT, 0.01f),
+    QUARTZ(Kind.TRANSPORT, 0.0025f),
+    /** Speeds items up instead of slowing them down. */
+    GOLD(Kind.TRANSPORT, 0f),
+    /** One output side, chosen with a wrench or a redstone pulse. */
+    IRON(Kind.TRANSPORT, 0.01f),
+    /** Sorts items by per-side filters. */
+    DIAMOND(Kind.TRANSPORT, 0.01f),
+    /** Prefers adjacent inventories over pipes. */
+    CLAY(Kind.TRANSPORT, 0.01f),
+    /** Destroys everything that reaches its centre. */
+    VOID(Kind.TRANSPORT, 0.01f),
+    /** Paints passing items with its colour. */
+    LAPIS(Kind.TRANSPORT, 0.0025f),
+    /** Sends items painted in its colour out of one side, everything else out of the others. */
+    DAIZULI(Kind.TRANSPORT, 0.0025f);
+
+    public enum Kind {
+        TRANSPORT, EXTRACTION, VACUUM
+    }
+
+    private final Kind kind;
+    private final float slowdown;
+    private final String id;
+
+    PipeType(Kind kind, float slowdown) {
+        this.kind = kind;
+        this.slowdown = slowdown;
+        this.id = name().toLowerCase(Locale.ROOT) + "_pipe";
+    }
+
+    /** Registry path, e.g. {@code cobblestone_pipe}. */
+    public String id() {
+        return id;
+    }
+
+    public Kind kind() {
+        return kind;
+    }
+
+    /** Speed lost (blocks per tick) each time an item enters this pipe. */
+    public float slowdown() {
+        return slowdown;
+    }
+
+    /** Kinetic pipes carry a gear and need rotational force. */
+    public boolean isKinetic() {
+        return kind != Kind.TRANSPORT;
+    }
+
+    /** Whether an item with nowhere to go may turn round instead of dropping out. */
+    public boolean allowsBounce() {
+        return this == IRON || this == CLAY || this == DAIZULI;
+    }
+
+    public boolean connectsToInventories() {
+        return this != SANDSTONE && this != VOID;
+    }
+}

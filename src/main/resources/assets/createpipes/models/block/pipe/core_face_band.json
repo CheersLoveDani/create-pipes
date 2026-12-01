@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "band": "createpipes:block/pipe_band",
+    "particle": "#band"
+  },
+  "elements": [
+    {
+      "from": [
+        3.95,
+        3.95,
+        3.95
+      ],
+      "to": [
+        12.05,
+        12.05,
+        12.05
+      ],
+      "faces": {
+        "north": {
+          "texture": "#band",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

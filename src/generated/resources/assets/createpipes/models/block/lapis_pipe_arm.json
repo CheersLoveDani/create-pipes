@@ -1,0 +1,7 @@
+{
+  "parent": "createpipes:block/pipe/arm",
+  "textures": {
+    "particle": "createpipes:block/lapis_pipe",
+    "pipe": "createpipes:block/lapis_pipe"
+  }
+}

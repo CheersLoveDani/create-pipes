@@ -1,0 +1,7 @@
+{
+  "parent": "createpipes:block/pipe/core_face",
+  "textures": {
+    "particle": "createpipes:block/sandstone_pipe",
+    "pipe": "createpipes:block/sandstone_pipe"
+  }
+}

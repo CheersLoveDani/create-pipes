@@ -1,0 +1,175 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "createpipes:block/iron_pipe_face",
+        "x": 90
+      },
+      "when": {
+        "down": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/iron_pipe_arm_output",
+        "x": 90
+      },
+      "when": {
+        "down": "true",
+        "facing": "down"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/iron_pipe_arm",
+        "x": 90
+      },
+      "when": {
+        "down": "true",
+        "facing": "up|north|south|west|east"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/iron_pipe_face",
+        "x": 270
+      },
+      "when": {
+        "up": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/iron_pipe_arm_output",
+        "x": 270
+      },
+      "when": {
+        "facing": "up",
+        "up": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/iron_pipe_arm",
+        "x": 270
+      },
+      "when": {
+        "facing": "down|north|south|west|east",
+        "up": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/iron_pipe_face"
+      },
+      "when": {
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/iron_pipe_arm_output"
+      },
+      "when": {
+        "facing": "north",
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/iron_pipe_arm"
+      },
+      "when": {
+        "facing": "down|up|south|west|east",
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/iron_pipe_face",
+        "y": 180
+      },
+      "when": {
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/iron_pipe_arm_output",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/iron_pipe_arm",
+        "y": 180
+      },
+      "when": {
+        "facing": "down|up|north|west|east",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/iron_pipe_face",
+        "y": 270
+      },
+      "when": {
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/iron_pipe_arm_output",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/iron_pipe_arm",
+        "y": 270
+      },
+      "when": {
+        "facing": "down|up|north|south|east",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/iron_pipe_face",
+        "y": 90
+      },
+      "when": {
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/iron_pipe_arm_output",
+        "y": 90
+      },
+      "when": {
+        "east": "true",
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/iron_pipe_arm",
+        "y": 90
+      },
+      "when": {
+        "east": "true",
+        "facing": "down|up|north|south|west"
+      }
+    }
+  ]
+}

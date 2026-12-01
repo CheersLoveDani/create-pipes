@@ -1,0 +1,109 @@
+package io.github.cheerslovedani.createpipes.datagen;
+
+import java.util.Arrays;
+import java.util.Locale;
+
+import com.tterrag.registrate.providers.DataGenContext;
+import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
+import com.tterrag.registrate.providers.RegistrateItemModelProvider;
+
+import io.github.cheerslovedani.createpipes.block.ItemPipeBlock;
+import io.github.cheerslovedani.createpipes.pipe.PipeType;
+import net.minecraft.core.Direction;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
+import net.neoforged.neoforge.client.model.generators.ModelFile;
+import net.neoforged.neoforge.client.model.generators.MultiPartBlockStateBuilder;
+
+/**
+ * Generates block states and models. Every pipe is a multipart of two hand-written shapes pointing
+ * north ({@code block/pipe/arm} and {@code block/pipe/core_face}) turned to each side: an arm where
+ * the pipe is connected, a closed face where it is not.
+ */
+public final class PipeModels {
+    private static final Direction[] DIRECTIONS = Direction.values();
+
+    private PipeModels() {
+    }
+
+    public static void blockstate(PipeType type, DataGenContext<Block, ItemPipeBlock> context,
+                                  RegistrateBlockstateProvider provider) {
+        String id = type.id();
+        ModelFile arm = part(provider, id + "_arm", "arm", id);
+        ModelFile face = part(provider, id + "_face", "core_face", id);
+        MultiPartBlockStateBuilder builder = provider.getMultipartBuilder(context.get());
+
+        for (Direction side : DIRECTIONS) {
+            if (type.isKinetic()) {
+                // A straight piece: both ends always shown, the working end marked with a band.
+                ModelFile working = part(provider, id + "_arm_working", "arm", id + "_working");
+                add(builder, working, side).condition(ItemPipeBlock.FACING, side).end();
+                add(builder, arm, side).condition(ItemPipeBlock.FACING, side.getOpposite()).end();
+                add(builder, face, side).condition(ItemPipeBlock.FACING, perpendicular(side)).end();
+                continue;
+            }
+            add(builder, face, side).condition(ItemPipeBlock.sideProperty(side), false).end();
+            switch (type) {
+                case IRON, DAIZULI -> {
+                    ModelFile output = part(provider, id + "_arm_output", "arm", id + "_output");
+                    add(builder, output, side).condition(ItemPipeBlock.sideProperty(side), true)
+                            .condition(ItemPipeBlock.FACING, side).end();
+                    add(builder, arm, side).condition(ItemPipeBlock.sideProperty(side), true)
+                            .condition(ItemPipeBlock.FACING, others(side)).end();
+                }
+                case DIAMOND -> {
+                    String name = side.getName().toLowerCase(Locale.ROOT);
+                    ModelFile coloured = part(provider, id + "_arm_" + name, "arm", id + "_" + name);
+                    add(builder, coloured, side).condition(ItemPipeBlock.sideProperty(side), true).end();
+                }
+                default -> add(builder, arm, side).condition(ItemPipeBlock.sideProperty(side), true).end();
+            }
+            if (type == PipeType.LAPIS || type == PipeType.DAIZULI) {
+                // Tinted overlays showing the pipe's colour.
+                ModelFile armBand = provider.models().getExistingFile(provider.modLoc("block/pipe/arm_band"));
+                ModelFile faceBand = provider.models().getExistingFile(provider.modLoc("block/pipe/core_face_band"));
+                add(builder, armBand, side).condition(ItemPipeBlock.sideProperty(side), true).end();
+                add(builder, faceBand, side).condition(ItemPipeBlock.sideProperty(side), false).end();
+            }
+        }
+    }
+
+    public static void item(PipeType type, DataGenContext<Item, ? extends Item> context,
+                            RegistrateItemModelProvider provider) {
+        String parent = type.isKinetic() ? "block/pipe/item_kinetic"
+                : type == PipeType.LAPIS || type == PipeType.DAIZULI ? "block/pipe/item_banded" : "block/pipe/item";
+        provider.withExistingParent(context.getName(), provider.modLoc(parent))
+                .texture("pipe", provider.modLoc("block/" + type.id()));
+    }
+
+    private static ModelFile part(RegistrateBlockstateProvider provider, String name, String parent, String texture) {
+        return provider.models().withExistingParent("block/" + name, provider.modLoc("block/pipe/" + parent))
+                .texture("pipe", provider.modLoc("block/" + texture))
+                .texture("particle", provider.modLoc("block/" + texture));
+    }
+
+    /** Adds a north-pointing model turned to face {@code side}. */
+    private static MultiPartBlockStateBuilder.PartBuilder add(MultiPartBlockStateBuilder builder, ModelFile model,
+                                                              Direction side) {
+        ConfiguredModel.Builder<MultiPartBlockStateBuilder.PartBuilder> part = builder.part().modelFile(model);
+        switch (side) {
+            case UP -> part.rotationX(270);
+            case DOWN -> part.rotationX(90);
+            case EAST -> part.rotationY(90);
+            case SOUTH -> part.rotationY(180);
+            case WEST -> part.rotationY(270);
+            default -> {
+            }
+        }
+        return part.addModel();
+    }
+
+    private static Direction[] others(Direction side) {
+        return Arrays.stream(DIRECTIONS).filter(d -> d != side).toArray(Direction[]::new);
+    }
+
+    private static Direction[] perpendicular(Direction side) {
+        return Arrays.stream(DIRECTIONS).filter(d -> d.getAxis() != side.getAxis()).toArray(Direction[]::new);
+    }
+}

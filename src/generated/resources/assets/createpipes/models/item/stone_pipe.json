@@ -1,0 +1,6 @@
+{
+  "parent": "createpipes:block/pipe/item",
+  "textures": {
+    "pipe": "createpipes:block/stone_pipe"
+  }
+}

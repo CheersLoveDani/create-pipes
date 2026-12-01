@@ -1,0 +1,6 @@
+{
+  "parent": "createpipes:block/pipe/item_banded",
+  "textures": {
+    "pipe": "createpipes:block/daizuli_pipe"
+  }
+}

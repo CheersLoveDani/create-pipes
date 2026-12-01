@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "create:cogwheel"
+    },
+    "G": {
+      "tag": "c:glass_blocks/colorless"
+    },
+    "L": {
+      "tag": "c:gems/emerald"
+    },
+    "R": {
+      "tag": "c:gems/emerald"
+    }
+  },
+  "pattern": [
+    " C ",
+    "LGR"
+  ],
+  "result": {
+    "count": 8,
+    "id": "createpipes:emerald_pipe"
+  }
+}
