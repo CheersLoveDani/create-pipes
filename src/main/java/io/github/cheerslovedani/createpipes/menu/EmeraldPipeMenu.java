@@ -17,6 +17,9 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 @IPNIgnore
 public class EmeraldPipeMenu extends GhostFilterMenu {
     public static final int BUTTON_NEXT_MODE = 0;
+    /** Plus a mode's ordinal: choose that mode. */
+    public static final int BUTTON_SET_MODE = 1;
+    public static final int INVENTORY_Y = 116;
 
     @Nullable
     private final ExtractionPipeBlockEntity pipe;
@@ -40,8 +43,8 @@ public class EmeraldPipeMenu extends GhostFilterMenu {
     private void layout(Inventory inventory) {
         for (int row = 0; row < 3; row++)
             for (int column = 0; column < 3; column++)
-                addGhostSlot(row * 3 + column, 62 + column * 18, 17 + row * 18);
-        addPlayerInventory(inventory, 8, 84);
+                addGhostSlot(row * 3 + column, 17 + column * 18, 24 + row * 18);
+        addPlayerInventory(inventory, 8, INVENTORY_Y);
         addDataSlot(mode);
     }
 
@@ -51,9 +54,9 @@ public class EmeraldPipeMenu extends GhostFilterMenu {
 
     @Override
     public boolean clickMenuButton(Player player, int id) {
-        if (id != BUTTON_NEXT_MODE || pipe == null)
+        if (pipe == null || id < 0 || id > BUTTON_SET_MODE + 2)
             return false;
-        pipe.setMode(pipe.mode().next());
+        pipe.setMode(id == BUTTON_NEXT_MODE ? pipe.mode().next() : FilterMode.byId(id - BUTTON_SET_MODE));
         mode.set(pipe.mode().ordinal());
         return true;
     }

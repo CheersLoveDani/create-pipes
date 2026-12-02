@@ -18,6 +18,7 @@ import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import io.github.cheerslovedani.createpipes.CreatePipes;
 import io.github.cheerslovedani.createpipes.blockentity.LogisticsPipeBlockEntity;
 import io.github.cheerslovedani.createpipes.item.WirelessRequesterItem;
+import io.github.cheerslovedani.createpipes.logistics.Machine;
 import io.github.cheerslovedani.createpipes.logistics.PipeLogistics;
 import io.github.cheerslovedani.createpipes.logistics.RequestAccess;
 import io.github.cheerslovedani.createpipes.menu.LogisticsPipeMenu;
@@ -167,7 +168,7 @@ public final class PipeNetworkTests {
         floor(helper, 0, 8);
         barrel(helper, at(0, 2), new ItemStack(Items.IRON_INGOT, 64));
         pipe(helper, at(1, 2), PipeType.PROVIDER);
-        pipe(helper, at(2, 2), PipeType.COBBLESTONE);
+        pipe(helper, at(2, 2), PipeType.LOGISTICS);
         pipe(helper, at(2, 1), PipeType.SINK);
         barrel(helper, at(2, 0));
         pipe(helper, at(3, 2), PipeType.REQUEST);
@@ -422,6 +423,59 @@ public final class PipeNetworkTests {
         }));
     }
 
+    // ------------------------------------------------------------------ the machine a crafting pipe feeds
+
+    @GameTest(template = EMPTY)
+    public static void aCraftingPipeKnowsItsMachine(GameTestHelper helper) {
+        floor(helper, 0, 8);
+        // A furnace beside one pipe, a basin under a mixer beside another, a barrel beside a third.
+        helper.setBlock(at(1, 1), Blocks.FURNACE);
+        pipe(helper, at(1, 2), PipeType.CRAFTING);
+        helper.setBlock(at(4, 2), AllBlocks.BASIN.getDefaultState());
+        helper.setBlock(at(4, 2).above(2), AllBlocks.MECHANICAL_MIXER.getDefaultState());
+        pipe(helper, at(3, 2), PipeType.CRAFTING);
+        helper.setBlock(at(6, 1), Blocks.BARREL);
+        pipe(helper, at(6, 2), PipeType.CRAFTING);
+        pipe(helper, at(8, 2), PipeType.CRAFTING);
+        var level = helper.getLevel();
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+
+        Machine furnace = Machine.detect(level, helper.absolutePos(at(1, 2)));
+        helper.assertTrue(furnace != null && furnace.process() == Machine.Process.SMELTING, "a furnace smelts: " + furnace);
+        LogisticsPipeBlockEntity smelter = logistics(helper, at(1, 2));
+        LogisticsPipeMenu menu = new LogisticsPipeMenu(ModMenus.LOGISTICS_PIPE.get(), 3, player.getInventory(), smelter);
+        helper.assertTrue(!menu.clickMenuButton(player, LogisticsPipeMenu.BUTTON_RECIPE), "nothing to make of no inputs");
+        smelter.setFilter(0, new ItemStack(Items.RAW_IRON), 8);
+        smelter.setFilter(1, new ItemStack(Items.COAL), 1);
+        helper.assertTrue(menu.clickMenuButton(player, LogisticsPipeMenu.BUTTON_RECIPE), "raw iron and fuel is a recipe");
+        helper.assertTrue(smelter.output().is(Items.IRON_INGOT) && smelter.amount(LogisticsPipeBlockEntity.OUTPUT) == 8,
+                "eight ore make eight ingots: " + smelter.output() + " x" + smelter.amount(LogisticsPipeBlockEntity.OUTPUT));
+        helper.assertTrue(furnace.matches(level, List.of(new ItemStack(Items.DIRT))).isEmpty(), "dirt smelts to nothing");
+
+        Machine mixer = Machine.detect(level, helper.absolutePos(at(3, 2)));
+        helper.assertTrue(mixer != null && mixer.process() == Machine.Process.MIXING
+                && AllBlocks.MECHANICAL_MIXER.isIn(mixer.icon()) && AllBlocks.BASIN.isIn(mixer.holder()),
+                "a basin under a mixer mixes: " + mixer);
+        List<Machine.Match> brass = mixer.matches(level, List.of(new ItemStack(Items.COPPER_INGOT),
+                new ItemStack(AllItems.ZINC_INGOT.get())));
+        helper.assertTrue(brass.size() == 1 && AllItems.BRASS_INGOT.isIn(brass.get(0).result())
+                && brass.get(0).result().getCount() == 2, "copper and zinc make two brass: " + brass);
+        helper.assertTrue(!mixer.hotEnough(brass.get(0)), "but not without heat");
+        helper.setBlock(at(4, 2).below(), AllBlocks.BLAZE_BURNER.getDefaultState().setValue(
+                com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HEAT_LEVEL,
+                com.simibubi.create.content.processing.burner.BlazeBurnerBlock.HeatLevel.KINDLED));
+        mixer = Machine.detect(level, helper.absolutePos(at(3, 2)));
+        helper.assertTrue(mixer.hotEnough(brass.get(0)), "a lit burner below is enough");
+        helper.assertTrue(mixer.matches(level, List.of(new ItemStack(Items.COPPER_INGOT, 3),
+                new ItemStack(AllItems.ZINC_INGOT.get()))).isEmpty(), "three copper to one zinc is no recipe");
+
+        Machine barrel = Machine.detect(level, helper.absolutePos(at(6, 2)));
+        helper.assertTrue(barrel != null && barrel.process() == Machine.Process.OTHER
+                && barrel.matches(level, List.of(new ItemStack(Items.RAW_IRON))).isEmpty(), "a barrel has no recipes");
+        helper.assertTrue(Machine.detect(level, helper.absolutePos(at(8, 2))) == null, "a pipe on its own has no machine");
+        helper.succeed();
+    }
+
     // ------------------------------------------------------------------ settings, saving, access
 
     @GameTest(template = EMPTY)
@@ -447,6 +501,16 @@ public final class PipeNetworkTests {
         menu.clicked(0, 0, ClickType.PICKUP, player);
         helper.assertTrue(crafter.filters().getStackInSlot(0).isEmpty(), "an empty hand clears the slot");
         helper.assertTrue(!crafter.hasRecipe(), "no recipe without inputs and an output");
+        // The clear button empties every slot and puts the amounts back to one.
+        menu.setCarried(new ItemStack(Items.SUGAR, 7));
+        menu.clicked(3, 0, ClickType.PICKUP, player);
+        menu.clicked(LogisticsPipeBlockEntity.OUTPUT, 0, ClickType.PICKUP, player);
+        helper.assertTrue(crafter.amount(3) == 7, "seven set");
+        helper.assertTrue(menu.clickMenuButton(player, LogisticsPipeMenu.BUTTON_CLEAR), "clear");
+        helper.assertTrue(crafter.filters().getStackInSlot(3).isEmpty()
+                && crafter.filters().getStackInSlot(LogisticsPipeBlockEntity.OUTPUT).isEmpty() && crafter.amount(3) == 1,
+                "everything cleared");
+        menu.setCarried(ItemStack.EMPTY);
 
         pipe(helper, at(3, 3), PipeType.SINK);
         LogisticsPipeMenu sink = new LogisticsPipeMenu(ModMenus.LOGISTICS_PIPE.get(), 4, player.getInventory(),

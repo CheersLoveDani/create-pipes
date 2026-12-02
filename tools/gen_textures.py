@@ -54,7 +54,68 @@ def shade(colour, factor, jitter=0, rng=None):
     return tuple(max(0, min(255, int(c * factor) + j)) for c in colour) + (255,)
 
 
-def strip_pixel(across, along, base, noise, rng, band=None, rails=None):
+# The coupling at each end of an arm, where one pipe meets the next.
+COLLARS = {
+    "wooden": (98, 100, 108), "cobblestone": (84, 84, 90), "stone": (104, 104, 110), "sandstone": (178, 150, 102),
+    "quartz": (188, 176, 166), "clay": (110, 116, 136), "copper": (148, 76, 56), "iron": (118, 122, 132),
+    "diamond": (52, 150, 152), "emerald": (24, 116, 70), "obsidian": (22, 14, 38), "void": (72, 30, 112),
+    "lapis": (22, 42, 112), "daizuli": (22, 42, 112), "booster": (176, 132, 40),
+}
+FLECKS = {"obsidian": (124, 72, 196), "void": (104, 44, 160), "lapis": (232, 196, 96), "daizuli": (232, 196, 96),
+          "copper": (96, 176, 146)}
+
+
+def material(name):
+    for key in MATERIALS:
+        if name.startswith(key):
+            return key
+    return "stone"
+
+
+def hashed(name, *values):
+    return random.Random(name + ":" + ",".join(map(str, values))).random()
+
+
+def tone(name, i, rng):
+    """What gives each material its own look: how the frame changes along its length.
+    Returns a brightness factor, or a whole colour for a fleck."""
+    kind = material(name)
+    if kind == "wooden":
+        return 0.78 if i % 4 == 3 else (1.06 if i % 4 == 1 else 1.0)       # plank seams
+    if kind == "cobblestone":
+        return (0.78, 0.94, 1.0, 1.16)[int(hashed(kind, i // 2) * 4)]        # stones
+    if kind == "stone":
+        return 0.9 if hashed(kind, i) < 0.12 else 1.0                       # the odd crack
+    if kind == "sandstone":
+        return 0.9 if i % 4 == 2 else 1.0                                   # chiselled notches
+    if kind == "quartz":
+        return 0.9 if i % 2 == 1 else 1.0                                   # pillar lines
+    if kind == "clay":
+        return 1.18 if i % 4 == 1 else 1.0                                  # mortar between bricks
+    if kind in ("copper", "iron"):
+        return 0.66 if i % 4 == 2 else 1.0                                  # rivets
+    if kind in ("diamond", "emerald"):
+        return 1.16 if i % 2 == 0 else 0.9                                  # facets
+    if kind == "booster":
+        return 0.8 if i % 2 == 1 else 1.05                                  # hazard stripes
+    return 1.0
+
+
+def fleck(name, i, side):
+    kind = material(name)
+    if kind in FLECKS and hashed(kind, i, side) < (0.12 if kind == "copper" else 0.22):
+        return FLECKS[kind] + (255,)
+    return None
+
+
+def collar_pixel(name, across, rng):
+    colour = COLLARS[material(name)]
+    if across in (0, 7):
+        return shade(colour, 0.55)
+    return shade(colour, {1: 1.3, 2: 1.12, 6: 0.74}.get(across, 0.95), 3, rng)
+
+
+def strip_pixel(across, along, base, noise, rng, band=None, rails=None, name="stone"):
     """One pixel of a strip. across: 0..7 over the width; along: 0..15 from one block edge."""
     edge = along in (0, 15)
     rail = rails or base
@@ -62,10 +123,15 @@ def strip_pixel(across, along, base, noise, rng, band=None, rails=None):
         if across in (0, 7):
             return shade(band[0], 0.55)
         return shade(band[0], 1.08 if across in (1, 2) else 0.9, 4, rng)
+    if edge:
+        return collar_pixel(name, across, rng)
     if across in (0, 7):
-        return shade(rail, 0.55, noise // 3, rng)
-    if across in (1, 6) or edge:
-        return shade(rail, 1.1 if across == 1 else (0.95 if across != 6 else 0.82), noise, rng)
+        return fleck(name, along, across) or shade(rail, 0.55, noise // 3, rng)
+    if across in (1, 6):
+        factor = tone(name, along, rng) * (1.12 if across == 1 else 0.82)
+        if along in (1, 14):
+            factor *= 0.88  # the shadow of the coupling
+        return shade(rail, factor, noise // 2, rng)
     # window: clear, with a broken diagonal glint
     if (along + across) % 6 == 0 and across in (2, 3, 4):
         return GLASS
@@ -80,19 +146,27 @@ def pipe_texture(name, base, noise, band=None, rails=None, core=True):
         for across in range(8):
             if 4 <= along <= 11:
                 continue  # the crossing is drawn below
-            colour = strip_pixel(across, along, base, noise, rng, band, rails)
+            colour = strip_pixel(across, along, base, noise, rng, band, rails, name)
             px[4 + across, along] = colour  # vertical strip
             px[along, 4 + across] = colour  # horizontal strip
     if core:
+        metal = material(name) in ("copper", "iron", "diamond", "emerald", "booster", "lapis", "daizuli")
         for y in range(8):
             for x in range(8):
                 ring = min(x, y, 7 - x, 7 - y)
+                i = x if ring in (y, 7 - y) else y  # how far along this side of the ring
                 if ring == 0:
-                    colour = shade(base, 0.55, noise // 3, rng)
+                    colour = fleck(name, i, x * 8 + y) or shade(base, 0.55, noise // 3, rng)
                 elif ring == 1:
-                    colour = shade(base, 1.1 if x == 1 or y == 1 else 0.85, noise, rng)
+                    lit = x == 1 or y == 1
+                    colour = shade(base, tone(name, i + 4, rng) * (1.12 if lit else 0.84), noise // 2, rng)
+                    if (x, y) in ((1, 1), (6, 6), (1, 6), (6, 1)):
+                        # Corner bolts on metal, a plain mitre on the rest.
+                        colour = shade(base, 0.6 if metal else (1.2 if (x, y) == (1, 1) else 0.8))
                 elif (x + y) % 5 == 0 and not name.startswith("copper"):
                     colour = GLASS  # copper pipes are open: no glass
+                elif ring == 2 and (x == 2 or y == 2) and not name.startswith("copper"):
+                    colour = (0, 0, 0, 0)
                 else:
                     colour = CLEAR
                 if name.startswith("void") and ring >= 2:

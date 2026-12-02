@@ -140,6 +140,24 @@ def collar(texture):
             "up": face, "down": face, "east": face, "west": face, "north": end, "south": end}}]}
 
 
+def flange(z0, z1):
+    """The coupling round the end of an arm: four bars standing half a pixel proud of the pipe,
+    textured with the first row of the pipe's strip, which is drawn as a collar."""
+    along = {"texture": "#pipe", "uv": [4, 0, 12, 1]}
+    lip = {"texture": "#pipe", "uv": [5, 0, 11, 1]}
+    end = {"texture": "#pipe", "uv": [4, 0, 5, 1]}
+    return [
+        {"from": [3.5, 12, z0], "to": [12.5, 12.5, z1], "faces": {
+            "up": along, "north": lip, "south": lip, "east": end, "west": end}},
+        {"from": [3.5, 3.5, z0], "to": [12.5, 4, z1], "faces": {
+            "down": along, "north": lip, "south": lip, "east": end, "west": end}},
+        {"from": [3.5, 4, z0], "to": [4, 12, z1], "faces": {
+            "west": {"texture": "#pipe", "uv": [0, 4, 1, 12]}, "north": lip, "south": lip}},
+        {"from": [12, 4, z0], "to": [12.5, 12, z1], "faces": {
+            "east": {"texture": "#pipe", "uv": [0, 4, 1, 12]}, "north": lip, "south": lip}},
+    ]
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     write("booster_box", {**BASE, "textures": {**BOX_TEXTURES, "particle": "#casing"},
@@ -149,7 +167,8 @@ def main():
     write("collar_precision", collar("create:block/railway_casing"))
     # A connected side: the pipe running from the core to the north edge of the block.
     write("arm", {**BASE, "textures": {"particle": "#pipe"}, "elements": [
-        {"from": [4, 4, 0], "to": [12, 12, 4], "faces": {"up": PIPE, "down": PIPE, "east": PIPE, "west": PIPE}}]})
+        {"from": [4, 4, 0], "to": [12, 12, 4], "faces": {"up": PIPE, "down": PIPE, "east": PIPE, "west": PIPE}}]
+        + flange(0, 1)})
     # A connected arm carries on a little past the edge of the block, slightly thinner than the pipe.
     # Against a chute, tank or anything else narrower than a block it bridges the gap; inside a
     # full block or the arm of the next pipe it cannot be seen.
@@ -188,14 +207,14 @@ def main():
     cap = {"texture": "#pipe", "uv": [4, 4, 12, 12]}
     straight = {"from": [4, 4, 0], "to": [12, 12, 16], "faces": {
         "up": PIPE, "down": PIPE, "east": PIPE, "west": PIPE, "north": cap, "south": cap}}
-    write("item", {**BASE, "textures": {"particle": "#pipe"}, "display": DISPLAY, "elements": [straight]})
+    write("item", {**BASE, "textures": {"particle": "#pipe"}, "display": DISPLAY, "elements": [straight] + flange(0, 1) + flange(15, 16)})
     write("item_banded", {**BASE, "textures": {"particle": "#pipe", "band": "createpipes:block/pipe_band"},
-                          "display": DISPLAY, "elements": [straight, {
+                          "display": DISPLAY, "elements": flange(0, 1) + flange(15, 16) + [straight, {
                               "from": [3.95, 3.95, 0], "to": [12.05, 12.05, 16], "faces": {
                                   "up": band([4, 0, 12, 16]), "down": band([4, 0, 12, 16]),
                                   "east": band([0, 4, 16, 12]), "west": band([0, 4, 16, 12])}}]})
 
-    write("item_logistics", {**BASE, "textures": {"particle": "#pipe"}, "display": DISPLAY, "elements": [straight, {
+    write("item_logistics", {**BASE, "textures": {"particle": "#pipe"}, "display": DISPLAY, "elements": flange(0, 1) + flange(15, 16) + [straight, {
         "from": [3.95, 3.95, -0.05], "to": [12.05, 12.05, 16.05], "shade": False, "neoforge_data": glow, "faces": {
             "up": lit([4, 0, 12, 16]), "down": lit([4, 0, 12, 16]),
             "east": lit([0, 4, 16, 12]), "west": lit([0, 4, 16, 12]),
@@ -205,7 +224,7 @@ def main():
     cog_textures = {"cog": "create:block/cogwheel", "particle": "#cog"}
     write("cog", {**BASE, "textures": cog_textures, "elements": cog_elements()})
     write("item_kinetic", {**BASE, "textures": {"particle": "#pipe", "cog": "create:block/cogwheel"},
-                           "display": DISPLAY, "elements": [straight] + lying(cog_elements())})
+                           "display": DISPLAY, "elements": [straight] + flange(0, 1) + flange(15, 16) + lying(cog_elements())})
     axis = {"texture": "#axis", "uv": [6, 0, 10, 16], "rotation": 90}
     axis_end = {"texture": "#axis_top", "uv": [6, 6, 10, 10]}
     shaft = {"from": [0, 6, 6], "to": [16, 10, 10], "faces": {

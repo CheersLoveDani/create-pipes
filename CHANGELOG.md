@@ -16,6 +16,19 @@
     pipes as the recipe chain needs. Tested with a millstone and with a depot under a press.
   - **Logistics Supplier Pipe**: keeps the inventory next to it stocked to set amounts.
   - **Logistics Sink Pipe**: takes in loose items, by filter or as the default for everything else.
+- **New screens.** Every screen is redrawn to match its pipes: brass and andesite for the sorting and
+  filter pipes, dark graphite with the pipe's own colour and mark for the logistics pipes.
+  - The request screen sorts by count, name or mod, shows only stock or only what is made to order,
+    searches by mod with `@`, has a scroll bar that can be dragged, and builds an order of several
+    kinds of item that is sent in one go.
+  - Logistics settings screens show the pipe's status in words, and have a button to clear every slot.
+  - The crafting pipe's screen shows the machine it stands against and what that machine does, checks
+    the recipe set against the machine's own recipes (heat and fluids included), and offers the
+    output for the inputs given.
+  - The diamond pipe's rows carry the colour and letter of their side; right-click a plate to clear the row.
+  - The emerald pipe's three modes are buttons side by side, with a line saying what the chosen one does.
+- **New pipe art.** Each material has its own look (plank seams, rivets, facets, flecks), and every
+  arm ends in a raised coupling.
 - **Status lamps** on every logistics pipe: dark when it is on its own, green when joined to a
   network, running lights while it works, blinking red when something is wrong. Engineer's Goggles
   name the fault.

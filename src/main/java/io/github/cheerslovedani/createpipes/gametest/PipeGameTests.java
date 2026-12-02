@@ -529,6 +529,15 @@ public final class PipeGameTests {
         menu.quickMoveStack(player, 54); // first player inventory slot after the 54 filters
         helper.assertTrue(diamond.filters().getStackInSlot(0).is(Items.EMERALD), "shift-click adds a filter");
         helper.assertTrue(player.getInventory().getItem(9).getCount() == 5, "and keeps the items");
+        // Right-clicking a side's plate clears that row and no other.
+        menu.setGhost(1, new ItemStack(Items.GOLD_INGOT));
+        menu.setGhost(DiamondPipeBlockEntity.SLOTS_PER_SIDE * 2, new ItemStack(Items.IRON_INGOT));
+        helper.assertTrue(menu.clickMenuButton(player, 0), "the button of the first row");
+        helper.assertTrue(diamond.filters().getStackInSlot(0).isEmpty() && diamond.filters().getStackInSlot(1).isEmpty(),
+                "the row is cleared");
+        helper.assertTrue(diamond.filters().getStackInSlot(DiamondPipeBlockEntity.SLOTS_PER_SIDE * 2).is(Items.IRON_INGOT),
+                "other rows are left alone");
+        helper.assertTrue(!menu.clickMenuButton(player, DiamondPipeMenu.ROWS), "there is no seventh row");
         helper.succeed();
     }
 
@@ -548,6 +557,13 @@ public final class PipeGameTests {
         menu.clickMenuButton(player, EmeraldPipeMenu.BUTTON_NEXT_MODE);
         menu.clickMenuButton(player, EmeraldPipeMenu.BUTTON_NEXT_MODE);
         helper.assertTrue(emerald.mode() == FilterMode.WHITELIST, "modes wrap round");
+        // The screen's three buttons each choose a mode outright.
+        menu.clickMenuButton(player, EmeraldPipeMenu.BUTTON_SET_MODE + FilterMode.ROUND_ROBIN.ordinal());
+        helper.assertTrue(emerald.mode() == FilterMode.ROUND_ROBIN && menu.mode() == FilterMode.ROUND_ROBIN,
+                "a mode button sets that mode");
+        menu.clickMenuButton(player, EmeraldPipeMenu.BUTTON_SET_MODE + FilterMode.ROUND_ROBIN.ordinal());
+        helper.assertTrue(emerald.mode() == FilterMode.ROUND_ROBIN, "pressing it again changes nothing");
+        helper.assertTrue(!menu.clickMenuButton(player, 99), "unknown buttons do nothing");
         helper.succeed();
     }
 

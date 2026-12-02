@@ -25,6 +25,8 @@ import net.neoforged.neoforge.network.connection.ConnectionType;
  * tellraw Dev "pipes-dev request"            the request screen with sample stock
  * tellraw Dev "pipes-dev settings x y z"     the settings screen of the logistics pipe there
  * tellraw Dev "pipes-dev shot name"          saves screenshots/name.png
+ * tellraw Dev "pipes-dev diamond" / "emerald [mode]"   the filter screens with sample filters
+ * tellraw Dev "pipes-dev click dx dy [r]"    clicks the open screen, offsets from its centre
  * tellraw Dev "pipes-dev close"
  * tellraw Dev "pipes-dev ponder mod:item"     opens the first Ponder scene of that item
  * tellraw Dev "pipes-dev hud off"            hides hotbar, hand and crosshair ("on" brings them back)
@@ -53,20 +55,67 @@ final class DevShots {
                 buffer.writeBlockPos(pos);
                 LogisticsPipeMenu menu = new LogisticsPipeMenu(ModMenus.LOGISTICS_PIPE.get(), 0,
                         minecraft.player.getInventory(), buffer);
-                menu.setGhost(0, new ItemStack(Items.WHEAT));
-                menu.setGhost(1, new ItemStack(Items.SUGAR));
-                menu.setGhost(4, new ItemStack(Items.EGG));
-                if (menu.ghostSlotCount() > LogisticsPipeBlockEntity.OUTPUT)
-                    menu.setGhost(LogisticsPipeBlockEntity.OUTPUT, new ItemStack(Items.CAKE));
-                menu.setData(0, 3);
-                menu.setData(1, 2);
-                menu.setData(4, 128);
+                if (args.length > 5) {
+                    // item*count for each input in turn, =item*count for the output
+                    int next = 0;
+                    for (int i = 5; i < args.length; i++) {
+                        boolean out = args[i].startsWith("=");
+                        String[] parts = args[i].substring(out ? 1 : 0).split("\\*");
+                        int slot = out ? LogisticsPipeBlockEntity.OUTPUT : next++;
+                        menu.setGhost(slot, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                                net.minecraft.resources.ResourceLocation.parse(parts[0]))));
+                        menu.setData(slot, parts.length > 1 ? Integer.parseInt(parts[1]) : 1);
+                    }
+                } else {
+                    menu.setGhost(0, new ItemStack(Items.WHEAT));
+                    menu.setGhost(1, new ItemStack(Items.SUGAR));
+                    menu.setGhost(4, new ItemStack(Items.EGG));
+                    if (menu.ghostSlotCount() > LogisticsPipeBlockEntity.OUTPUT)
+                        menu.setGhost(LogisticsPipeBlockEntity.OUTPUT, new ItemStack(Items.CAKE));
+                    menu.setData(0, 3);
+                    menu.setData(1, 2);
+                    menu.setData(4, 128);
+                }
                 minecraft.setScreen(new LogisticsPipeScreen(menu, minecraft.player.getInventory(),
                         minecraft.level.getBlockState(pos).getBlock().getName()));
+            }
+            case "diamond", "emerald" -> {
+                RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(),
+                        minecraft.player.registryAccess(), ConnectionType.NEOFORGE);
+                buffer.writeBlockPos(minecraft.player.blockPosition());
+                if (args[1].equals("diamond")) {
+                    var menu = new io.github.cheerslovedani.createpipes.menu.DiamondPipeMenu(ModMenus.DIAMOND_PIPE.get(), 0,
+                            minecraft.player.getInventory(), buffer);
+                    menu.setGhost(0, new ItemStack(Items.COBBLESTONE));
+                    menu.setGhost(1, new ItemStack(Items.ANDESITE));
+                    menu.setGhost(18, new ItemStack(Items.IRON_INGOT));
+                    menu.setGhost(19, new ItemStack(Items.GOLD_INGOT));
+                    menu.setGhost(20, new ItemStack(Items.COPPER_INGOT));
+                    menu.setGhost(36, new ItemStack(Items.WHEAT));
+                    menu.setGhost(45, new ItemStack(Items.REDSTONE));
+                    minecraft.setScreen(new DiamondPipeScreen(menu, minecraft.player.getInventory(),
+                            net.minecraft.network.chat.Component.literal("Diamond Pipe")));
+                } else {
+                    var menu = new io.github.cheerslovedani.createpipes.menu.EmeraldPipeMenu(ModMenus.EMERALD_PIPE.get(), 0,
+                            minecraft.player.getInventory(), buffer);
+                    menu.setGhost(0, new ItemStack(Items.IRON_INGOT));
+                    menu.setGhost(1, new ItemStack(Items.GOLD_INGOT));
+                    menu.setGhost(3, new ItemStack(Items.DIAMOND));
+                    if (args.length > 2)
+                        menu.setData(0, Integer.parseInt(args[2]));
+                    minecraft.setScreen(new EmeraldPipeScreen(menu, minecraft.player.getInventory(),
+                            net.minecraft.network.chat.Component.literal("Emerald Pipe")));
+                }
+            }
+            case "click" -> {
+                if (minecraft.screen != null)
+                    minecraft.screen.mouseClicked(minecraft.screen.width / 2.0 + Integer.parseInt(args[2]),
+                            minecraft.screen.height / 2.0 + Integer.parseInt(args[3]), args.length > 4 ? 1 : 0);
             }
             case "shot" -> Screenshot.grab(minecraft.gameDirectory, args[2] + ".png", minecraft.getMainRenderTarget(),
                     message -> {
                     });
+            case "reload" -> minecraft.reloadResourcePacks();
             case "close" -> minecraft.setScreen(null);
             case "ponder" -> minecraft.setScreen(net.createmod.ponder.foundation.ui.PonderUI.of(new ItemStack(
                     net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(args[2])))));

@@ -51,6 +51,15 @@ Every recipe is one row, `material, glass, material`, and makes **8 pipes**. The
 and obsidian pipes also take a Create cogwheel above the glass. The booster pipe and the better
 tiers of powered pipes have their own recipes, see [Rotation](#rotation).
 
+Pipes show what they are made of, and a coupling marks where each joins the next.
+
+![The plain pipes in a row](docs/images/pipes_lineup.png)
+
+The sorting pipe's screen has one row per side, in the colour of that side of the pipe; the
+filtered extractor shows its three modes side by side.
+
+![The diamond pipe's screen](docs/images/diamond_screen.png) ![The emerald pipe's screen](docs/images/emerald_screen.png)
+
 | Pipe | Material | What it does |
 |---|---|---|
 | **Extractor** ⚙ | Planks | Pulls items out of the inventory at its banded end. Needs rotation. Comes in four tiers. |
@@ -186,6 +195,25 @@ Pipe, or drop out of it if there is none. Right-clicking the pipe with an item i
 of that item at once.
 
 ![The request screen](docs/images/request_screen.png)
+
+The list can be searched (`@create` finds by mod), sorted by count, name or mod, and narrowed to what
+is in stock or what is made to order. Clicking items builds an **order** of up to nine kinds below
+the list: one per click, a stack with Shift, ten with Ctrl, right-click for one fewer. Scroll over a
+line of the order to change its amount, then press Request or Enter to send it all at once. A
+violet corner marks items that can be made as well as taken from stock.
+
+Sink, supplier and crafting pipes open a settings screen in the colour of the pipe, with a strip
+that says in words what the pipe's lamps show.
+
+![The crafting pipe's settings](docs/images/crafting_screen.png)
+
+A crafting pipe knows the machine it stands against. The line under the title shows the machine and
+what it does there (a basin under a mixer mixes, under a press it compacts), and checks what you set
+against that machine's recipes: whether the inputs make the output, whether the recipe needs a lit
+Blaze Burner or a fluid as well. Set only the inputs and the output slot shows what the machine would
+make of them; click it to take that as the output. Furnaces, the crafter, basins, depots under a
+press or spout, millstones, saws, crushing wheels and item drains are recognised. Next to anything
+else the recipe is set by hand, as before.
 
 **Junctions need a logistics pipe.** Only logistics pipes read addresses. Along a line any pipe will
 do, but at a junction of any other pipe an ordered item picks a side at random like everything
