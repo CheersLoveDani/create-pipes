@@ -10,6 +10,7 @@ import com.tterrag.registrate.providers.RegistrateItemModelProvider;
 import io.github.cheerslovedani.createpipes.block.ExtractionPipeBlock;
 import io.github.cheerslovedani.createpipes.block.ExtractionTier;
 import io.github.cheerslovedani.createpipes.block.ItemPipeBlock;
+import io.github.cheerslovedani.createpipes.block.PipeStatus;
 import io.github.cheerslovedani.createpipes.pipe.PipeType;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.Item;
@@ -57,7 +58,8 @@ public final class PipeModels {
                     ModelFile box = provider.models().getExistingFile(provider.modLoc("block/pipe/booster_box"));
                     add(builder, box, side).condition(ItemPipeBlock.FACING, side, side.getOpposite()).end();
                 }
-                for (ExtractionTier tier : new ExtractionTier[] {ExtractionTier.ANDESITE, ExtractionTier.BRASS}) {
+                for (ExtractionTier tier : new ExtractionTier[] {ExtractionTier.ANDESITE, ExtractionTier.BRASS,
+                        ExtractionTier.PRECISION}) {
                     ModelFile collar = provider.models().getExistingFile(
                             provider.modLoc("block/pipe/collar_" + tier.getSerializedName()));
                     add(builder, collar, side).condition(ItemPipeBlock.FACING, side, side.getOpposite())
@@ -99,6 +101,24 @@ public final class PipeModels {
                 }
                 default -> add(builder, arm, side).condition(ItemPipeBlock.sideProperty(side), true).end();
             }
+            if (type.isLogistics()) {
+                // Lit overlays: the pipe's own coloured marks, and the lamps for each status.
+                add(builder, light(provider, id + "_arm_glow", "arm_light", id + "_glow"), side)
+                        .condition(ItemPipeBlock.sideProperty(side), true).end();
+                add(builder, light(provider, id + "_face_glow", "core_face_light", id + "_glow"), side)
+                        .condition(ItemPipeBlock.sideProperty(side), false).end();
+                for (PipeStatus status : PipeStatus.values()) {
+                    if (status == PipeStatus.OFF)
+                        continue;
+                    String lamp = "logistics_lamp_" + status.getSerializedName();
+                    add(builder, light(provider, lamp + "_arm", "arm_light", lamp), side)
+                            .condition(ItemPipeBlock.sideProperty(side), true)
+                            .condition(ItemPipeBlock.STATUS, status).end();
+                    add(builder, light(provider, lamp + "_face", "core_face_light", lamp), side)
+                            .condition(ItemPipeBlock.sideProperty(side), false)
+                            .condition(ItemPipeBlock.STATUS, status).end();
+                }
+            }
             if (type == PipeType.LAPIS || type == PipeType.DAIZULI) {
                 // Tinted overlays showing the pipe's colour.
                 ModelFile armBand = provider.models().getExistingFile(provider.modLoc("block/pipe/arm_band"));
@@ -113,9 +133,12 @@ public final class PipeModels {
                             RegistrateItemModelProvider provider) {
         String parent = type == PipeType.BOOSTER ? "block/pipe/item_booster"
                 : type.isKinetic() ? "block/pipe/item_kinetic"
-                : type == PipeType.LAPIS || type == PipeType.DAIZULI ? "block/pipe/item_banded" : "block/pipe/item";
-        provider.withExistingParent(context.getName(), provider.modLoc(parent))
+                : type == PipeType.LAPIS || type == PipeType.DAIZULI ? "block/pipe/item_banded"
+                : type.isLogistics() ? "block/pipe/item_logistics" : "block/pipe/item";
+        var model = provider.withExistingParent(context.getName(), provider.modLoc(parent))
                 .texture("pipe", provider.modLoc("block/" + type.id()));
+        if (type.isLogistics())
+            model.texture("light", provider.modLoc("block/" + type.id() + "_glow"));
     }
 
     /** Upgraded pipes: the basic item with a collar in the material of the tier. */
@@ -131,6 +154,11 @@ public final class PipeModels {
         return provider.models().withExistingParent("block/" + name, provider.modLoc("block/pipe/" + parent))
                 .texture("pipe", provider.modLoc("block/" + texture))
                 .texture("particle", provider.modLoc("block/" + texture));
+    }
+
+    private static ModelFile light(RegistrateBlockstateProvider provider, String name, String parent, String texture) {
+        return provider.models().withExistingParent("block/" + name, provider.modLoc("block/pipe/" + parent))
+                .texture("light", provider.modLoc("block/" + texture));
     }
 
     /** Adds a north-pointing model turned to face {@code side}. */

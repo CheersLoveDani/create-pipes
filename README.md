@@ -35,6 +35,7 @@ pull and the faster the items fly.
 - [Getting started](#getting-started)
 - [How items move](#how-items-move)
 - [Rotation](#rotation)
+- [Logistics pipes](#logistics-pipes)
 - [Works with](#works-with)
 - [Differences from BuildCraft](#differences-from-buildcraft)
 - [Configuration](#configuration)
@@ -58,7 +59,7 @@ tiers of powered pipes have their own recipes, see [Rotation](#rotation).
 | **Cobblestone** | Cobblestone | The basic pipe. Items slow down quickly. |
 | **Stone** | Stone | Items slow down half as quickly. |
 | **Quartz** | Quartz block | Items slow down a quarter as quickly. |
-| **Booster** ⚙ | Golden sheets, shafts, pipe | Throws items onward (or back) at a speed set by rotation. Comes in three tiers. |
+| **Booster** ⚙ | Golden sheets, shafts, pipe | Throws items onward (or back) at a speed set by rotation. Comes in four tiers; the top one speeds up a whole logistics network. |
 | **Sandstone** | Sandstone | Connects to pipes only, never to inventories. |
 | **Copper** | Copper sheet | Open pipe: Mechanical Arms can drop items in and pick passing items out. Otherwise a plain pipe. |
 | **Iron** | Iron ingot | One output side. A wrench or a redstone pulse moves it. |
@@ -68,7 +69,7 @@ tiers of powered pipes have their own recipes, see [Rotation](#rotation).
 | **Lapis** | Lapis block | Paints passing items with its colour. |
 | **Daizuli** | Lapis block + diamond | Sends items painted in its colour out of one side, all others elsewhere. |
 
-⚙ = needs rotational force.
+⚙ = needs rotational force. The five logistics pipes have [their own section](#logistics-pipes).
 
 ### Which pipes connect
 
@@ -154,6 +155,88 @@ gate. Standing still, or below its minimum speed, it is a plain pipe.
 | Booster | cobblestone pipe, two golden sheets, two shafts (makes 2) | any speed | 64 RPM | 1.5 blocks/s | 1 SU/RPM |
 | Andesite Booster | booster + andesite alloy + large cogwheel | 32 RPM | 128 RPM | 3 blocks/s | 2 SU/RPM |
 | Brass Booster | a **Deployer** applies a brass sheet to the andesite booster | 64 RPM | 256 RPM | 6 blocks/s | 4 SU/RPM |
+| Precision Logistics Booster | **Mechanical Crafters**: brass booster, electron tube, brass sheets, precision mechanism | 128 RPM | 256 RPM | 6 blocks/s, for every logistics pipe joined to it | 8 SU/RPM |
+
+## Logistics pipes
+
+Six dark, lit pipes turn a set of pipes into a network you can order from. They are the dear end
+of the mod and the step up from plain pipes.
+
+![A logistics network: storage, a millstone and a press on a trunk of logistics pipes](docs/images/logistics_network.png)
+
+Each kind has its own colour and its own symbol on every closed face, and both glow in the dark.
+
+![One of each logistics pipe](docs/images/logistics_pipes.png)
+
+![The same pipes at night](docs/images/logistics_glow.png)
+
+| Pipe | Colour, symbol | Made from | What it does |
+|---|---|---|---|
+| **Logistics Pipe** | white, node | Electron tube over `sturdy sheet, glass, sturdy sheet`, makes **8** | The plain one. Joins pipes only and knows the way: put one at every junction. |
+| **Logistics Provider Pipe** | cyan, arrow | `brass sheet, Logistics Pipe, electron tube` | Offers everything in the inventories next to it. |
+| **Logistics Request Pipe** | orange, target | `brass sheet, Logistics Pipe, precision mechanism` | Where you order. Right-click for the list of everything the network has or can make. |
+| **Logistics Sink Pipe** | pink, funnel | `brass sheet, Logistics Pipe, brass funnel` | Takes in loose items that match its filters. With no filters it takes whatever nobody else wants. |
+| **Logistics Supplier Pipe** | yellow, plus | `brass sheet, Logistics Pipe, precision mechanism` | Keeps the inventory next to it stocked: set items and amounts, it orders what runs low. |
+| **Logistics Crafting Pipe** | violet, grid | `brass sheet, Logistics Pipe, Mechanical Crafter` | Teaches the network a recipe for the machine next to it. |
+
+**Ordering.** Put a Logistics Provider Pipe on your storage and a Logistics Request Pipe anywhere on the same pipes.
+Right-click the Logistics Request Pipe, pick an item and an amount, press Request. The items are taken out
+and travel **addressed** to the pipe that asked. They land in the inventory next to the Logistics Request
+Pipe, or drop out of it if there is none. Right-clicking the pipe with an item in hand orders a stack
+of that item at once.
+
+![The request screen](docs/images/request_screen.png)
+
+**Junctions need a logistics pipe.** Only logistics pipes read addresses. Along a line any pipe will
+do, but at a junction of any other pipe an ordered item picks a side at random like everything
+else, and may end up in the wrong chest. Put a plain Logistics Pipe (or any other logistics pipe) at
+every junction and orders always take the right turn. An item that did go astray keeps its address
+and is sent back by the next logistics pipe it meets.
+
+**Lamps.** Every logistics pipe has small lamps on its frame:
+
+![Lamps: dark on its own, green when joined, red when something is wrong](docs/images/logistics_lamps.png)
+
+| Lamps | Meaning |
+|---|---|
+| dark | No other logistics pipe is joined to it. |
+| steady green | Part of a network, nothing to do. |
+| running white | Items on the way, or an order being worked on. |
+| blinking red | Something is wrong. Engineer's Goggles say what: no inventory next to it, no recipe set, a full sink, a supplier that cannot get its stock, a machine that makes nothing, or an order that could not be met. |
+
+**Precision Logistics Booster Pipe.** The precision tier of the booster pipe (Mechanical Crafters:
+brass booster, electron tube, brass sheets, precision mechanism). Join it anywhere to a logistics
+network, a stub off the side is enough, and turn its shaft at 128 RPM or more: every logistics pipe
+on that network then sends items on at its speed, up to 6 blocks a second at 256 RPM, for 8 SU per
+RPM. Unlike the other boosters it lets items through both ways.
+
+![Items on their way through a boosted network, lamps running](docs/images/logistics_flow.png)
+
+**Wireless Requester.** A handheld (transmitter, brass sheets, Logistics Request Pipe, precision mechanism).
+Right-click a Logistics Request Pipe to tune it; after that, using it anywhere in the same dimension opens
+that pipe's list, as long as the pipe is loaded. Orders still arrive at the pipe.
+
+**Making things to order.** Put a Logistics Crafting Pipe against a machine (anything that takes items in and
+lets them be taken out; tested with a millstone and with a depot under a press) and tell it
+what goes in and what comes out; the mouse wheel over a slot sets the amount. From then on the
+output shows up in every Logistics Request Pipe's list as *made to order*. Ordering it makes the Crafting
+Pipe order its inputs, feed the machine and send on the result. An input that another Crafting
+Pipe makes is ordered from that one in turn, as many steps deep as it takes. If anything along the
+chain is lacking, nothing moves and you are told what was missing.
+
+- Finished output already lying in the machine is used before anything new is made.
+- By-products (the seeds a millstone gives with flour) are taken out and treated as loose items.
+- A line that ends somewhere else works too: if the result comes back into the network loose,
+  say off the end of a belt through a funnel, it is sent to whoever ordered it.
+- Breaking a Logistics Crafting Pipe drops what it was holding for its machine and forgets its open orders.
+
+**Loose items.** Anything without an address that reaches a logistics pipe is sent to a Logistics Sink Pipe:
+first one whose filters name it, else one without filters. Sinks with no room are passed over. This
+is how items coming in from belts, funnels or extractor pipes find a home, and where an order goes
+that does not fit where it was sent. With no sink, loose items behave as in any other pipe.
+
+Create's own packages, packagers, frogports and stock tickers are untouched and still work with
+every pipe, see the next section.
 
 ## With the rest of Create
 
@@ -301,6 +384,7 @@ src/main/java/io/github/cheerslovedani/createpipes/
   datagen/      block states, models and recipes
   registry/     blocks, block entities, menus, creative tab, language
   gametest/     in-game tests
+  logistics/    routes through pipe networks, orders and the crafting planner
 ```
 
 Adding a pipe: add it to `PipeType`, give it a material in `PipeRecipes` and `gen_textures.py`, and

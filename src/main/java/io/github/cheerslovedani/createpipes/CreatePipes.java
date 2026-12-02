@@ -14,6 +14,9 @@ import io.github.cheerslovedani.createpipes.client.CreatePipesClient;
 import io.github.cheerslovedani.createpipes.config.PipesConfig;
 import io.github.cheerslovedani.createpipes.net.ClientPayloads;
 import io.github.cheerslovedani.createpipes.net.GhostSlotPayload;
+import io.github.cheerslovedani.createpipes.net.OrderPayload;
+import io.github.cheerslovedani.createpipes.net.StockPayload;
+import io.github.cheerslovedani.createpipes.registry.ModItems;
 import io.github.cheerslovedani.createpipes.net.PipeItemsPayload;
 import io.github.cheerslovedani.createpipes.pipe.PipeTicker;
 import io.github.cheerslovedani.createpipes.registry.ModBlockEntities;
@@ -56,6 +59,7 @@ public final class CreatePipes {
         ModBlocks.register();
         ModBlockEntities.register();
         ModMenus.register();
+        ModItems.register();
         ARM_POINTS.register("copper_pipe", CopperPipeArmPoint::new);
         ARM_POINTS.register(modBus);
         // The gold pipe became the booster pipe in 0.3.0.
@@ -72,6 +76,8 @@ public final class CreatePipes {
         modBus.addListener(CreatePipes::registerCapabilities);
         NeoForge.EVENT_BUS.addListener(PipeTicker::onLevelTick);
         NeoForge.EVENT_BUS.addListener(PipeTicker::onLevelUnload);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event) ->
+                io.github.cheerslovedani.createpipes.logistics.PipeRoutes.clear());
 
         if (FMLEnvironment.dist == Dist.CLIENT)
             CreatePipesClient.init(modBus);
@@ -89,11 +95,16 @@ public final class CreatePipes {
         event.registrar("1")
                 .playToClient(PipeItemsPayload.TYPE, PipeItemsPayload.STREAM_CODEC,
                         (payload, context) -> ClientPayloads.handle(payload, context))
+                .playToClient(StockPayload.TYPE, StockPayload.STREAM_CODEC,
+                        (payload, context) -> ClientPayloads.handle(payload, context))
+                .playToServer(OrderPayload.TYPE, OrderPayload.STREAM_CODEC, OrderPayload::handle)
                 .playToServer(GhostSlotPayload.TYPE, GhostSlotPayload.STREAM_CODEC, GhostSlotPayload::handle);
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.PIPE.get(),
+                (pipe, side) -> pipe.insertionHandler(side));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.LOGISTICS_PIPE.get(),
                 (pipe, side) -> pipe.insertionHandler(side));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.DIAMOND_PIPE.get(),
                 (pipe, side) -> pipe.insertionHandler(side));

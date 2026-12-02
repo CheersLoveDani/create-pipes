@@ -6,6 +6,7 @@ import com.simibubi.create.content.equipment.wrench.IWrenchable;
 
 import io.github.cheerslovedani.createpipes.blockentity.ExtractionPipeBlockEntity;
 import io.github.cheerslovedani.createpipes.logic.ConnectionRules;
+import io.github.cheerslovedani.createpipes.logistics.PipeRoutes;
 import io.github.cheerslovedani.createpipes.pipe.PipeHost;
 import io.github.cheerslovedani.createpipes.pipe.PipeType;
 import io.github.cheerslovedani.createpipes.registry.ModBlockEntities;
@@ -57,6 +58,8 @@ public class ItemPipeBlock extends Block implements SimpleWaterloggedBlock, IWre
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final EnumProperty<DyeColor> COLOR = EnumProperty.create("color", DyeColor.class);
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
+    /** The lamps of a logistics pipe. */
+    public static final EnumProperty<PipeStatus> STATUS = EnumProperty.create("status", PipeStatus.class);
 
     protected static final Direction[] DIRECTIONS = Direction.values();
     /** Connection property per side, indexed by {@link Direction#get3DDataValue()}. */
@@ -222,11 +225,27 @@ public class ItemPipeBlock extends Block implements SimpleWaterloggedBlock, IWre
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
+    /** Called for every change of state too, so routes are worked out afresh after any change. */
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
+        if (!level.isClientSide && !onlyLamps(oldState, state))
+            PipeRoutes.changed();
+        super.onPlace(state, level, pos, oldState, isMoving);
+    }
+
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+        if (!level.isClientSide && !onlyLamps(state, newState))
+            PipeRoutes.changed();
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof PipeHost host)
             host.transport().dropAll();
         removeBlockEntity(state, level, pos, newState, isMoving);
+    }
+
+    /** Whether the two states differ in nothing but their lamps, which no route depends on. */
+    private static boolean onlyLamps(BlockState before, BlockState after) {
+        return before.getBlock() == after.getBlock() && before.hasProperty(STATUS)
+                && before.setValue(STATUS, after.getValue(STATUS)) == after;
     }
 
     protected void removeBlockEntity(BlockState state, Level level, BlockPos pos, BlockState newState,

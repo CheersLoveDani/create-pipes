@@ -8,6 +8,8 @@ import javax.annotation.Nullable;
 import io.github.cheerslovedani.createpipes.block.ItemPipeBlock;
 import io.github.cheerslovedani.createpipes.config.PipesConfig;
 import io.github.cheerslovedani.createpipes.logic.Routing;
+import io.github.cheerslovedani.createpipes.logistics.PipeLogistics;
+import io.github.cheerslovedani.createpipes.logistics.PipeRoutes;
 import io.github.cheerslovedani.createpipes.logic.SpeedRules;
 import io.github.cheerslovedani.createpipes.net.PipeSync;
 import net.minecraft.core.BlockPos;
@@ -149,6 +151,34 @@ public final class PipeTransport {
     private void resolveOutput(TravellingItem item, Level level) {
         BlockState state = be.getBlockState();
         BlockPos pos = be.getBlockPos();
+        boolean arrivedHere = false;
+        if (item.destination != null) {
+            // In a logistics pipe an addressed item takes the way to its destination and ignores
+            // what the pipe would otherwise do with it. If the next pipe is full it goes wherever
+            // there is room and finds its way again from there. Other pipes know nothing of
+            // addresses: there it goes where any item would, and keeps its address.
+            if (item.destination.equals(pos)) {
+                if (host.absorbsArrivals()) {
+                    item.output = null; // taken in at the centre, see passCentre
+                    return;
+                }
+                item.destination = null;
+                arrivedHere = true;
+                host.arrived(item);
+            } else if (type.isLogistics()) {
+                Direction way = PipeRoutes.next(level, pos, item.destination);
+                if (way == null)
+                    item.destination = null; // no way there any more
+                else if (level.getBlockEntity(pos.relative(way)) instanceof PipeHost next
+                        && next.transport().canAccept()) {
+                    item.output = way;
+                    return;
+                }
+            }
+        }
+        // A loose item at a logistics pipe is sent to whoever wants it, if anyone does.
+        if (item.destination == null && !arrivedHere && type.isLogistics() && sendHome(item, level, pos))
+            return;
         int candidates = 0;
         int inventorySides = 0;
         boolean inventoryFull = false;
@@ -171,7 +201,13 @@ public final class PipeTransport {
                 inventoryFull = true;
             }
         }
+        if (arrivedHere && type == PipeType.REQUEST && inventorySides == 0 && !inventoryFull) {
+            item.output = null; // nothing to put it in: it drops out here, where it was ordered
+            return;
+        }
         candidates = host.filterOutputs(item, candidates, inventorySides);
+        if (candidates == 0 && arrivedHere && sendHome(item, level, pos))
+            return; // what it was sent to has no room: off to a sink instead
         if (candidates == 0) {
             // An inventory that is there but has no room sends the item back the way it came, as
             // often as it takes: a full depot or chest backs the line up, it does not spill it.
@@ -182,6 +218,20 @@ public final class PipeTransport {
         RandomSource random = level.random;
         int count = Integer.bitCount(candidates);
         item.output = DIRECTIONS[Routing.nth(candidates, count == 1 ? 0 : random.nextInt(count))];
+    }
+
+    /** Addresses a loose item to whoever in the network wants it. False if nobody does, or it cannot set off. */
+    private boolean sendHome(TravellingItem item, Level level, BlockPos pos) {
+        BlockPos home = PipeLogistics.home(level, pos, item.stack);
+        if (home == null || home.equals(pos))
+            return false;
+        item.destination = home;
+        Direction way = PipeRoutes.next(level, pos, home);
+        if (way == null || !(level.getBlockEntity(pos.relative(way)) instanceof PipeHost next)
+                || !next.transport().canAccept())
+            return false; // keeps its address and finds the way from the next pipe
+        item.output = way;
+        return true;
     }
 
     /**
@@ -280,6 +330,11 @@ public final class PipeTransport {
             return false;
         if (type == PipeType.LAPIS)
             item.colour = (byte) be.getBlockState().getValue(ItemPipeBlock.COLOR).getId();
+        if (!client && item.destination != null && item.destination.equals(be.getBlockPos())
+                && host.absorbsArrivals()) {
+            host.arrived(item);
+            return false;
+        }
         if (item.output == null) {
             if (!client)
                 drop(item, level, 0f, item.input.getOpposite());

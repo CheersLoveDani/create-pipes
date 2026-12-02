@@ -21,6 +21,15 @@ public interface PipeHost {
         return speed;
     }
 
+    /** Whether an item addressed to this pipe ends its journey inside the pipe itself. */
+    default boolean absorbsArrivals() {
+        return false;
+    }
+
+    /** An item addressed to this pipe got here. If the pipe absorbs arrivals the item is now its own. */
+    default void arrived(TravellingItem item) {
+    }
+
     /**
      * Narrows the sides an item may leave through.
      *
@@ -33,7 +42,9 @@ public interface PipeHost {
             case IRON -> Routing.iron(candidates, state.getValue(ItemPipeBlock.FACING).get3DDataValue());
             case DAIZULI -> Routing.daizuli(candidates, state.getValue(ItemPipeBlock.FACING).get3DDataValue(),
                     item.colour, state.getValue(ItemPipeBlock.COLOR).getId());
-            case CLAY -> Routing.clay(candidates, inventories);
+            case CLAY, REQUEST -> Routing.clay(candidates, inventories);
+            // Passing items do not wander into the stock a provider offers.
+            case PROVIDER -> (candidates & ~inventories) != 0 ? candidates & ~inventories : candidates;
             default -> candidates;
         };
     }

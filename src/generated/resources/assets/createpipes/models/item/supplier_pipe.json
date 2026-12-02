@@ -1,0 +1,7 @@
+{
+  "parent": "createpipes:block/pipe/item_logistics",
+  "textures": {
+    "light": "createpipes:block/supplier_pipe_glow",
+    "pipe": "createpipes:block/supplier_pipe"
+  }
+}

@@ -22,6 +22,8 @@ import io.github.cheerslovedani.createpipes.block.IronPipeBlock;
 import io.github.cheerslovedani.createpipes.block.ItemPipeBlock;
 import io.github.cheerslovedani.createpipes.block.KineticPipeBlock;
 import io.github.cheerslovedani.createpipes.block.LapisPipeBlock;
+import io.github.cheerslovedani.createpipes.block.LogisticsPipeBlock;
+import io.github.cheerslovedani.createpipes.block.RequestPipeBlock;
 import io.github.cheerslovedani.createpipes.block.UpgradablePipeBlock;
 import io.github.cheerslovedani.createpipes.config.PipesConfig;
 import io.github.cheerslovedani.createpipes.datagen.PipeModels;
@@ -65,13 +67,14 @@ public final class ModBlocks {
     }
 
     /**
-     * The tiers a pipe comes in, lowest first; empty for pipes without tiers. Boosters stop at
-     * brass: by then they throw at the fastest speed a pipe allows.
+     * The tiers a pipe comes in, lowest first; empty for pipes without tiers. A brass booster
+     * already throws at the fastest speed a pipe allows; the precision one speeds up a whole
+     * logistics network instead.
      */
     public static List<ExtractionTier> tiers(PipeType type) {
         return switch (type) {
             case WOODEN, EMERALD -> List.of(ExtractionTier.values());
-            case BOOSTER -> List.of(ExtractionTier.BASIC, ExtractionTier.ANDESITE, ExtractionTier.BRASS);
+            case BOOSTER -> List.of(ExtractionTier.values());
             default -> List.of();
         };
     }
@@ -82,10 +85,17 @@ public final class ModBlocks {
         return item != null ? item.get() : PIPES.get(type).get();
     }
 
+    /** The registry entry of an upgraded pipe's item. */
+    public static ItemEntry<TierPipeItem> tierEntry(PipeType type, ExtractionTier tier) {
+        return TIER_ITEMS.get(type).get(tier);
+    }
+
     private static ItemEntry<TierPipeItem> tierItem(PipeType type, ExtractionTier tier) {
         return REGISTRATE.item(tier.getSerializedName() + "_" + type.id(),
                         p -> new TierPipeItem(PIPES.get(type).get(), tier, p))
-                .transform(builder -> type != PipeType.WOODEN ? builder : builder.lang(
+                .transform(builder -> type == PipeType.BOOSTER && tier == ExtractionTier.PRECISION
+                        ? builder.lang("Precision Logistics Booster Pipe")
+                        : type != PipeType.WOODEN ? builder : builder.lang(
                         Character.toUpperCase(tier.getSerializedName().charAt(0)) + tier.getSerializedName().substring(1)
                                 + " Extractor Pipe"))
                 .tag(ModTags.PIPE_ITEMS)
@@ -122,12 +132,17 @@ public final class ModBlocks {
             case OBSIDIAN -> p -> new KineticPipeBlock(type, p);
             case BOOSTER -> p -> new BoosterPipeBlock(type, p);
             case IRON -> IronPipeBlock::new;
+            case REQUEST -> RequestPipeBlock::new;
+            case LOGISTICS, PROVIDER, SINK, SUPPLIER, CRAFTING -> p -> new LogisticsPipeBlock(type, p);
             case LAPIS -> LapisPipeBlock::new;
             case DAIZULI -> DaizuliPipeBlock::new;
             default -> p -> new ItemPipeBlock(type, p);
         };
         return REGISTRATE.block(type.id(), factory)
-                .transform(builder -> type == PipeType.WOODEN ? builder.lang("Extractor Pipe") : builder)
+                .transform(builder -> type == PipeType.WOODEN ? builder.lang("Extractor Pipe")
+                        : type.isLogistics() && type != PipeType.LOGISTICS ? builder.lang("Logistics "
+                                + type.name().charAt(0) + type.name().substring(1).toLowerCase(java.util.Locale.ROOT) + " Pipe")
+                        : builder)
                 .properties(p -> p.mapColor(mapColor(type))
                         .strength(0.5f, 3f)
                         .sound(type == PipeType.WOODEN ? SoundType.WOOD : SoundType.STONE)
@@ -164,6 +179,8 @@ public final class ModBlocks {
             case QUARTZ -> MapColor.QUARTZ;
             case BOOSTER -> MapColor.GOLD;
             case COPPER -> MapColor.COLOR_ORANGE;
+            case PROVIDER, LOGISTICS -> MapColor.COLOR_GRAY;
+            case REQUEST, SINK, SUPPLIER, CRAFTING -> MapColor.COLOR_GRAY;
             case IRON -> MapColor.METAL;
             case DIAMOND -> MapColor.DIAMOND;
             case CLAY -> MapColor.CLAY;

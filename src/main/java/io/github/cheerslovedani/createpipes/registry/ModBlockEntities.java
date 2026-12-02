@@ -8,6 +8,7 @@ import com.tterrag.registrate.util.nullness.NonNullSupplier;
 import io.github.cheerslovedani.createpipes.CreatePipes;
 import io.github.cheerslovedani.createpipes.blockentity.BoosterPipeBlockEntity;
 import io.github.cheerslovedani.createpipes.blockentity.DiamondPipeBlockEntity;
+import io.github.cheerslovedani.createpipes.blockentity.LogisticsPipeBlockEntity;
 import io.github.cheerslovedani.createpipes.blockentity.ExtractionPipeBlockEntity;
 import io.github.cheerslovedani.createpipes.blockentity.ObsidianPipeBlockEntity;
 import io.github.cheerslovedani.createpipes.blockentity.PipeBlockEntity;
@@ -53,15 +54,29 @@ public final class ModBlockEntities {
             .renderer(() -> BoosterPipeRenderer::new)
             .register();
 
+    public static final BlockEntityEntry<LogisticsPipeBlockEntity> LOGISTICS_PIPE = REGISTRATE
+            .blockEntity("logistics_pipe", LogisticsPipeBlockEntity::new)
+            .validBlocks(ModBlocks.get(PipeType.LOGISTICS), ModBlocks.get(PipeType.PROVIDER),
+                    ModBlocks.get(PipeType.REQUEST), ModBlocks.get(PipeType.SINK),
+                    ModBlocks.get(PipeType.SUPPLIER), ModBlocks.get(PipeType.CRAFTING))
+            .register();
+
     private ModBlockEntities() {
     }
 
     @SuppressWarnings("unchecked")
     private static NonNullSupplier<? extends Block>[] plainPipes() {
         return ModBlocks.PIPES.entrySet().stream()
-                .filter(entry -> !entry.getKey().isKinetic() && entry.getKey() != PipeType.DIAMOND)
+                .filter(entry -> !entry.getKey().isKinetic() && typeIsPlain(entry.getKey()))
                 .map(entry -> (NonNullSupplier<? extends Block>) entry.getValue())
                 .toArray(NonNullSupplier[]::new);
+    }
+
+    private static boolean typeIsPlain(PipeType type) {
+        return switch (type) {
+            case DIAMOND, LOGISTICS, PROVIDER, REQUEST, SINK, SUPPLIER, CRAFTING -> false;
+            default -> true;
+        };
     }
 
     public static BlockEntityType<?> typeFor(PipeType type) {
@@ -70,6 +85,7 @@ public final class ModBlockEntities {
             case OBSIDIAN -> OBSIDIAN_PIPE.get();
             case BOOSTER -> BOOSTER_PIPE.get();
             case DIAMOND -> DIAMOND_PIPE.get();
+            case LOGISTICS, PROVIDER, REQUEST, SINK, SUPPLIER, CRAFTING -> LOGISTICS_PIPE.get();
             default -> PIPE.get();
         };
     }

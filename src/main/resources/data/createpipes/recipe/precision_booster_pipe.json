@@ -1,0 +1,29 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "T": {
+      "item": "create:electron_tube"
+    },
+    "S": {
+      "item": "create:brass_sheet"
+    },
+    "P": {
+      "item": "createpipes:brass_booster_pipe"
+    },
+    "M": {
+      "item": "create:precision_mechanism"
+    }
+  },
+  "pattern": [
+    " T ",
+    "SPS",
+    " M "
+  ],
+  "result": {
+    "count": 1,
+    "id": "createpipes:precision_booster_pipe"
+  },
+  "show_notification": false
+}

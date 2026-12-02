@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": {
+      "item": "create:precision_mechanism"
+    },
+    "R": {
+      "item": "createpipes:request_pipe"
+    },
+    "S": {
+      "item": "create:brass_sheet"
+    },
+    "T": {
+      "item": "create:transmitter"
+    }
+  },
+  "pattern": [
+    " T ",
+    "SRS",
+    " M "
+  ],
+  "result": {
+    "count": 1,
+    "id": "createpipes:wireless_requester"
+  }
+}

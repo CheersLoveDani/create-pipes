@@ -1,0 +1,623 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_sleeve",
+        "x": 90
+      },
+      "when": {
+        "down": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_face",
+        "x": 90
+      },
+      "when": {
+        "down": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_arm",
+        "x": 90
+      },
+      "when": {
+        "down": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_arm_glow",
+        "x": 90
+      },
+      "when": {
+        "down": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_face_glow",
+        "x": 90
+      },
+      "when": {
+        "down": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_linked_arm",
+        "x": 90
+      },
+      "when": {
+        "down": "true",
+        "status": "linked"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_linked_face",
+        "x": 90
+      },
+      "when": {
+        "down": "false",
+        "status": "linked"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_active_arm",
+        "x": 90
+      },
+      "when": {
+        "down": "true",
+        "status": "active"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_active_face",
+        "x": 90
+      },
+      "when": {
+        "down": "false",
+        "status": "active"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_fault_arm",
+        "x": 90
+      },
+      "when": {
+        "down": "true",
+        "status": "fault"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_fault_face",
+        "x": 90
+      },
+      "when": {
+        "down": "false",
+        "status": "fault"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_sleeve",
+        "x": 270
+      },
+      "when": {
+        "up": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_face",
+        "x": 270
+      },
+      "when": {
+        "up": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_arm",
+        "x": 270
+      },
+      "when": {
+        "up": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_arm_glow",
+        "x": 270
+      },
+      "when": {
+        "up": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_face_glow",
+        "x": 270
+      },
+      "when": {
+        "up": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_linked_arm",
+        "x": 270
+      },
+      "when": {
+        "status": "linked",
+        "up": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_linked_face",
+        "x": 270
+      },
+      "when": {
+        "status": "linked",
+        "up": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_active_arm",
+        "x": 270
+      },
+      "when": {
+        "status": "active",
+        "up": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_active_face",
+        "x": 270
+      },
+      "when": {
+        "status": "active",
+        "up": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_fault_arm",
+        "x": 270
+      },
+      "when": {
+        "status": "fault",
+        "up": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_fault_face",
+        "x": 270
+      },
+      "when": {
+        "status": "fault",
+        "up": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_sleeve"
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_face"
+      },
+      "when": {
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_arm"
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_arm_glow"
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_face_glow"
+      },
+      "when": {
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_linked_arm"
+      },
+      "when": {
+        "north": "true",
+        "status": "linked"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_linked_face"
+      },
+      "when": {
+        "north": "false",
+        "status": "linked"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_active_arm"
+      },
+      "when": {
+        "north": "true",
+        "status": "active"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_active_face"
+      },
+      "when": {
+        "north": "false",
+        "status": "active"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_fault_arm"
+      },
+      "when": {
+        "north": "true",
+        "status": "fault"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_fault_face"
+      },
+      "when": {
+        "north": "false",
+        "status": "fault"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_sleeve",
+        "y": 180
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_face",
+        "y": 180
+      },
+      "when": {
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_arm",
+        "y": 180
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_arm_glow",
+        "y": 180
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_face_glow",
+        "y": 180
+      },
+      "when": {
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_linked_arm",
+        "y": 180
+      },
+      "when": {
+        "south": "true",
+        "status": "linked"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_linked_face",
+        "y": 180
+      },
+      "when": {
+        "south": "false",
+        "status": "linked"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_active_arm",
+        "y": 180
+      },
+      "when": {
+        "south": "true",
+        "status": "active"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_active_face",
+        "y": 180
+      },
+      "when": {
+        "south": "false",
+        "status": "active"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_fault_arm",
+        "y": 180
+      },
+      "when": {
+        "south": "true",
+        "status": "fault"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_fault_face",
+        "y": 180
+      },
+      "when": {
+        "south": "false",
+        "status": "fault"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_sleeve",
+        "y": 270
+      },
+      "when": {
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_face",
+        "y": 270
+      },
+      "when": {
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_arm",
+        "y": 270
+      },
+      "when": {
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_arm_glow",
+        "y": 270
+      },
+      "when": {
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_face_glow",
+        "y": 270
+      },
+      "when": {
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_linked_arm",
+        "y": 270
+      },
+      "when": {
+        "status": "linked",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_linked_face",
+        "y": 270
+      },
+      "when": {
+        "status": "linked",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_active_arm",
+        "y": 270
+      },
+      "when": {
+        "status": "active",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_active_face",
+        "y": 270
+      },
+      "when": {
+        "status": "active",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_fault_arm",
+        "y": 270
+      },
+      "when": {
+        "status": "fault",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_fault_face",
+        "y": 270
+      },
+      "when": {
+        "status": "fault",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_sleeve",
+        "y": 90
+      },
+      "when": {
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_face",
+        "y": 90
+      },
+      "when": {
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_arm",
+        "y": 90
+      },
+      "when": {
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_arm_glow",
+        "y": 90
+      },
+      "when": {
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/request_pipe_face_glow",
+        "y": 90
+      },
+      "when": {
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_linked_arm",
+        "y": 90
+      },
+      "when": {
+        "east": "true",
+        "status": "linked"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_linked_face",
+        "y": 90
+      },
+      "when": {
+        "east": "false",
+        "status": "linked"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_active_arm",
+        "y": 90
+      },
+      "when": {
+        "east": "true",
+        "status": "active"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_active_face",
+        "y": 90
+      },
+      "when": {
+        "east": "false",
+        "status": "active"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_fault_arm",
+        "y": 90
+      },
+      "when": {
+        "east": "true",
+        "status": "fault"
+      }
+    },
+    {
+      "apply": {
+        "model": "createpipes:block/logistics_lamp_fault_face",
+        "y": 90
+      },
+      "when": {
+        "east": "false",
+        "status": "fault"
+      }
+    }
+  ]
+}

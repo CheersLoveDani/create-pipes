@@ -2,6 +2,7 @@ package io.github.cheerslovedani.createpipes.pipe;
 
 import javax.annotation.Nullable;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -28,6 +29,9 @@ public final class TravellingItem {
     /** Null means nowhere to go: the item drops out at the centre. */
     @Nullable
     public Direction output;
+    /** The pipe this item was sent to, or null for an item that just goes where the pipes take it. */
+    @Nullable
+    public BlockPos destination;
     public boolean centreDone;
     /** How often the item has found no way forward; it may turn back once before it drops. */
     public byte deadEnds;
@@ -53,6 +57,8 @@ public final class TravellingItem {
         tag.putByte("Out", (byte) (output == null ? -1 : output.get3DDataValue()));
         tag.putBoolean("Centre", centreDone);
         tag.putByte("DeadEnds", deadEnds);
+        if (destination != null)
+            tag.putLong("Dest", destination.asLong());
         return tag;
     }
 
@@ -69,6 +75,8 @@ public final class TravellingItem {
         item.output = side(tag.getByte("Out"), null);
         item.centreDone = tag.getBoolean("Centre");
         item.deadEnds = tag.getByte("DeadEnds");
+        if (tag.contains("Dest"))
+            item.destination = BlockPos.of(tag.getLong("Dest"));
         return item;
     }
 

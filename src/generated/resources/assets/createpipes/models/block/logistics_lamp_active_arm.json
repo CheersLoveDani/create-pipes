@@ -1,0 +1,6 @@
+{
+  "parent": "createpipes:block/pipe/arm_light",
+  "textures": {
+    "light": "createpipes:block/logistics_lamp_active"
+  }
+}

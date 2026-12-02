@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "createpipes:logistics_pipe"
+    },
+    "L": {
+      "item": "create:brass_sheet"
+    },
+    "R": {
+      "item": "create:precision_mechanism"
+    }
+  },
+  "pattern": [
+    "LGR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "createpipes:request_pipe"
+  }
+}

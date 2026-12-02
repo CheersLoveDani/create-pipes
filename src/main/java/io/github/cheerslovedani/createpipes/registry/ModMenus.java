@@ -8,6 +8,7 @@ import io.github.cheerslovedani.createpipes.client.DiamondPipeScreen;
 import io.github.cheerslovedani.createpipes.client.EmeraldPipeScreen;
 import io.github.cheerslovedani.createpipes.menu.DiamondPipeMenu;
 import io.github.cheerslovedani.createpipes.menu.EmeraldPipeMenu;
+import io.github.cheerslovedani.createpipes.menu.LogisticsPipeMenu;
 
 public final class ModMenus {
     private static final CreateRegistrate REGISTRATE = CreatePipes.registrate();
@@ -18,6 +19,11 @@ public final class ModMenus {
 
     public static final MenuEntry<EmeraldPipeMenu> EMERALD_PIPE = REGISTRATE
             .menu("emerald_pipe", EmeraldPipeMenu::new, () -> EmeraldPipeScreen::new)
+            .register();
+
+    public static final MenuEntry<LogisticsPipeMenu> LOGISTICS_PIPE = REGISTRATE
+            .menu("logistics_pipe", LogisticsPipeMenu::new,
+                    () -> io.github.cheerslovedani.createpipes.client.LogisticsPipeScreen::new)
             .register();
 
     private ModMenus() {

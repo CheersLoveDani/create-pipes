@@ -5,6 +5,7 @@ import com.tterrag.registrate.util.entry.BlockEntry;
 import com.tterrag.registrate.util.entry.RegistryEntry;
 
 import io.github.cheerslovedani.createpipes.CreatePipes;
+import io.github.cheerslovedani.createpipes.block.ExtractionTier;
 import io.github.cheerslovedani.createpipes.block.ItemPipeBlock;
 import io.github.cheerslovedani.createpipes.pipe.PipeType;
 import io.github.cheerslovedani.createpipes.registry.ModBlocks;
@@ -56,6 +57,13 @@ public class PipesPonderPlugin implements PonderPlugin {
                 .addStoryBoard("void_pipe/disposal", PipeScenes::voidPipe);
         scenes.forComponents(pipe(PipeType.OBSIDIAN))
                 .addStoryBoard("obsidian_pipe/vacuum", PipeScenes::obsidian, AllCreatePonderTags.LOGISTICS);
+        scenes.forComponents(pipe(PipeType.REQUEST), pipe(PipeType.PROVIDER), pipe(PipeType.SINK), pipe(PipeType.LOGISTICS))
+                .addStoryBoard("request_pipe/ordering", PipeScenes::ordering, AllCreatePonderTags.LOGISTICS);
+        scenes.forComponents(pipe(PipeType.CRAFTING), pipe(PipeType.SUPPLIER), pipe(PipeType.REQUEST))
+                .addStoryBoard("crafting_pipe/crafting", PipeScenes::crafting);
+        scenes.forComponents(ModBlocks.tierEntry(PipeType.BOOSTER, ExtractionTier.PRECISION), pipe(PipeType.LOGISTICS),
+                        pipe(PipeType.BOOSTER))
+                .addStoryBoard("booster_pipe/network", PipeScenes::boosterNetwork);
         scenes.forComponents(pipe(PipeType.LAPIS), pipe(PipeType.DAIZULI))
                 .addStoryBoard("lapis_pipe/colours", PipeScenes::colours);
     }

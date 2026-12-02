@@ -200,6 +200,41 @@ def scenes():
     b[(1, 1, 3)] = pipe("cobblestone", "ew")
     b[(0, 1, 3)] = BARREL
     s["lapis_pipe/colours"] = (7, b)
+
+    b = floor(7)
+    b[(6, 1, 3)] = BARREL
+    b[(5, 1, 3)] = pipe("provider", "ew", status="linked")
+    b[(4, 1, 3)] = pipe("cobblestone", "ew")
+    b[(3, 1, 3)] = pipe("logistics", "ewn", status="linked")
+    b[(3, 1, 2)] = pipe("sink", "ns", status="linked")
+    b[(3, 1, 1)] = BARREL
+    b[(2, 1, 3)] = pipe("cobblestone", "ew")
+    b[(1, 1, 3)] = pipe("request", "ew", status="linked")
+    b[(0, 1, 3)] = BARREL
+    s["request_pipe/ordering"] = (7, b)
+
+    b = floor(7)
+    b[(6, 1, 3)] = BARREL
+    b[(5, 1, 3)] = pipe("provider", "ew", status="linked")
+    b[(4, 1, 3)] = pipe("cobblestone", "ew")
+    b[(3, 1, 3)] = pipe("crafting", "ewn", status="linked")
+    b[(3, 1, 2)] = ("create:millstone", {})
+    b[(2, 1, 3)] = pipe("cobblestone", "ew")
+    b[(1, 1, 3)] = pipe("supplier", "ew", status="linked")
+    b[(0, 1, 3)] = BARREL
+    s["crafting_pipe/crafting"] = (7, b)
+
+    b = floor(7)
+    b[(6, 1, 3)] = BARREL
+    b[(5, 1, 3)] = pipe("provider", "ew", status="linked")
+    b[(4, 1, 3)] = pipe("logistics", "ew", status="linked")
+    b[(3, 1, 3)] = pipe("logistics", "ewn", status="linked")
+    b[(3, 1, 2)] = pipe("booster", "s", facing="north", tier="precision")
+    b[(4, 1, 2)] = ("create:shaft", {"axis": "x", "waterlogged": "false"})
+    b[(2, 1, 3)] = pipe("logistics", "ew", status="linked")
+    b[(1, 1, 3)] = pipe("request", "ew", status="linked")
+    b[(0, 1, 3)] = BARREL
+    s["booster_pipe/network"] = (7, b)
     return s
 
 

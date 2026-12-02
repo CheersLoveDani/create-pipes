@@ -15,6 +15,12 @@
     "createpipes:lapis_pipe",
     "createpipes:daizuli_pipe",
     "createpipes:booster_pipe",
+    "createpipes:logistics_pipe",
+    "createpipes:provider_pipe",
+    "createpipes:request_pipe",
+    "createpipes:sink_pipe",
+    "createpipes:supplier_pipe",
+    "createpipes:crafting_pipe",
     "createpipes:andesite_wooden_pipe",
     "createpipes:brass_wooden_pipe",
     "createpipes:precision_wooden_pipe",
@@ -22,6 +28,7 @@
     "createpipes:brass_emerald_pipe",
     "createpipes:precision_emerald_pipe",
     "createpipes:andesite_booster_pipe",
-    "createpipes:brass_booster_pipe"
+    "createpipes:brass_booster_pipe",
+    "createpipes:precision_booster_pipe"
   ]
 }

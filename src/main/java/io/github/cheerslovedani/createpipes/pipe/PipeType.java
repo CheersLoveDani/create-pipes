@@ -33,7 +33,19 @@ public enum PipeType {
     /** Sends items painted in its colour out of one side, everything else out of the others. */
     DAIZULI(Kind.TRANSPORT, 0.0025f),
     /** A small gearbox round the pipe throws items onward, or back, at a speed set by rotation. */
-    BOOSTER(Kind.BOOST, 0.01f);
+    BOOSTER(Kind.BOOST, 0.01f),
+    /** The plain logistics pipe: carries items and knows the way at junctions. Joins pipes only. */
+    LOGISTICS(Kind.TRANSPORT, 0.0025f),
+    /** Offers the contents of the inventories next to it to the network. */
+    PROVIDER(Kind.TRANSPORT, 0.0025f),
+    /** Where items are asked for; what arrives goes into the inventory next to it. */
+    REQUEST(Kind.TRANSPORT, 0.0025f),
+    /** Takes in loose items that match its filters, or anything if it has none. */
+    SINK(Kind.TRANSPORT, 0.0025f),
+    /** Keeps the inventory next to it stocked by placing orders. */
+    SUPPLIER(Kind.TRANSPORT, 0.0025f),
+    /** Feeds the machine next to it and passes on what the machine makes. */
+    CRAFTING(Kind.TRANSPORT, 0.0025f);
 
     public enum Kind {
         TRANSPORT, EXTRACTION, VACUUM, BOOST
@@ -73,7 +85,12 @@ public enum PipeType {
         return this == IRON || this == CLAY || this == DAIZULI || this == BOOSTER;
     }
 
+    /** Pipes that take part in requests, as opposed to just carrying items. */
+    public boolean isLogistics() {
+        return this == LOGISTICS || this == PROVIDER || this == REQUEST || this == SINK || this == SUPPLIER || this == CRAFTING;
+    }
+
     public boolean connectsToInventories() {
-        return this != SANDSTONE && this != VOID;
+        return this != SANDSTONE && this != VOID && this != LOGISTICS;
     }
 }

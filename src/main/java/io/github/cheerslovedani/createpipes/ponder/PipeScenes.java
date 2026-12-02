@@ -702,4 +702,138 @@ public final class PipeScenes {
         text(scene, 70, "Items stay painted until they leave the pipes", util.vector().topOf(1, 1, 3));
         scene.markAsFinished();
     }
+
+    // ------------------------------------------------------------------ logistics
+
+    public static void ordering(SceneBuilder builder, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
+        scene.title("request_pipe_ordering", "Ordering Items with Logistics Pipes");
+        scene.configureBasePlate(0, 0, 7);
+        scene.showBasePlate();
+        scene.idle(5);
+        showLine(scene, util, 6, 0, 3);
+        scene.idle(10);
+
+        text(scene, 70, "A Logistics Provider Pipe offers everything in the inventory next to it",
+                util.vector().topOf(5, 1, 3));
+        scene.overlay().showControls(util.vector().topOf(1, 1, 3), Pointing.DOWN, 60).rightClick();
+        text(scene, 80, "A Logistics Request Pipe on the same pipes lists it all: pick an item and how many",
+                util.vector().topOf(1, 1, 3));
+
+        Vec3 start = centre(6, 1, 3);
+        Vec3 junction = centre(3, 1, 3);
+        Vec3 west = new Vec3(0.9, 1.5, 3.5);
+        scene.overlay().showText(90).text("What is ordered is taken out and sent straight to the pipe that asked")
+                .pointAt(util.vector().topOf(4, 1, 3)).placeNearTarget().attachKeyFrame();
+        for (int i = 0; i < 4; i++) {
+            flow(scene, DIAMOND, SLOW, start, west);
+            scene.idle(20);
+        }
+        scene.idle(40);
+
+        scene.world().showSection(util.select().fromTo(3, 1, 1, 3, 1, 2), Direction.SOUTH);
+        scene.idle(15);
+        scene.overlay().showText(90).text("Ordered items carry an address. A plain Logistics Pipe at each junction reads it and sends them the right way")
+                .pointAt(util.vector().topOf(3, 1, 3)).placeNearTarget().attachKeyFrame();
+        for (int i = 0; i < 4; i++) {
+            flow(scene, DIAMOND, SLOW, start, west);
+            scene.idle(20);
+        }
+        scene.idle(50);
+
+        Vec3 north = new Vec3(3.5, 1.5, 1.9);
+        scene.overlay().showText(100).colored(PonderPalette.GREEN)
+                .text("Items nobody ordered go to a Logistics Sink Pipe: one with filters takes what matches, one without takes the rest")
+                .pointAt(util.vector().topOf(3, 1, 2)).placeNearTarget().attachKeyFrame();
+        for (int i = 0; i < 4; i++) {
+            flow(scene, COBBLE, SLOW, west, junction, north);
+            scene.idle(25);
+        }
+        scene.idle(60);
+        scene.markAsFinished();
+    }
+
+    public static void crafting(SceneBuilder builder, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
+        scene.title("crafting_pipe_crafting", "Making Items to Order with Logistics Crafting Pipes");
+        scene.configureBasePlate(0, 0, 7);
+        scene.showBasePlate();
+        scene.idle(5);
+        showLine(scene, util, 6, 0, 3);
+        scene.world().showSection(util.select().position(3, 1, 2), Direction.SOUTH);
+        scene.idle(15);
+
+        ItemStack wheat = new ItemStack(net.minecraft.world.item.Items.WHEAT);
+        ItemStack flour = AllItems.WHEAT_FLOUR.asStack();
+        scene.overlay().showControls(util.vector().topOf(3, 1, 3), Pointing.DOWN, 70).rightClick();
+        text(scene, 90, "A Logistics Crafting Pipe is told what goes into the machine next to it, and what comes out",
+                util.vector().topOf(3, 1, 3));
+
+        Vec3 start = centre(6, 1, 3);
+        Vec3 pipe = centre(3, 1, 3);
+        Vec3 machine = new Vec3(3.5, 1.5, 2.9);
+        Vec3 west = new Vec3(0.9, 1.5, 3.5);
+        scene.overlay().showText(90).text("When its output is ordered and none is in stock, it orders the inputs itself...")
+                .pointAt(util.vector().topOf(4, 1, 3)).placeNearTarget().attachKeyFrame();
+        for (int i = 0; i < 3; i++) {
+            flow(scene, wheat, SLOW, start, pipe, machine);
+            scene.idle(20);
+        }
+        scene.idle(60);
+        scene.overlay().showText(90).text("...feeds the machine, and sends on what it makes to whoever ordered it")
+                .pointAt(util.vector().topOf(3, 1, 2)).placeNearTarget().attachKeyFrame();
+        for (int i = 0; i < 3; i++) {
+            flow(scene, flour, SLOW, machine, pipe, west);
+            scene.idle(20);
+        }
+        scene.idle(70);
+        text(scene, 100, "An input that another Logistics Crafting Pipe makes is ordered from it in turn, as many steps deep as it takes",
+                util.vector().centerOf(3, 1, 3));
+        scene.overlay().showText(90).colored(PonderPalette.GREEN)
+                .text("A Logistics Supplier Pipe keeps the inventory next to it stocked, ordering whatever runs low")
+                .pointAt(util.vector().topOf(1, 1, 3)).placeNearTarget().attachKeyFrame();
+        scene.idle(100);
+        scene.markAsFinished();
+    }
+
+    public static void boosterNetwork(SceneBuilder builder, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
+        scene.title("booster_pipe_network", "Speeding up a Logistics Network");
+        scene.configureBasePlate(0, 0, 7);
+        scene.showBasePlate();
+        scene.idle(5);
+        showLine(scene, util, 6, 0, 3);
+        scene.idle(10);
+
+        Vec3 start = centre(6, 1, 3);
+        Vec3 west = new Vec3(0.9, 1.5, 3.5);
+        scene.overlay().showText(80).text("Ordered items set off at an unhurried pace")
+                .pointAt(util.vector().topOf(4, 1, 3)).placeNearTarget().attachKeyFrame();
+        for (int i = 0; i < 3; i++) {
+            flow(scene, DIAMOND, SLOW, start, west);
+            scene.idle(25);
+        }
+        scene.idle(40);
+
+        BlockPos booster = new BlockPos(3, 1, 2);
+        Selection shaft = util.select().fromTo(3, 1, 2, 4, 1, 2);
+        scene.world().showSection(shaft, Direction.SOUTH);
+        scene.idle(15);
+        text(scene, 80, "A Precision Logistics Booster Pipe joined anywhere to the network: a stub off the side is enough",
+                util.vector().topOf(booster));
+        scene.world().setKineticSpeed(shaft, 256);
+        scene.effects().rotationSpeedIndicator(new BlockPos(4, 1, 2));
+        scene.overlay().showText(100).colored(PonderPalette.FAST)
+                .text("Turned at 128 RPM or more, it makes every logistics pipe on the network send items on at its speed")
+                .pointAt(util.vector().topOf(2, 1, 3)).placeNearTarget().attachKeyFrame();
+        for (int i = 0; i < 8; i++) {
+            flow(scene, DIAMOND, 0.3f, start, west);
+            scene.idle(12);
+        }
+        scene.idle(40);
+        text(scene, 80, "Faster rotation gives more, up to 6 blocks a second at 256 RPM", util.vector().topOf(4, 1, 2));
+        text(scene, 80, "Unlike other boosters it lets items pass both ways, so it can also sit in the line",
+                util.vector().centerOf(booster));
+        scene.markAsFinished();
+    }
 }

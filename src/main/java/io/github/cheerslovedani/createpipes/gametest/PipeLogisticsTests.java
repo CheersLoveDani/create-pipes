@@ -24,6 +24,7 @@ import com.simibubi.create.content.logistics.stockTicker.StockTickerBlockEntity;
 
 import io.github.cheerslovedani.createpipes.CreatePipes;
 import io.github.cheerslovedani.createpipes.blockentity.DiamondPipeBlockEntity;
+import io.github.cheerslovedani.createpipes.logistics.PipeLogistics;
 import io.github.cheerslovedani.createpipes.pipe.PipeType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -235,5 +236,137 @@ public final class PipeLogisticsTests {
             helper.assertTrue(contents.getStackInSlot(0).getCount() == 64 && contents.getStackInSlot(1)
                     .is(Items.DIAMOND_SWORD), "contents kept");
         });
+    }
+
+    // ------------------------------------------------------------------ requests
+
+    /**
+     * barrel - provider - pipe - junction - request pipe - barrel, with a second barrel on a
+     * branch off the junction. Everything asked for must reach the request pipe's barrel.
+     */
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void requestedItemsFindTheirWayPastAJunction(GameTestHelper helper) {
+        floor(helper, 0, 8);
+        barrel(helper, at(1, 2), new ItemStack(Items.IRON_INGOT, 64), new ItemStack(Items.STICK, 30));
+        pipe(helper, at(2, 2), PipeType.PROVIDER);
+        pipe(helper, at(3, 2), PipeType.COBBLESTONE);
+        pipe(helper, at(4, 2), PipeType.LOGISTICS);
+        pipe(helper, at(4, 1), PipeType.COBBLESTONE);
+        barrel(helper, at(4, 0));
+        pipe(helper, at(5, 2), PipeType.REQUEST);
+        barrel(helper, at(6, 2));
+        BlockPos request = helper.absolutePos(at(5, 2));
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(PipeLogistics.count(helper.getLevel(), request, new ItemStack(Items.IRON_INGOT)) == 64,
+                    "the network reports 64 ingots");
+            helper.assertTrue(PipeLogistics.available(helper.getLevel(), request).size() == 2, "two kinds in stock");
+            int sent = 0;
+            for (int i = 0; i < 20; i++)
+                sent += PipeLogistics.request(helper.getLevel(), request, new ItemStack(Items.IRON_INGOT), 2);
+            helper.assertTrue(sent == 40, "40 ingots sent, was " + sent);
+            helper.assertTrue(PipeLogistics.request(helper.getLevel(), request, new ItemStack(Items.STICK), 64) == 30,
+                    "only the 30 sticks there are");
+            helper.assertTrue(PipeLogistics.request(helper.getLevel(), request, new ItemStack(Items.DIAMOND), 1) == 0,
+                    "nothing for an item the network lacks");
+        });
+        helper.runAfterDelay(3, () -> helper.succeedWhen(() -> {
+            helper.assertTrue(count(helper, at(6, 2), Items.IRON_INGOT) == 40, "all ingots arrived: "
+                    + count(helper, at(6, 2), Items.IRON_INGOT));
+            helper.assertTrue(count(helper, at(6, 2), Items.STICK) == 30, "all sticks arrived");
+            helper.assertTrue(count(helper, at(4, 0), Items.IRON_INGOT) + count(helper, at(4, 0), Items.STICK) == 0,
+                    "none took the branch");
+            helper.assertTrue(count(helper, at(1, 2), Items.IRON_INGOT) == 24, "24 ingots left in stock");
+            helper.assertTrue(helper.getEntities(EntityType.ITEM).isEmpty(), "nothing dropped");
+        }));
+    }
+
+    /** Items that pass a provider pipe on their own business do not end up in its stock. */
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void passingItemsDoNotEnterAProvidersInventory(GameTestHelper helper) {
+        floor(helper, 0, 8);
+        pipe(helper, at(1, 2), PipeType.COBBLESTONE);
+        pipe(helper, at(2, 2), PipeType.PROVIDER);
+        barrel(helper, at(2, 1));
+        pipe(helper, at(3, 2), PipeType.COBBLESTONE);
+        barrel(helper, at(4, 2));
+        for (int i = 0; i < 12; i++)
+            insert(helper, at(1, 2), Direction.WEST, new ItemStack(Items.STICK));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(count(helper, at(4, 2), Items.STICK) == 12, "all went on down the line");
+            helper.assertTrue(count(helper, at(2, 1), Items.STICK) == 0, "none into the provider's barrel");
+        });
+    }
+
+    /** A request pipe on another, unconnected line sees nothing and gets nothing. */
+    @GameTest(template = EMPTY)
+    public static void requestsOnlyReachProvidersOnTheSamePipes(GameTestHelper helper) {
+        floor(helper, 0, 8);
+        barrel(helper, at(1, 1), new ItemStack(Items.IRON_INGOT, 64));
+        pipe(helper, at(2, 1), PipeType.PROVIDER);
+        pipe(helper, at(2, 3), PipeType.REQUEST);
+        barrel(helper, at(3, 3));
+        BlockPos request = helper.absolutePos(at(2, 3));
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(PipeLogistics.available(helper.getLevel(), request).isEmpty(), "sees no stock");
+            helper.assertTrue(PipeLogistics.request(helper.getLevel(), request, new ItemStack(Items.IRON_INGOT), 8) == 0,
+                    "gets nothing");
+            // Join the two lines and it works.
+            pipe(helper, at(2, 2), PipeType.COBBLESTONE);
+            helper.assertTrue(PipeLogistics.request(helper.getLevel(), request, new ItemStack(Items.IRON_INGOT), 8) == 8,
+                    "once joined, the request goes through");
+            helper.succeed();
+        });
+    }
+
+    /** A request pipe against a Create machine delivers straight onto it: here a depot. */
+    @GameTest(template = EMPTY, timeoutTicks = 300)
+    public static void requestPipeDeliversOntoADepot(GameTestHelper helper) {
+        floor(helper, 0, 8);
+        barrel(helper, at(1, 2), new ItemStack(Items.IRON_INGOT, 64));
+        pipe(helper, at(2, 2), PipeType.PROVIDER);
+        pipe(helper, at(3, 2), PipeType.COBBLESTONE);
+        pipe(helper, at(4, 2), PipeType.REQUEST);
+        helper.setBlock(at(5, 2), AllBlocks.DEPOT.getDefaultState());
+        BlockPos request = helper.absolutePos(at(4, 2));
+        helper.runAfterDelay(5, () -> {
+            assertConnected(helper, at(4, 2), Direction.EAST, true);
+            helper.assertTrue(PipeLogistics.request(helper.getLevel(), request, new ItemStack(Items.IRON_INGOT), 1) == 1,
+                    "one ingot sent");
+        });
+        helper.runAfterDelay(6, () -> helper.succeedWhen(() -> {
+            IItemHandler depot = helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK,
+                    helper.absolutePos(at(5, 2)), Direction.UP);
+            int onDepot = 0;
+            for (int slot = 0; slot < depot.getSlots(); slot++)
+                onDepot += depot.getStackInSlot(slot).getCount();
+            helper.assertTrue(onDepot == 1, "the ingot is on the depot");
+            helper.assertTrue(count(helper, at(1, 2), Items.IRON_INGOT) == 63, "63 left in stock");
+            helper.assertTrue(helper.getEntities(EntityType.ITEM).isEmpty(), "nothing dropped");
+        }));
+    }
+
+    /** Break the only way while an item is travelling: it loses its address and behaves as a plain item. */
+    @GameTest(template = EMPTY, timeoutTicks = 300)
+    public static void anItemWhoseWayIsCutIsNotLost(GameTestHelper helper) {
+        floor(helper, 0, 8);
+        barrel(helper, at(0, 2), new ItemStack(Items.IRON_INGOT, 16));
+        pipe(helper, at(1, 2), PipeType.PROVIDER);
+        pipe(helper, at(2, 2), PipeType.STONE);
+        pipe(helper, at(3, 2), PipeType.STONE);
+        pipe(helper, at(4, 2), PipeType.STONE);
+        pipe(helper, at(5, 2), PipeType.REQUEST);
+        barrel(helper, at(6, 2));
+        BlockPos request = helper.absolutePos(at(5, 2));
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(PipeLogistics.request(helper.getLevel(), request, new ItemStack(Items.IRON_INGOT), 16) == 16,
+                    "16 sent");
+            helper.setBlock(at(4, 2), net.minecraft.world.level.block.Blocks.AIR);
+        });
+        helper.runAfterDelay(3, () -> helper.succeedWhen(() -> {
+            int dropped = helper.getEntities(EntityType.ITEM).stream().mapToInt(e -> e.getItem().getCount()).sum();
+            int total = count(helper, at(0, 2), Items.IRON_INGOT) + count(helper, at(6, 2), Items.IRON_INGOT) + dropped;
+            helper.assertTrue(total == 16, "all 16 accounted for, found " + total);
+            helper.assertTrue(count(helper, at(6, 2), Items.IRON_INGOT) == 0, "none can have arrived");
+        }));
     }
 }

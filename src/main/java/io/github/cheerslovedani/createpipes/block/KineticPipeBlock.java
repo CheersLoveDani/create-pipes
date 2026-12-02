@@ -115,6 +115,8 @@ public class KineticPipeBlock extends ItemPipeBlock implements ICogWheel {
     @Override
     protected void removeBlockEntity(BlockState state, Level level, BlockPos pos, BlockState newState,
                                      boolean isMoving) {
+        if (!level.isClientSide)
+            io.github.cheerslovedani.createpipes.logistics.PipeRoutes.changed();
         IBE.onRemove(state, level, pos, newState);
     }
 
@@ -147,6 +149,8 @@ public class KineticPipeBlock extends ItemPipeBlock implements ICogWheel {
 
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
+        if (!level.isClientSide)
+            io.github.cheerslovedani.createpipes.logistics.PipeRoutes.changed();
         if (level.getBlockEntity(pos) instanceof KineticBlockEntity kinetic) {
             kinetic.preventSpeedUpdate = 0;
             if (oldState.getBlock() != state.getBlock() || state.hasBlockEntity() != oldState.hasBlockEntity())

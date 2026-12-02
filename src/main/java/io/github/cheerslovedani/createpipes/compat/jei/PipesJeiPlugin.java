@@ -34,6 +34,8 @@ public class PipesJeiPlugin implements IModPlugin {
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
         registration.addGhostIngredientHandler(DiamondPipeScreen.class, new GhostSlots<>());
         registration.addGhostIngredientHandler(EmeraldPipeScreen.class, new GhostSlots<>());
+        registration.addGhostIngredientHandler(io.github.cheerslovedani.createpipes.client.LogisticsPipeScreen.class,
+                new GhostSlots<>());
     }
 
     private static final class GhostSlots<S extends AbstractContainerScreen<? extends GhostFilterMenu>>

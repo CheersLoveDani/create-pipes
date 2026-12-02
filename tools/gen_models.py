@@ -173,6 +173,17 @@ def main():
     write("core_face_band", {**BASE, "textures": band_textures, "elements": [
         {"from": [3.95, 3.95, 3.95], "to": [12.05, 12.05, 12.05], "faces": {"north": band([4, 4, 12, 12])}}]})
 
+    # Glowing overlays of the logistics pipes: their coloured marks, and their status lamps.
+    lit = lambda uv: {"texture": "#light", "uv": uv}
+    glow = {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}
+    write("arm_light", {**BASE, "textures": {"particle": "#light"}, "elements": [
+        {"from": [3.95, 3.95, 0], "to": [12.05, 12.05, 4], "shade": False, "neoforge_data": glow, "faces": {
+            "up": lit([4, 0, 12, 4]), "down": lit([4, 12, 12, 16]),
+            "east": lit([12, 4, 16, 12]), "west": lit([0, 4, 4, 12])}}]})
+    write("core_face_light", {**BASE, "textures": {"particle": "#light"}, "elements": [
+        {"from": [3.95, 3.95, 3.95], "to": [12.05, 12.05, 12.05], "shade": False, "neoforge_data": glow,
+         "faces": {"north": lit([4, 4, 12, 12])}}]})
+
     # Items: a straight piece of pipe.
     cap = {"texture": "#pipe", "uv": [4, 4, 12, 12]}
     straight = {"from": [4, 4, 0], "to": [12, 12, 16], "faces": {
@@ -183,6 +194,12 @@ def main():
                               "from": [3.95, 3.95, 0], "to": [12.05, 12.05, 16], "faces": {
                                   "up": band([4, 0, 12, 16]), "down": band([4, 0, 12, 16]),
                                   "east": band([0, 4, 16, 12]), "west": band([0, 4, 16, 12])}}]})
+
+    write("item_logistics", {**BASE, "textures": {"particle": "#pipe"}, "display": DISPLAY, "elements": [straight, {
+        "from": [3.95, 3.95, -0.05], "to": [12.05, 12.05, 16.05], "shade": False, "neoforge_data": glow, "faces": {
+            "up": lit([4, 0, 12, 16]), "down": lit([4, 0, 12, 16]),
+            "east": lit([0, 4, 16, 12]), "west": lit([0, 4, 16, 12]),
+            "north": lit([4, 4, 12, 12]), "south": lit([4, 4, 12, 12])}}]})
 
     # The spinning cog of kinetic pipes (drawn by code), and their item: the same straight pipe as the others, plus the cog.
     cog_textures = {"cog": "create:block/cogwheel", "particle": "#cog"}
@@ -209,8 +226,6 @@ def main():
                                                             "collar": texture},
                                        "display": DISPLAY,
                                        "elements": [straight] + lying(cog_elements() + [ring])})
-        if tier == "precision":
-            continue
         rings = [{"from": [3, 3, z], "to": [13, 13, z + 2], "faces": {
             "up": side, "down": side, "east": side, "west": side, "north": end, "south": end}} for z in (0.5, 13.5)]
         write(f"item_booster_{tier}", {**BASE, "textures": {**booster_textures, "collar": texture},

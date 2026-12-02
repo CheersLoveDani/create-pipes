@@ -28,6 +28,8 @@ public final class CreatePipesClient {
                         new io.github.cheerslovedani.createpipes.ponder.PipesPonderPlugin()));
         NeoForge.EVENT_BUS.addListener(PipeItemRenderer::onRenderStage);
         NeoForge.EVENT_BUS.addListener(CreatePipesClient::addDebugText);
+        if (!net.neoforged.fml.loading.FMLEnvironment.production)
+            NeoForge.EVENT_BUS.addListener(DevShots::onMessage);
     }
 
     /** F3 screen: how many pipes are currently carrying items near the player, and how many stacks. */

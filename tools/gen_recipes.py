@@ -15,7 +15,7 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "src/main/resources/data/createpipes/recipe"
 MOD = "createpipes"
-TIERS = {"wooden_pipe": 3, "emerald_pipe": 3, "booster_pipe": 2}
+TIERS = {"wooden_pipe": 3, "emerald_pipe": 3, "booster_pipe": 3}
 
 
 def item(name):

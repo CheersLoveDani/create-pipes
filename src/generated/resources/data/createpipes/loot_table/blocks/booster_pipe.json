@@ -45,6 +45,19 @@
                 }
               ],
               "name": "createpipes:brass_booster_pipe"
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "block": "createpipes:booster_pipe",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "tier": "precision"
+                  }
+                }
+              ],
+              "name": "createpipes:precision_booster_pipe"
             }
           ]
         }

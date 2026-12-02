@@ -10,6 +10,10 @@ public final class ClientPayloads {
     private ClientPayloads() {
     }
 
+    public static void handle(StockPayload payload, IPayloadContext context) {
+        io.github.cheerslovedani.createpipes.client.RequestScreen.receive(payload);
+    }
+
     public static void handle(PipeItemsPayload payload, IPayloadContext context) {
         Level level = Minecraft.getInstance().level;
         if (level == null)

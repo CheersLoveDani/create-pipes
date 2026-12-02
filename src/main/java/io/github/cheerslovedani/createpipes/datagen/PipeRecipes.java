@@ -18,7 +18,8 @@ import net.neoforged.neoforge.common.Tags;
 
 /**
  * BuildCraft's recipes: material, glass, material in a row gives eight pipes. Pipes with a gear
- * also take a Create cogwheel above the glass. No new materials are added.
+ * also take a Create cogwheel above the glass. No new materials are added. Logistics pipes start
+ * from sturdy sheets, and the special ones are made from the plain one.
  */
 public final class PipeRecipes {
     private PipeRecipes() {
@@ -37,14 +38,28 @@ public final class PipeRecipes {
                     .save(provider);
             return;
         }
+        if (type == PipeType.LOGISTICS) {
+            // The plain logistics pipe, which every other logistics pipe is made from.
+            ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, context.get(), 8)
+                    .pattern(" T ").pattern("SGS")
+                    .define('T', AllItems.ELECTRON_TUBE.get())
+                    .define('S', AllItems.STURDY_SHEET.get())
+                    .define('G', Tags.Items.GLASS_BLOCKS_COLORLESS)
+                    .unlockedBy("has_sturdy_sheet", RegistrateRecipeProvider.has(AllItems.STURDY_SHEET.get()))
+                    .save(provider);
+            return;
+        }
         Ingredient left = left(type);
         Ingredient right = right(type);
-        ShapedRecipeBuilder builder = ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, context.get(), 8);
+        // A logistics pipe is a plain logistics pipe between brass and the part that makes it special.
+        ShapedRecipeBuilder builder = ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, context.get(),
+                type.isLogistics() ? 1 : 8);
         if (type.isKinetic())
             builder.pattern(" C ").define('C', AllBlocks.COGWHEEL.get());
         builder.pattern("LGR")
                 .define('L', left)
-                .define('G', Tags.Items.GLASS_BLOCKS_COLORLESS)
+                .define('G', type.isLogistics() ? Ingredient.of(ModBlocks.get(PipeType.LOGISTICS).get())
+                        : Ingredient.of(Tags.Items.GLASS_BLOCKS_COLORLESS))
                 .define('R', right)
                 .unlockedBy("has_glass", RegistrateRecipeProvider.has(Tags.Items.GLASS_BLOCKS_COLORLESS))
                 .save(provider);
@@ -65,7 +80,8 @@ public final class PipeRecipes {
             case CLAY -> Ingredient.of(Items.CLAY);
             case VOID -> Ingredient.of(Tags.Items.DYES_BLACK);
             case LAPIS, DAIZULI -> Ingredient.of(Tags.Items.STORAGE_BLOCKS_LAPIS);
-            case BOOSTER -> Ingredient.EMPTY; // has its own recipe above
+            case BOOSTER, LOGISTICS -> Ingredient.EMPTY; // have their own recipes above
+            case PROVIDER, REQUEST, SINK, SUPPLIER, CRAFTING -> Ingredient.of(AllItems.BRASS_SHEET.get());
         };
     }
 
@@ -73,6 +89,10 @@ public final class PipeRecipes {
         return switch (type) {
             case VOID -> Ingredient.of(Tags.Items.DUSTS_REDSTONE);
             case DAIZULI -> Ingredient.of(Tags.Items.GEMS_DIAMOND);
+            case PROVIDER -> Ingredient.of(AllItems.ELECTRON_TUBE.get());
+            case REQUEST, SUPPLIER -> Ingredient.of(AllItems.PRECISION_MECHANISM.get());
+            case SINK -> Ingredient.of(AllBlocks.BRASS_FUNNEL.get());
+            case CRAFTING -> Ingredient.of(AllBlocks.MECHANICAL_CRAFTER.get());
             default -> left(type);
         };
     }

@@ -28,6 +28,7 @@ public final class ModCreativeTab {
                                 if (tier != ExtractionTier.BASIC)
                                     output.accept(ModBlocks.item(type, tier));
                         }
+                        output.accept(ModItems.WIRELESS_REQUESTER.asStack());
                     })
                     .build());
 

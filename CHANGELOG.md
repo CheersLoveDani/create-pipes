@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.4.0
+
+- **Logistics pipes.** Six new pipes turn a set of pipes into a network you can order from. Each
+  has its own colour and symbol, lit from within.
+  - **Logistics Pipe**: the plain one, made eight at a time from sturdy sheets, glass and an
+    electron tube. Every other logistics pipe is made from it. It joins pipes only and reads the
+    address of ordered items, so orders take the right turn. Junctions of other pipes do not: an
+    order may go astray there.
+  - **Logistics Provider Pipe**: offers what is in the inventories next to it.
+  - **Logistics Request Pipe**: right-click for a searchable list of everything the network has or can make,
+    and order any amount.
+  - **Logistics Crafting Pipe**: set what goes into the machine next to it and what comes out. Ordering the
+    output orders the inputs, feeds the machine and sends on the result, through as many crafting
+    pipes as the recipe chain needs. Tested with a millstone and with a depot under a press.
+  - **Logistics Supplier Pipe**: keeps the inventory next to it stocked to set amounts.
+  - **Logistics Sink Pipe**: takes in loose items, by filter or as the default for everything else.
+- **Status lamps** on every logistics pipe: dark when it is on its own, green when joined to a
+  network, running lights while it works, blinking red when something is wrong. Engineer's Goggles
+  name the fault.
+- **Precision Logistics Booster Pipe**: the new top tier of the booster. Joined to a logistics
+  network and turned at 128 RPM or more, it makes every logistics pipe on the network send items on
+  at up to 6 blocks a second.
+- **Wireless Requester**: opens the list of the Logistics Request Pipe it is tuned to from anywhere the pipe
+  is loaded.
+- Two new Ponder scenes for ordering and crafting.
+- Create's packages work through plain pipes as before, now covered by tests: packagers,
+  postboxes, frogports, stock tickers and Package Filters in diamond pipes.
+
 ## 0.3.0
 
 - **Extraction tiers.** Wooden and emerald pipes now pull one item every five seconds at any speed

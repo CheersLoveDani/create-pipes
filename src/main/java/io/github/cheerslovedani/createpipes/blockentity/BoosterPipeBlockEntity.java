@@ -53,6 +53,9 @@ public class BoosterPipeBlockEntity extends KineticPipeBlockEntity {
 
     @Override
     public int filterOutputs(TravellingItem item, int candidates, int inventories) {
+        // A precision booster speeds items up whichever way they pass.
+        if (tier() == ExtractionTier.PRECISION)
+            return candidates;
         // Entered through the side the booster throws towards: no way forward, so it turns back.
         return item.input == throwDirection() ? 0 : candidates;
     }
@@ -75,6 +78,11 @@ public class BoosterPipeBlockEntity extends KineticPipeBlockEntity {
         if (direction == null) {
             PipeGoggles.lang().translate("goggles.too_slow", tier.minRpm())
                     .style(ChatFormatting.RED).forGoggles(tooltip, 1);
+            return true;
+        }
+        if (tier == ExtractionTier.PRECISION) {
+            PipeGoggles.lang().translate("goggles.booster_network", String.format("%.1f", boostSpeed() * 20f))
+                    .style(ChatFormatting.AQUA).forGoggles(tooltip, 1);
             return true;
         }
         PipeGoggles.lang()
