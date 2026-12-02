@@ -158,7 +158,22 @@ def flange(z0, z1):
     ]
 
 
+def plug_models():
+    """A stopper on the open face of the core, one model per side."""
+    boxes = {
+        "down": ([5, 2.5, 5], [11, 4, 11]), "up": ([5, 12, 5], [11, 13.5, 11]),
+        "north": ([5, 5, 2.5], [11, 11, 4]), "south": ([5, 5, 12], [11, 11, 13.5]),
+        "west": ([2.5, 5, 5], [4, 11, 11]), "east": ([12, 5, 5], [13.5, 11, 11]),
+    }
+    for side, (start, end) in boxes.items():
+        faces = {face: {"texture": "#plug", "uv": [0, 0, 16, 16] if face == side else [0, 0, 16, 4]}
+                 for face in ("down", "up", "north", "south", "west", "east")}
+        write(f"plug_{side}", {**BASE, "textures": {"plug": "createpipes:block/pipe_plug", "particle": "#plug"},
+                               "elements": [{"from": start, "to": end, "faces": faces}]})
+
+
 def main():
+    plug_models()
     OUT.mkdir(parents=True, exist_ok=True)
     write("booster_box", {**BASE, "textures": {**BOX_TEXTURES, "particle": "#casing"},
                           "elements": booster_box_elements()})

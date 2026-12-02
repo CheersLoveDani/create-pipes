@@ -39,6 +39,9 @@ MATERIALS = {
     "lapis": ((40, 74, 168), 12),
     "daizuli": ((40, 74, 168), 12),
     "booster": ((248, 210, 62), 14),
+    "teleport": ((30, 78, 80), 10),
+    "stripes": ((238, 196, 44), 8),
+    "gate": ((168, 172, 182), 8),
 }
 # Diamond pipe arms and the rows of its screen share these colours.
 SIDE_COLOURS = {
@@ -60,9 +63,10 @@ COLLARS = {
     "quartz": (188, 176, 166), "clay": (110, 116, 136), "copper": (148, 76, 56), "iron": (118, 122, 132),
     "diamond": (52, 150, 152), "emerald": (24, 116, 70), "obsidian": (22, 14, 38), "void": (72, 30, 112),
     "lapis": (22, 42, 112), "daizuli": (22, 42, 112), "booster": (176, 132, 40),
+    "teleport": (20, 14, 34), "stripes": (44, 44, 50), "gate": (150, 44, 36),
 }
 FLECKS = {"obsidian": (124, 72, 196), "void": (104, 44, 160), "lapis": (232, 196, 96), "daizuli": (232, 196, 96),
-          "copper": (96, 176, 146)}
+          "copper": (96, 176, 146), "teleport": (86, 240, 200), "gate": (232, 60, 44)}
 
 
 def material(name):
@@ -96,6 +100,8 @@ def tone(name, i, rng):
         return 0.66 if i % 4 == 2 else 1.0                                  # rivets
     if kind in ("diamond", "emerald"):
         return 1.16 if i % 2 == 0 else 0.9                                  # facets
+    if kind == "stripes":
+        return 0.22 if (i // 2) % 2 else 1.0                               # black and yellow
     if kind == "booster":
         return 0.8 if i % 2 == 1 else 1.05                                  # hazard stripes
     return 1.0
@@ -169,6 +175,10 @@ def pipe_texture(name, base, noise, band=None, rails=None, core=True):
                     colour = (0, 0, 0, 0)
                 else:
                     colour = CLEAR
+                if name.startswith("teleport") and ring >= 2:
+                    # A rift: rings of ender green closing on a dark middle.
+                    colour = (shade((56, 224, 190), 1.0, 12, rng) if ring == 2 and (x + y) % 2 == 0
+                              else shade((34, 120, 124), 1.0, 8, rng) if ring == 2 else (10, 8, 18, 255))
                 if name.startswith("void") and ring >= 2:
                     colour = shade((70, 30, 110), 1.0, 20, rng) if (x * 3 + y) % 4 == 0 else (12, 10, 16, 255)
                 px[4 + x, 4 + y] = colour
@@ -185,6 +195,9 @@ TECH = {
     "sink": (240, 90, 180),
     "supplier": (242, 210, 74),
     "crafting": (150, 110, 255),
+    "satellite": (92, 140, 255),
+    "firewall": (255, 85, 72),
+    "chassis": (140, 224, 90),
 }
 # The 6x6 middle of a closed face.
 SYMBOLS = {
@@ -194,6 +207,9 @@ SYMBOLS = {
     "sink": ("#....#", "##..##", ".####.", "..##..", "......", "######"),       # funnel over a tray
     "supplier": ("..##..", "..##..", "######", "######", "..##..", "..##.."),   # plus
     "crafting": ("##..##", "##..##", "......", "......", "##..##", "##..##"),   # grid
+    "satellite": ("#....#", ".#..#.", "..##..", "..##..", "..##..", ".####."),  # a dish on its foot
+    "firewall": ("######", "..#...", "######", "....#.", "######", "..#..."),   # brickwork
+    "chassis": ("######", "#....#", "#.##.#", "#.##.#", "#....#", "######"),    # a frame with a card in it
 }
 GRAPHITE = (62, 69, 84)
 GUNMETAL = (70, 78, 92)
@@ -317,6 +333,78 @@ def requester_item():
     return image
 
 
+MODULES = {
+    # name: (colour, 6x6 mark)
+    "provider": (TECH["provider"], SYMBOLS["provider"]),
+    "sink": (TECH["sink"], SYMBOLS["sink"]),
+    "polymorphic": ((255, 150, 220), ("##..##", "#....#", "..##..", "..##..", "#....#", "##..##")),
+    "mod": ((120, 220, 200), ("#....#", "##..##", "#.##.#", "#....#", "#....#", "#....#")),
+    "extractor": ((255, 170, 70), ("..##..", "..##..", "..##..", "######", ".####.", "..##..")),
+}
+
+
+def module_item(name):
+    """A module card: a dark board in a brass frame, a row of contacts and the module's mark."""
+    colour, mark = MODULES[name]
+    image = Image.new("RGBA", (16, 16), CLEAR)
+    px = image.load()
+    for y in range(1, 15):
+        for x in range(3, 13):
+            if (x, y) in ((3, 1), (12, 1)):
+                continue  # clipped top corners
+            edge = x in (3, 12) or y in (1, 14)
+            px[x, y] = shade(BRASS, 0.75 if x == 12 or y == 14 else 1.05) if edge else shade(PANEL, 1.0 + (x + y) % 2 * 0.08)
+    for y in range(6):
+        for x in range(6):
+            if mark[y][x] == "#":
+                px[5 + x, 3 + y] = shade(colour, 1.0)
+    for x in range(5, 11, 2):
+        px[x, 11] = px[x, 12] = shade((232, 196, 92), 1.0)
+    return image
+
+
+def plug_texture():
+    """The face of a pipe plug: an andesite-grey stopper with a rim and a cross-slot."""
+    rng = random.Random("plug")
+    image = Image.new("RGBA", (16, 16), CLEAR)
+    px = image.load()
+    base = (128, 132, 128)
+    for y in range(16):
+        for x in range(16):
+            ring = min(x, y, 15 - x, 15 - y)
+            colour = shade(base, 0.6 if ring == 0 else 1.12 if ring == 1 and (x < 8 or y < 8) else 0.9 if ring == 1 else 1.0,
+                           6, rng)
+            if ring >= 3 and (x in (7, 8) or y in (7, 8)):
+                colour = shade(base, 0.5)
+            px[x, y] = colour
+    return image
+
+
+def simple_item(kind):
+    """The plug and the blank facade as items."""
+    rng = random.Random(kind)
+    image = Image.new("RGBA", (16, 16), CLEAR)
+    px = image.load()
+    if kind == "pipe_plug":
+        for y in range(4, 12):
+            for x in range(4, 12):
+                ring = min(x - 4, y - 4, 11 - x, 11 - y)
+                colour = shade((128, 132, 128), 0.6 if ring == 0 else 1.1 if ring == 1 else 0.95, 5, rng)
+                if ring >= 2 and (x in (7, 8) or y in (7, 8)):
+                    colour = shade((128, 132, 128), 0.5)
+                px[x, y] = colour
+        for x in range(6, 10):
+            px[x, 12] = px[x, 13] = shade((96, 100, 98), 1.0 if x in (6, 7) else 0.8)
+    else:
+        for y in range(2, 14):
+            for x in range(2, 14):
+                edge = x in (2, 13) or y in (2, 13)
+                px[x, y] = shade((150, 156, 150), 0.62 if edge else 1.0 + ((x // 3 + y // 3) % 2) * 0.1, 4, rng)
+        for i in range(4, 12):
+            px[i, i] = shade((96, 100, 98), 1.0)
+    return image
+
+
 def cap_texture(name, base, noise):
     """The closed end of a pipe that always has two arms: a solid plate with a rim and four rivets."""
     rng = random.Random(name + "cap")
@@ -405,6 +493,11 @@ def main():
     item_dir = BLOCK.parent / "item"
     item_dir.mkdir(parents=True, exist_ok=True)
     requester_item().save(item_dir / "wireless_requester.png")
+    plug_texture().save(BLOCK / "pipe_plug.png")
+    for kind in ("pipe_plug", "pipe_facade"):
+        simple_item(kind).save(item_dir / f"{kind}.png")
+    for name in MODULES:
+        module_item(name).save(item_dir / f"{name}_module.png")
     # The mod logo is rendered from the wooden pipe item by tools/gen_icon.py.
     print("textures written to", BLOCK)
 

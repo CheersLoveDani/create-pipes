@@ -47,17 +47,48 @@ public final class PipeLogistics {
     /** Everything the provider pipes joined to {@code pos} can supply, one stack per kind with the total as its count. */
     public static List<ItemStack> available(Level level, BlockPos pos) {
         List<ItemStack> totals = new ArrayList<>();
-        for (LogisticsPipeBlockEntity provider : pipes(level, pos, PipeType.PROVIDER))
-            provider.addStock(totals);
+        for (LogisticsPipeBlockEntity provider : providers(level, pos))
+            provider.addStock(totals, stack -> allowed(level, pos, provider.getBlockPos(), stack));
         return totals;
+    }
+
+    /** Provider pipes, and chassis pipes with a provider module. */
+    private static List<LogisticsPipeBlockEntity> providers(Level level, BlockPos pos) {
+        List<LogisticsPipeBlockEntity> found = pipes(level, pos, PipeType.PROVIDER);
+        for (LogisticsPipeBlockEntity chassis : pipes(level, pos, PipeType.CHASSIS))
+            if (chassis.provides())
+                found.add(chassis);
+        return found;
+    }
+
+    /** Sink pipes, and chassis pipes with a module that takes items in. */
+    private static List<LogisticsPipeBlockEntity> sinks(Level level, BlockPos pos) {
+        List<LogisticsPipeBlockEntity> found = pipes(level, pos, PipeType.SINK);
+        for (LogisticsPipeBlockEntity chassis : pipes(level, pos, PipeType.CHASSIS))
+            if (chassis.sinks())
+                found.add(chassis);
+        return found;
+    }
+
+    /**
+     * Whether the item may pass between the pipes at {@code pos} and {@code other}: every firewall
+     * pipe on the way must let it through.
+     */
+    public static boolean allowed(Level level, BlockPos pos, BlockPos other, ItemStack stack) {
+        for (BlockPos wall : PipeRoutes.walls(level, pos, other))
+            if (level.isLoaded(wall) && level.getBlockEntity(wall) instanceof LogisticsPipeBlockEntity firewall
+                    && !firewall.passes(stack))
+                return false;
+        return true;
     }
 
     /** What the crafting pipes joined to {@code pos} are set up to make, one of each. */
     public static List<ItemStack> craftable(Level level, BlockPos pos) {
         List<ItemStack> outputs = new ArrayList<>();
         for (LogisticsPipeBlockEntity crafter : pipes(level, pos, PipeType.CRAFTING))
-            if (crafter.hasRecipe() && countIn(outputs, crafter.output()) == 0)
-                outputs.add(crafter.output().copyWithCount(1));
+            for (ItemStack product : crafter.products())
+                if (countIn(outputs, product) == 0 && allowed(level, pos, crafter.getBlockPos(), product))
+                    outputs.add(product.copyWithCount(1));
         return outputs;
     }
 
@@ -92,9 +123,11 @@ public final class PipeLogistics {
      */
     public static int request(Level level, BlockPos destination, ItemStack wanted, int amount) {
         int remaining = amount;
-        for (LogisticsPipeBlockEntity provider : pipes(level, destination, PipeType.PROVIDER)) {
+        for (LogisticsPipeBlockEntity provider : providers(level, destination)) {
             if (remaining <= 0)
                 break;
+            if (!allowed(level, destination, provider.getBlockPos(), wanted))
+                continue;
             int given = Math.min(remaining, provider.free(wanted));
             if (given <= 0)
                 continue;
@@ -111,7 +144,14 @@ public final class PipeLogistics {
      * @param bestEffort if the whole order cannot be met, send what there is in stock
      */
     public static Result order(Level level, BlockPos destination, ItemStack wanted, int amount, boolean bestEffort) {
+        return order(level, destination, wanted, amount, bestEffort, true);
+    }
+
+    /** @param craft false to take from stock only: what is missing is then not made */
+    public static Result order(Level level, BlockPos destination, ItemStack wanted, int amount, boolean bestEffort,
+                               boolean craft) {
         Plan plan = new Plan(level, destination);
+        plan.craft = craft;
         plan.resolve(wanted, amount, destination, 0);
         if (plan.missing.isEmpty()) {
             plan.steps.forEach(Runnable::run);
@@ -128,9 +168,12 @@ public final class PipeLogistics {
         final Set<BlockPos> making = new HashSet<>();
         final List<Runnable> steps = new ArrayList<>();
         final List<ItemStack> missing = new ArrayList<>();
+        final BlockPos origin;
+        boolean craft = true;
 
         Plan(Level level, BlockPos origin) {
             this.level = level;
+            this.origin = origin;
             this.stock = available(level, origin);
             this.crafters = pipes(level, origin, PipeType.CRAFTING);
         }
@@ -150,25 +193,34 @@ public final class PipeLogistics {
             int rest = amount - fromStock;
             if (rest <= 0)
                 return;
-            LogisticsPipeBlockEntity crafter = depth < MAX_DEPTH ? crafterFor(item, to) : null;
+            LogisticsPipeBlockEntity crafter = craft && depth < MAX_DEPTH ? crafterFor(item, to) : null;
             if (crafter == null) {
                 add(missing, item, rest);
                 return;
             }
             BlockPos crafterPos = crafter.getBlockPos();
             int used = surplusUsed.getOrDefault(crafterPos, 0);
-            int fromSurplus = Math.min(rest, Math.max(0, crafter.surplus() - used));
+            // Surplus is counted per pipe, not per product: an order for two things one pipe makes is rare.
+            int fromSurplus = Math.min(rest, Math.max(0, crafter.surplus(item) - used));
             surplusUsed.put(crafterPos, used + fromSurplus);
             int owed = rest;
             steps.add(() -> crafter.addOrder(item, owed, to));
             int toMake = rest - fromSurplus;
             if (toMake <= 0)
                 return;
-            int perCraft = crafter.amount(LogisticsPipeBlockEntity.OUTPUT);
+            int perCraft = Math.max(1, crafter.makes(item));
             int crafts = (toMake + perCraft - 1) / perCraft;
             making.add(crafterPos);
-            for (ItemStack input : crafter.inputs())
-                resolve(input.copyWithCount(1), input.getCount() * crafts, crafterPos, depth + 1);
+            for (ItemStack input : crafter.ownInputs())
+                resolve(input.copyWithCount(1), crafter.inputCount(input, crafts), crafterPos, depth + 1);
+            // The last row goes in through the satellite pipe, wherever on the machine that is.
+            BlockPos satellite = crafter.usesSatellite() ? crafter.satellitePos() : null;
+            for (ItemStack input : crafter.satelliteInputs()) {
+                if (satellite == null)
+                    add(missing, input, crafter.inputCount(input, crafts));
+                else
+                    resolve(input.copyWithCount(1), crafter.inputCount(input, crafts), satellite, depth + 1);
+            }
             making.remove(crafterPos);
         }
 
@@ -176,8 +228,9 @@ public final class PipeLogistics {
         @Nullable
         LogisticsPipeBlockEntity crafterFor(ItemStack item, BlockPos to) {
             for (LogisticsPipeBlockEntity crafter : crafters)
-                if (crafter.hasRecipe() && ItemStack.isSameItemSameComponents(crafter.output(), item)
-                        && !crafter.getBlockPos().equals(to) && !making.contains(crafter.getBlockPos()))
+                if (crafter.makes(item) > 0 && !crafter.getBlockPos().equals(to)
+                        && !making.contains(crafter.getBlockPos())
+                        && allowed(level, origin, crafter.getBlockPos(), item))
                     return crafter;
             return null;
         }
@@ -193,11 +246,14 @@ public final class PipeLogistics {
     @Nullable
     public static BlockPos home(Level level, BlockPos pos, ItemStack stack) {
         for (LogisticsPipeBlockEntity crafter : pipes(level, pos, PipeType.CRAFTING)) {
+            if (!allowed(level, pos, crafter.getBlockPos(), stack))
+                continue;
             BlockPos waiting = crafter.claim(stack);
             if (waiting != null)
                 return waiting;
         }
-        List<LogisticsPipeBlockEntity> sinks = pipes(level, pos, PipeType.SINK);
+        List<LogisticsPipeBlockEntity> sinks = sinks(level, pos);
+        sinks.removeIf(sink -> !allowed(level, pos, sink.getBlockPos(), stack));
         for (LogisticsPipeBlockEntity sink : sinks)
             if (sink.sinkMatches(stack)) {
                 if (sink.hasRoomFor(stack))

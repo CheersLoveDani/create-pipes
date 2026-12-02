@@ -1,0 +1,7 @@
+{
+  "parent": "createpipes:block/pipe/arm_sleeve",
+  "textures": {
+    "particle": "createpipes:block/gate_pipe",
+    "pipe": "createpipes:block/gate_pipe"
+  }
+}

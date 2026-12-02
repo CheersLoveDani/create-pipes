@@ -41,6 +41,10 @@ public final class PipeGui {
     private static final String[] FUNNEL = {"#....#", "##..##", ".####.", "..##..", "......", "######"};
     private static final String[] PLUS = {"..##..", "..##..", "######", "######", "..##..", "..##.."};
     private static final String[] GRID = {"##..##", "##..##", "......", "......", "##..##", "##..##"};
+    private static final String[] DISH = {"#....#", ".#..#.", "..##..", "..##..", "..##..", ".####."};
+    private static final String[] WALL = {"######", "..#...", "######", "....#.", "######", "..#..."};
+    private static final String[] FRAME = {"######", "#....#", "#.##.#", "#.##.#", "#....#", "######"};
+    private static final String[] EYE = {"..##..", ".#..#.", "#.##.#", "#.##.#", ".#..#.", "..##.."};
     public static final String[] CROSS = {"#....#", ".#..#.", "..##..", "..##..", ".#..#.", "#....#"};
     public static final String[] QUESTION = {".####.", "#...##", "...##.", "..##..", "......", "..##.."};
     public static final String[] CHECK = {"......", ".....#", "....##", "#..##.", "####..", ".##..."};
@@ -58,7 +62,12 @@ public final class PipeGui {
             case SINK -> 0xFFF05AB4;
             case SUPPLIER -> 0xFFF2D24A;
             case CRAFTING -> 0xFF966EFF;
+            case SATELLITE -> 0xFF5C8CFF;
+            case FIREWALL -> 0xFFFF5548;
+            case CHASSIS -> 0xFF8CE05A;
             case LOGISTICS -> 0xFFCDDAEB;
+            case TELEPORT -> 0xFF38E0BE;
+            case GATE -> 0xFFE0483A;
             default -> 0xFFFF9A3C;
         };
     }
@@ -69,7 +78,11 @@ public final class PipeGui {
             case SINK -> FUNNEL;
             case SUPPLIER -> PLUS;
             case CRAFTING -> GRID;
+            case SATELLITE -> DISH;
+            case FIREWALL -> WALL;
+            case CHASSIS -> FRAME;
             case REQUEST -> TARGET;
+            case TELEPORT -> EYE;
             default -> NODE;
         };
     }

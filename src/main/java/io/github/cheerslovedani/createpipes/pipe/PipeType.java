@@ -45,7 +45,19 @@ public enum PipeType {
     /** Keeps the inventory next to it stocked by placing orders. */
     SUPPLIER(Kind.TRANSPORT, 0.0025f),
     /** Feeds the machine next to it and passes on what the machine makes. */
-    CRAFTING(Kind.TRANSPORT, 0.0025f);
+    CRAFTING(Kind.TRANSPORT, 0.0025f),
+    /** A second way into a machine: a crafting pipe sends some of its inputs here. */
+    SATELLITE(Kind.TRANSPORT, 0.0025f),
+    /** Lets orders and loose items across only for the items it lists. */
+    FIREWALL(Kind.TRANSPORT, 0.0025f),
+    /** Does what the module cards put into it say: provide, take in, push out. */
+    CHASSIS(Kind.TRANSPORT, 0.0025f),
+    /** Places the blocks that reach its open end, and breaks the block in front on a redstone pulse. */
+    STRIPES(Kind.TRANSPORT, 0.0025f),
+    /** Gives a redstone signal for what happens in it, and holds items on a signal. */
+    GATE(Kind.TRANSPORT, 0.0025f),
+    /** Sends items to the other teleport pipes on its channel, however far away. */
+    TELEPORT(Kind.TRANSPORT, 0.0025f);
 
     public enum Kind {
         TRANSPORT, EXTRACTION, VACUUM, BOOST
@@ -87,10 +99,18 @@ public enum PipeType {
 
     /** Pipes that take part in requests, as opposed to just carrying items. */
     public boolean isLogistics() {
-        return this == LOGISTICS || this == PROVIDER || this == REQUEST || this == SINK || this == SUPPLIER || this == CRAFTING;
+        return switch (this) {
+            case LOGISTICS, PROVIDER, REQUEST, SINK, SUPPLIER, CRAFTING, SATELLITE, FIREWALL, CHASSIS -> true;
+            default -> false;
+        };
+    }
+
+    /** Pipes in which an addressed item takes the way to its destination. */
+    public boolean knowsRoutes() {
+        return isLogistics() || this == TELEPORT;
     }
 
     public boolean connectsToInventories() {
-        return this != SANDSTONE && this != VOID && this != LOGISTICS;
+        return this != SANDSTONE && this != VOID && this != LOGISTICS && this != FIREWALL && this != STRIPES;
     }
 }

@@ -5,12 +5,14 @@ import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
 
 import io.github.cheerslovedani.createpipes.block.ExtractionTier;
 import io.github.cheerslovedani.createpipes.block.ItemPipeBlock;
 import io.github.cheerslovedani.createpipes.block.PipeStatus;
+import io.github.cheerslovedani.createpipes.item.ModuleItem;
 import io.github.cheerslovedani.createpipes.logic.Routing;
 import io.github.cheerslovedani.createpipes.logic.SpeedRules;
 import io.github.cheerslovedani.createpipes.logistics.PipeLogistics;
@@ -24,6 +26,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -38,6 +41,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 /**
  * Every logistics pipe shares this class. The plain one only knows the way; the request pipe is
@@ -56,6 +60,15 @@ public class LogisticsPipeBlockEntity extends PipeBlockEntity implements MenuPro
     public static final int INPUTS = 9;
     /** Slot of the crafting pipe's output. */
     public static final int OUTPUT = 9;
+    /** First of the crafting pipe's by-product slots: other things each craft leaves behind. */
+    public static final int BYPRODUCT = 10;
+    public static final int BYPRODUCTS = 2;
+    /** Every filter slot there is; no pipe uses them all. */
+    public static final int SLOTS = BYPRODUCT + BYPRODUCTS;
+    /** The inputs from this slot on go to the satellite, if the crafting pipe has one. */
+    public static final int SATELLITE_INPUTS = 6;
+    public static final int MAX_SATELLITE = 9;
+    public static final int MODULES = 4;
     public static final int MAX_AMOUNT = 1728;
     private static final Direction[] DIRECTIONS = Direction.values();
     /** Supplier: how long to wait for ordered items before assuming they were lost, in ticks. */
@@ -75,8 +88,29 @@ public class LogisticsPipeBlockEntity extends PipeBlockEntity implements MenuPro
         }
     }
 
-    private final PipeFilters filters = new PipeFilters(INPUTS + 1, this::setChanged);
-    private final int[] amounts = new int[INPUTS + 1];
+    private final PipeFilters filters = new PipeFilters(SLOTS, this::setChanged);
+    private final int[] amounts = new int[SLOTS];
+    /** Chassis: the module cards. */
+    private final ItemStackHandler modules = new ItemStackHandler(MODULES) {
+        @Override
+        public int getSlotLimit(int slot) {
+            return 1;
+        }
+
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return stack.getItem() instanceof ModuleItem;
+        }
+
+        @Override
+        protected void onContentsChanged(int slot) {
+            setChanged();
+        }
+    };
+    /** Sink: a {@link SinkMode}. Firewall: 0 lets the listed items through, 1 everything else. */
+    private int mode;
+    /** Satellite: its number. Crafting: the number of the satellite its last row of inputs goes to. 0 is none. */
+    private int satellite;
     private final List<Order> orders = new ArrayList<>();
     /** Arrived items waiting for room in the inventory next to the pipe. */
     private final List<ItemStack> buffer = new ArrayList<>();
@@ -87,7 +121,7 @@ public class LogisticsPipeBlockEntity extends PipeBlockEntity implements MenuPro
 
     /** What is wrong with a pipe whose lamps blink red. */
     public enum Fault {
-        NONE, NO_INVENTORY, NO_RECIPE, STALLED, SHORT, FULL, UNMET;
+        NONE, NO_INVENTORY, NO_RECIPE, STALLED, SHORT, FULL, UNMET, NO_SATELLITE, NO_MODULES;
 
         public String key() {
             return name().toLowerCase(Locale.ROOT);
@@ -131,6 +165,49 @@ public class LogisticsPipeBlockEntity extends PipeBlockEntity implements MenuPro
     public void setFilter(int slot, ItemStack stack, int amount) {
         filters.setStackInSlot(slot, stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1));
         setAmount(slot, amount);
+    }
+
+    public ItemStackHandler modules() {
+        return modules;
+    }
+
+    public boolean hasModule(ModuleItem.Kind kind) {
+        if (pipeType() != PipeType.CHASSIS)
+            return false;
+        for (int slot = 0; slot < MODULES; slot++)
+            if (modules.getStackInSlot(slot).getItem() instanceof ModuleItem module && module.kind() == kind)
+                return true;
+        return false;
+    }
+
+    /** Whether this pipe offers what is in the inventories next to it. */
+    public boolean provides() {
+        return pipeType() == PipeType.PROVIDER || hasModule(ModuleItem.Kind.PROVIDER);
+    }
+
+    /** Whether this pipe takes in loose items at all. */
+    public boolean sinks() {
+        return pipeType() == PipeType.SINK || hasModule(ModuleItem.Kind.SINK)
+                || hasModule(ModuleItem.Kind.POLYMORPHIC) || hasModule(ModuleItem.Kind.MOD);
+    }
+
+    public int mode() {
+        return mode;
+    }
+
+    public void setMode(int value) {
+        mode = Math.floorMod(value, pipeType() == PipeType.SINK ? SinkMode.values().length : 2);
+        setChanged();
+        PipeRoutes.changed();
+    }
+
+    public int satellite() {
+        return satellite;
+    }
+
+    public void setSatellite(int value) {
+        satellite = Math.floorMod(value, MAX_SATELLITE + 1);
+        setChanged();
     }
 
     public List<Order> orders() {
@@ -209,10 +286,14 @@ public class LogisticsPipeBlockEntity extends PipeBlockEntity implements MenuPro
         ticks++;
         if ((ticks + (int) (worldPosition.asLong() & 15)) % 20 == 0)
             refreshStatus();
+        if (provides() && (ticks & 1) == 0)
+            tickProvider();
+        if (pipeType() == PipeType.CHASSIS && ticks % 10 == 0 && hasModule(ModuleItem.Kind.EXTRACTOR))
+            tickExtractor();
         switch (pipeType()) {
-            case PROVIDER -> {
-                if ((ticks & 1) == 0)
-                    tickProvider();
+            case SATELLITE -> {
+                if ((ticks & 3) == 0)
+                    pushBuffer();
             }
             case CRAFTING -> {
                 if ((ticks & 3) == 0) {
@@ -326,11 +407,27 @@ public class LogisticsPipeBlockEntity extends PipeBlockEntity implements MenuPro
                 for (int count : pending)
                     active |= count > 0;
             }
+            case SATELLITE -> {
+                if (!inventory)
+                    found = Fault.NO_INVENTORY;
+                active |= !buffer.isEmpty();
+            }
+            case CHASSIS -> {
+                if (!inventory)
+                    found = Fault.NO_INVENTORY;
+                else if (!provides() && !sinks() && !hasModule(ModuleItem.Kind.EXTRACTOR))
+                    found = Fault.NO_MODULES;
+                else if (now < troubleUntil)
+                    found = Fault.FULL;
+                active |= !orders.isEmpty();
+            }
             case CRAFTING -> {
                 if (!inventory)
                     found = Fault.NO_INVENTORY;
                 else if (!hasRecipe())
                     found = Fault.NO_RECIPE;
+                else if (usesSatellite() && satellitePos() == null)
+                    found = Fault.NO_SATELLITE;
                 else if (!orders.isEmpty() && now - progressAt > STALL_TIME)
                     found = Fault.STALLED;
                 active |= !orders.isEmpty() || !buffer.isEmpty();
@@ -364,7 +461,9 @@ public class LogisticsPipeBlockEntity extends PipeBlockEntity implements MenuPro
     public float entrySpeed(TravellingItem item, float speed) {
         if (level != null)
             activeUntil = level.getGameTime() + 30; // the lamps run for a moment after anything passes
-        return Math.max(speed, boost);
+        // Never slower than an extractor sends things off: what a machine or a hopper pushes into a
+        // logistics pipe would otherwise crawl the whole way to whoever ordered it.
+        return Math.max(Math.max(speed, boost), io.github.cheerslovedani.createpipes.logic.SpeedRules.EXTRACTION_SPEED);
     }
 
     @Override
@@ -390,7 +489,7 @@ public class LogisticsPipeBlockEntity extends PipeBlockEntity implements MenuPro
     // ------------------------------------------------------------------ provider
 
     /** Adds everything this provider can still give away to {@code totals}. */
-    public void addStock(List<ItemStack> totals) {
+    public void addStock(List<ItemStack> totals, Predicate<ItemStack> allowed) {
         List<ItemStack> mine = new ArrayList<>();
         for (Direction side : DIRECTIONS) {
             IItemHandler handler = machine(side);
@@ -404,7 +503,7 @@ public class LogisticsPipeBlockEntity extends PipeBlockEntity implements MenuPro
         }
         for (ItemStack stack : mine) {
             int free = stack.getCount() - owed(stack);
-            if (free > 0)
+            if (free > 0 && allowed.test(stack))
                 PipeLogistics.add(totals, stack, free);
         }
     }
@@ -476,16 +575,112 @@ public class LogisticsPipeBlockEntity extends PipeBlockEntity implements MenuPro
 
     // ------------------------------------------------------------------ sink
 
-    public boolean isDefaultSink() {
+    private boolean hasNoFilters() {
         for (int slot = 0; slot < INPUTS; slot++)
             if (!filters.getStackInSlot(slot).isEmpty())
                 return false;
         return true;
     }
 
-    /** Whether a sink's filters name this item. A sink without filters names nothing. */
+    /** A sink that lists no items is the place for everything nobody else wants. */
+    public boolean isDefaultSink() {
+        if (pipeType() == PipeType.CHASSIS)
+            return hasModule(ModuleItem.Kind.SINK) && hasNoFilters();
+        return pipeType() == PipeType.SINK && mode == SinkMode.ITEMS.ordinal() && hasNoFilters();
+    }
+
+    /** Whether this sink is for this item in particular. */
     public boolean sinkMatches(ItemStack stack) {
-        return filters.anyMatches(0, INPUTS, stack, level);
+        if (pipeType() == PipeType.CHASSIS)
+            return hasModule(ModuleItem.Kind.SINK) && SinkMode.ITEMS.matches(this, stack)
+                    || hasModule(ModuleItem.Kind.POLYMORPHIC) && SinkMode.CONTENTS.matches(this, stack)
+                    || hasModule(ModuleItem.Kind.MOD) && SinkMode.MODS.matches(this, stack);
+        return pipeType() == PipeType.SINK && SinkMode.byId(mode).matches(this, stack);
+    }
+
+    /** How a sink decides what belongs in it. */
+    public enum SinkMode {
+        /** The items its filters list. */
+        ITEMS,
+        /** Whatever kinds of item its inventory already holds. */
+        CONTENTS,
+        /** Anything from the mods its filters' items come from. */
+        MODS;
+
+        public String key() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+
+        public static SinkMode byId(int id) {
+            return values()[Math.floorMod(id, values().length)];
+        }
+
+        boolean matches(LogisticsPipeBlockEntity pipe, ItemStack stack) {
+            return switch (this) {
+                case ITEMS -> pipe.filters.anyMatches(0, INPUTS, stack, pipe.level);
+                case CONTENTS -> pipe.holdsKind(stack);
+                case MODS -> {
+                    String mod = BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace();
+                    for (int slot = 0; slot < INPUTS; slot++) {
+                        ItemStack filter = pipe.filters.getStackInSlot(slot);
+                        if (!filter.isEmpty() && BuiltInRegistries.ITEM.getKey(filter.getItem()).getNamespace().equals(mod))
+                            yield true;
+                    }
+                    yield false;
+                }
+            };
+        }
+    }
+
+    /** Whether an inventory next to this pipe holds this kind of item, whatever its components. */
+    private boolean holdsKind(ItemStack wanted) {
+        for (Direction side : DIRECTIONS) {
+            IItemHandler handler = machine(side);
+            if (handler == null)
+                continue;
+            for (int slot = 0; slot < handler.getSlots(); slot++)
+                if (ItemStack.isSameItem(handler.getStackInSlot(slot), wanted))
+                    return true;
+        }
+        return false;
+    }
+
+    // ------------------------------------------------------------------ firewall
+
+    /** Firewall: whether orders for this item, and loose items of it, may cross. */
+    public boolean passes(ItemStack stack) {
+        return filters.anyMatches(0, INPUTS, stack, level) == (mode == 0);
+    }
+
+    // ------------------------------------------------------------------ chassis: extractor module
+
+    /**
+     * Pushes out one stack that some other pipe on the network wants: a sink that lists it, someone
+     * waiting for it, or a default sink. What this chassis' own sink modules want stays.
+     */
+    private void tickExtractor() {
+        if (!hasOnwardPipe() || !transport().canAccept())
+            return;
+        for (Direction side : DIRECTIONS) {
+            IItemHandler handler = machine(side);
+            if (handler == null)
+                continue;
+            for (int slot = 0; slot < handler.getSlots(); slot++) {
+                ItemStack found = handler.extractItem(slot, 64, true);
+                if (found.isEmpty() || owed(found) > 0 || sinks() && (sinkMatches(found) || isDefaultSink()))
+                    continue;
+                BlockPos home = PipeLogistics.home(level, worldPosition, found);
+                if (home == null || home.equals(worldPosition))
+                    continue;
+                ItemStack taken = handler.extractItem(slot, found.getCount(), false);
+                if (taken.isEmpty())
+                    continue;
+                TravellingItem item = new TravellingItem(taken, SpeedRules.EXTRACTION_SPEED);
+                item.destination = home;
+                transport().insert(item, side, 0f);
+                return;
+            }
+        }
     }
 
     public boolean hasRoomFor(ItemStack stack) {
@@ -514,11 +709,86 @@ public class LogisticsPipeBlockEntity extends PipeBlockEntity implements MenuPro
 
     /** The inputs of one craft, same items added up. */
     public List<ItemStack> inputs() {
+        return inputs(0, INPUTS);
+    }
+
+    private List<ItemStack> inputs(int from, int to) {
         List<ItemStack> inputs = new ArrayList<>();
-        for (int slot = 0; slot < INPUTS; slot++)
+        for (int slot = from; slot < to; slot++)
             if (!filters.getStackInSlot(slot).isEmpty())
                 PipeLogistics.add(inputs, filters.getStackInSlot(slot), amounts[slot]);
         return inputs;
+    }
+
+    /** Whether the last row of inputs goes to a satellite pipe instead of this pipe's own machine. */
+    public boolean usesSatellite() {
+        return pipeType() == PipeType.CRAFTING && satellite > 0 && !inputs(SATELLITE_INPUTS, INPUTS).isEmpty();
+    }
+
+    /**
+     * How many of an input so many crafts need. Fuel for a furnace is counted by how long it
+     * burns, not one piece a craft: one coal smelts eight items.
+     */
+    public int inputCount(ItemStack input, int crafts) {
+        int plain = input.getCount() * crafts;
+        int burn = input.getBurnTime(null);
+        if (burn <= 0 || level == null)
+            return plain;
+        boolean other = false;
+        for (ItemStack stack : inputs())
+            other |= stack.getBurnTime(null) <= 0;
+        io.github.cheerslovedani.createpipes.logistics.Machine machine =
+                io.github.cheerslovedani.createpipes.logistics.Machine.detect(level, worldPosition);
+        if (!other || machine == null || !machine.process().burnsFuel())
+            return plain;
+        int cook = machine.process() == io.github.cheerslovedani.createpipes.logistics.Machine.Process.SMELTING ? 200 : 100;
+        return Math.min(plain, Math.max(1, (crafts * cook + burn - 1) / burn));
+    }
+
+    /** What this pipe itself feeds its machine for one craft. */
+    public List<ItemStack> ownInputs() {
+        return inputs(0, usesSatellite() ? SATELLITE_INPUTS : INPUTS);
+    }
+
+    /** What the satellite is sent for one craft. */
+    public List<ItemStack> satelliteInputs() {
+        return usesSatellite() ? inputs(SATELLITE_INPUTS, INPUTS) : List.of();
+    }
+
+    /** The satellite pipe with this crafting pipe's number on the same network, or null. */
+    @Nullable
+    public BlockPos satellitePos() {
+        if (level == null || satellite <= 0)
+            return null;
+        for (BlockPos pos : PipeRoutes.connected(level, worldPosition, PipeType.SATELLITE))
+            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof LogisticsPipeBlockEntity pipe
+                    && pipe.satellite == satellite)
+                return pos;
+        return null;
+    }
+
+    /** How many of the item one craft makes: its output, or one of its by-products. 0 if it makes none. */
+    public int makes(ItemStack item) {
+        if (!hasRecipe())
+            return 0;
+        if (same(output(), item))
+            return amounts[OUTPUT];
+        for (int slot = BYPRODUCT; slot < BYPRODUCT + BYPRODUCTS; slot++)
+            if (same(filters.getStackInSlot(slot), item))
+                return amounts[slot];
+        return 0;
+    }
+
+    /** Everything one craft makes, the output first. */
+    public List<ItemStack> products() {
+        List<ItemStack> products = new ArrayList<>();
+        if (!hasRecipe())
+            return products;
+        products.add(output().copyWithCount(amounts[OUTPUT]));
+        for (int slot = BYPRODUCT; slot < BYPRODUCT + BYPRODUCTS; slot++)
+            if (!filters.getStackInSlot(slot).isEmpty())
+                products.add(filters.getStackInSlot(slot).copyWithCount(amounts[slot]));
+        return products;
     }
 
     private boolean isInput(ItemStack stack) {
@@ -530,8 +800,12 @@ public class LogisticsPipeBlockEntity extends PipeBlockEntity implements MenuPro
 
     /** Finished output lying in the machine that nobody has ordered. */
     public int surplus() {
-        ItemStack output = output();
-        return output.isEmpty() ? 0 : Math.max(0, held(output) - owed(output));
+        return surplus(output());
+    }
+
+    /** What lies in the machine of this product and is owed to nobody. */
+    public int surplus(ItemStack product) {
+        return product.isEmpty() ? 0 : Math.max(0, held(product) - owed(product));
     }
 
     /**
@@ -578,7 +852,7 @@ public class LogisticsPipeBlockEntity extends PipeBlockEntity implements MenuPro
                         break;
                     }
                 if (order == null && same(found, output))
-                    continue;
+                    continue; // kept for the next order; by-products nobody ordered leave as loose items
                 ItemStack taken = handler.extractItem(slot, order == null ? found.getCount()
                         : Math.min(found.getCount(), order.count), false);
                 if (taken.isEmpty())
@@ -637,7 +911,7 @@ public class LogisticsPipeBlockEntity extends PipeBlockEntity implements MenuPro
 
     @Override
     public boolean absorbsArrivals() {
-        return pipeType() == PipeType.CRAFTING || pipeType() == PipeType.SUPPLIER;
+        return pipeType() == PipeType.CRAFTING || pipeType() == PipeType.SUPPLIER || pipeType() == PipeType.SATELLITE;
     }
 
     @Override
@@ -702,6 +976,10 @@ public class LogisticsPipeBlockEntity extends PipeBlockEntity implements MenuPro
         for (ItemStack stack : buffer)
             Block.popResource(level, worldPosition, stack);
         buffer.clear();
+        for (int slot = 0; slot < MODULES; slot++) {
+            Block.popResource(level, worldPosition, modules.getStackInSlot(slot));
+            modules.setStackInSlot(slot, ItemStack.EMPTY);
+        }
     }
 
     // ------------------------------------------------------------------ routing
@@ -710,8 +988,9 @@ public class LogisticsPipeBlockEntity extends PipeBlockEntity implements MenuPro
     public int filterOutputs(TravellingItem item, int candidates, int inventories) {
         return switch (pipeType()) {
             // Only what a sink is for goes into its inventory.
-            case SINK -> isDefaultSink() || sinkMatches(item.stack) ? Routing.clay(candidates, inventories)
-                    : candidates & ~inventories;
+            case SINK, CHASSIS -> sinks() && (isDefaultSink() || sinkMatches(item.stack))
+                    ? Routing.clay(candidates, inventories)
+                    : (candidates & ~inventories) != 0 || !provides() ? candidates & ~inventories : candidates;
             // Passing items do not wander into the stock a provider offers.
             case PROVIDER -> (candidates & ~inventories) != 0 ? candidates & ~inventories : candidates;
             // What was ordered goes into the inventory at the request pipe.
@@ -740,6 +1019,7 @@ public class LogisticsPipeBlockEntity extends PipeBlockEntity implements MenuPro
             orderList.add(entry);
         }
         tag.put("Orders", orderList);
+        tag.put("Modules", modules.serializeNBT(registries));
         ListTag bufferList = new ListTag();
         for (ItemStack stack : buffer)
             if (!stack.isEmpty())
@@ -751,6 +1031,8 @@ public class LogisticsPipeBlockEntity extends PipeBlockEntity implements MenuPro
     private void writeSettings(CompoundTag tag, HolderLookup.Provider registries) {
         tag.put("Filters", filters.serializeNBT(registries));
         tag.putIntArray("Amounts", amounts);
+        tag.putInt("Mode", mode);
+        tag.putInt("Satellite", satellite);
     }
 
     /** What a schematic keeps: the settings, never items or orders. */
@@ -768,10 +1050,17 @@ public class LogisticsPipeBlockEntity extends PipeBlockEntity implements MenuPro
         int[] savedAmounts = tag.getIntArray("Amounts");
         for (int i = 0; i < Math.min(savedAmounts.length, amounts.length); i++)
             amounts[i] = Math.max(1, savedAmounts[i]);
+        mode = tag.getInt("Mode");
+        satellite = tag.getInt("Satellite");
         if (clientPacket) {
             fault = Fault.values()[Math.floorMod(tag.getByte("Fault"), Fault.values().length)];
             boost = tag.getFloat("Boost");
             return;
+        }
+        if (tag.contains("Modules")) {
+            modules.deserializeNBT(registries, tag.getCompound("Modules"));
+            if (modules.getSlots() != MODULES)
+                modules.setSize(MODULES);
         }
         orders.clear();
         ListTag orderList = tag.getList("Orders", Tag.TAG_COMPOUND);

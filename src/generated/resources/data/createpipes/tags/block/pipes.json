@@ -20,6 +20,12 @@
     "createpipes:request_pipe",
     "createpipes:sink_pipe",
     "createpipes:supplier_pipe",
-    "createpipes:crafting_pipe"
+    "createpipes:crafting_pipe",
+    "createpipes:satellite_pipe",
+    "createpipes:firewall_pipe",
+    "createpipes:chassis_pipe",
+    "createpipes:stripes_pipe",
+    "createpipes:gate_pipe",
+    "createpipes:teleport_pipe"
   ]
 }

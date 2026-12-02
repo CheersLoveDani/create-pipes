@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": {
+      "tag": "c:ender_pearls"
+    },
+    "G": {
+      "tag": "c:glass_blocks/colorless"
+    },
+    "N": {
+      "tag": "c:ingots/netherite"
+    }
+  },
+  "pattern": [
+    " N ",
+    "EGE"
+  ],
+  "result": {
+    "count": 4,
+    "id": "createpipes:teleport_pipe"
+  }
+}

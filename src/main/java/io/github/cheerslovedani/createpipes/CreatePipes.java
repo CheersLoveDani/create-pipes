@@ -60,6 +60,7 @@ public final class CreatePipes {
         ModBlockEntities.register();
         ModMenus.register();
         ModItems.register();
+        io.github.cheerslovedani.createpipes.registry.ModSounds.register(modBus);
         ARM_POINTS.register("copper_pipe", CopperPipeArmPoint::new);
         ARM_POINTS.register(modBus);
         // The gold pipe became the booster pipe in 0.3.0.
@@ -77,7 +78,10 @@ public final class CreatePipes {
         NeoForge.EVENT_BUS.addListener(PipeTicker::onLevelTick);
         NeoForge.EVENT_BUS.addListener(PipeTicker::onLevelUnload);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event) ->
-                io.github.cheerslovedani.createpipes.logistics.PipeRoutes.clear());
+                {
+                    io.github.cheerslovedani.createpipes.logistics.PipeRoutes.clear();
+                    io.github.cheerslovedani.createpipes.logistics.TeleportLinks.clear();
+                });
 
         if (FMLEnvironment.dist == Dist.CLIENT)
             CreatePipesClient.init(modBus);
@@ -105,6 +109,12 @@ public final class CreatePipes {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.PIPE.get(),
                 (pipe, side) -> pipe.insertionHandler(side));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.LOGISTICS_PIPE.get(),
+                (pipe, side) -> pipe.insertionHandler(side));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.TELEPORT_PIPE.get(),
+                (pipe, side) -> pipe.insertionHandler(side));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.STRIPES_PIPE.get(),
+                (pipe, side) -> pipe.insertionHandler(side));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.GATE_PIPE.get(),
                 (pipe, side) -> pipe.insertionHandler(side));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.DIAMOND_PIPE.get(),
                 (pipe, side) -> pipe.insertionHandler(side));

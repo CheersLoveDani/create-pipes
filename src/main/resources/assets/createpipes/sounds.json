@@ -1,0 +1,14 @@
+{
+  "teleport": {
+    "subtitle": "createpipes.subtitle.teleport",
+    "sounds": [{ "name": "minecraft:entity.enderman.teleport", "type": "event" }]
+  },
+  "cover_fit": {
+    "subtitle": "createpipes.subtitle.cover_fit",
+    "sounds": [{ "name": "minecraft:entity.item_frame.add_item", "type": "event" }]
+  },
+  "cover_take": {
+    "subtitle": "createpipes.subtitle.cover_take",
+    "sounds": [{ "name": "minecraft:entity.item_frame.remove_item", "type": "event" }]
+  }
+}

@@ -26,6 +26,10 @@ public final class ModLang {
         add("createpipes.goggles.speed", "up to %1$s blocks/s");
         add("createpipes.jade.contents", "Carrying %1$s items in %2$s stacks");
         add("config.jade.plugin_createpipes.pipe_contents", "Pipe contents");
+        add("createpipes.subtitle.teleport", "Teleport Pipe sends");
+        add("createpipes.subtitle.cover_fit", "Pipe cover fitted");
+        add("createpipes.subtitle.cover_take", "Pipe cover taken off");
+        add("createpipes.cover.no_building", "You may not change pipes here");
         add("createpipes.goggles.extraction", "Extraction:");
         add("createpipes.goggles.extraction_rate", "%1$s items/s");
         add("createpipes.goggles.too_slow", "needs at least %1$s RPM");
@@ -142,6 +146,105 @@ public final class ModLang {
         add("createpipes.gui.side.east", "East");
         add("createpipes.gui.side.hint", "Items listed in this row leave through the %1$s side");
 
+        add("createpipes.gui.teleport.channel", "Channel");
+        add("createpipes.gui.teleport.steps", "Click or scroll: 1. Shift: 10. Ctrl: 100.");
+        add("createpipes.gui.teleport.mode.both", "Both");
+        add("createpipes.gui.teleport.mode.send", "Send");
+        add("createpipes.gui.teleport.mode.receive", "Receive");
+        add("createpipes.gui.teleport.mode.both.tooltip", "Sends what enters it and lets out what is sent to it");
+        add("createpipes.gui.teleport.mode.send.tooltip", "Only sends: nothing comes out here");
+        add("createpipes.gui.teleport.mode.receive.tooltip", "Only receives: what enters it passes through as in any pipe");
+        add("createpipes.gui.teleport.public", "Public");
+        add("createpipes.gui.teleport.private", "Private");
+        add("createpipes.gui.teleport.public.tooltip", "Private: only your own pipes on this channel are linked. Public: everyone's public pipes on it are.");
+        add("createpipes.gui.teleport.owned", "Owner: %1$s");
+        add("createpipes.gui.teleport.shared", "Open to everyone");
+        add("createpipes.gui.teleport.linked", "Sends to %1$s pipe(s)");
+        add("createpipes.gui.teleport.alone", "No pipe to send to: items wait");
+        add("createpipes.gui.teleport.receiving", "Receives only");
+        add("createpipes.goggles.teleport", "Teleport:");
+        add("createpipes.goggles.teleport.channel", "Channel %1$s");
+        add("createpipes.goggles.teleport.public", "Public");
+        add("createpipes.goggles.teleport.private", "Private to %1$s");
+        add("createpipes.goggles.teleport.linked", "Linked to %1$s pipe(s)");
+        add("createpipes.goggles.teleport.alone", "No loaded pipe to send to");
+
+        add("createpipes.goggles.fault.no_satellite", "No satellite pipe with its number");
+        add("createpipes.goggles.fault.no_modules", "No module cards in it");
+        add("createpipes.gui.sink.mode.items", "Listed");
+        add("createpipes.gui.sink.mode.contents", "Contents");
+        add("createpipes.gui.sink.mode.mods", "By mod");
+        add("createpipes.gui.sink.mode.items.tooltip", "Takes in the items listed here. With none listed it takes whatever has no other place.");
+        add("createpipes.gui.sink.mode.contents.tooltip", "Takes in more of whatever its inventory already holds. The list is not used.");
+        add("createpipes.gui.sink.mode.mods.tooltip", "Takes in anything from the same mods as the items listed here.");
+        add("createpipes.gui.sink.contents", "By contents");
+        add("createpipes.gui.sink.mods", "By mod");
+        add("createpipes.gui.firewall.mode.0", "Allow");
+        add("createpipes.gui.firewall.mode.1", "Block");
+        add("createpipes.gui.firewall.mode.0.tooltip", "Only the items listed here may be ordered or sent across this pipe.");
+        add("createpipes.gui.firewall.mode.1.tooltip", "Everything except the items listed here may be ordered or sent across this pipe.");
+        add("createpipes.gui.firewall.all", "All may pass");
+        add("createpipes.gui.firewall.none", "Nothing may pass");
+        add("createpipes.gui.firewall.some", "Only these pass");
+        add("createpipes.gui.firewall.rest", "These are stopped");
+        add("createpipes.gui.satellite.number", "Number %1$s");
+        add("createpipes.gui.satellite.off", "Not used");
+        add("createpipes.gui.satellite.hint", "A Crafting Pipe with this number sends its bottom row of inputs here.");
+        add("createpipes.gui.satellite.crafting", "Satellite %1$s: the bottom row of inputs goes to the Satellite Pipe with this number. Click to change, Shift-click to go back.");
+        add("createpipes.gui.satellite.crafting.off", "No satellite: every input goes into this pipe's own machine. Click to send the bottom row to a Satellite Pipe.");
+        add("createpipes.gui.byproduct", "By-product: something else each craft leaves behind");
+        add("createpipes.gui.modules", "Modules");
+        add("createpipes.gui.modules.empty", "Put module cards in the slots");
+        add("createpipes.gui.modules.default_sink", "Sink, nothing listed: takes anything");
+        add("createpipes.goggles.satellite", "Satellite %1$s");
+        add("createpipes.goggles.modules", "Modules:");
+        add("item.createpipes.provider_module.tooltip.summary", "In a _Chassis Pipe_: offers what is in the inventory to the network, like a Provider Pipe.");
+        add("item.createpipes.sink_module.tooltip.summary", "In a _Chassis Pipe_: takes in loose items listed in the chassis, or anything if nothing is listed.");
+        add("item.createpipes.polymorphic_module.tooltip.summary", "In a _Chassis Pipe_: takes in loose items of kinds the inventory already holds.");
+        add("item.createpipes.mod_module.tooltip.summary", "In a _Chassis Pipe_: takes in loose items from the same mods as the items listed in the chassis.");
+        add("item.createpipes.extractor_module.tooltip.summary", "In a _Chassis Pipe_: pushes out whatever in the inventory another pipe on the network has a place for.");
+
+        add("createpipes.gui.gate.sense", "Redstone signal while");
+        add("createpipes.gui.gate.hold", "Hold items");
+        add("createpipes.gui.gate.sense.off", "Off");
+        add("createpipes.gui.gate.sense.passing", "Flow");
+        add("createpipes.gui.gate.sense.full", "Full");
+        add("createpipes.gui.gate.sense.empty", "Empty");
+        add("createpipes.gui.gate.sense.has", "Has");
+        add("createpipes.gui.gate.sense.off.tooltip", "Gives no signal");
+        add("createpipes.gui.gate.sense.passing.tooltip", "Signal while items pass through");
+        add("createpipes.gui.gate.sense.full.tooltip", "Signal while the inventory next to it is full");
+        add("createpipes.gui.gate.sense.empty.tooltip", "Signal while the inventory next to it is empty");
+        add("createpipes.gui.gate.sense.has.tooltip", "Signal while the inventory next to it holds the chosen item");
+        add("createpipes.gui.gate.hold.never", "Never");
+        add("createpipes.gui.gate.hold.powered", "Powered");
+        add("createpipes.gui.gate.hold.unpowered", "No power");
+        add("createpipes.gui.gate.hold.never.tooltip", "Items always pass");
+        add("createpipes.gui.gate.hold.powered.tooltip", "Items wait in the pipe while it is powered. Its own signal counts.");
+        add("createpipes.gui.gate.hold.unpowered.tooltip", "Items wait in the pipe until it is powered. Its own signal counts.");
+        add("createpipes.gui.gate.item", "The item the Has signal looks for");
+        add("createpipes.gui.gate.signal", "Giving a signal");
+        add("createpipes.gui.gate.quiet", "No signal");
+        add("createpipes.gui.gate.holding", "Holding items");
+        add("createpipes.gui.gate.open", "Letting items pass");
+        add("createpipes.goggles.gate", "Gate:");
+
+        add("createpipes.gui.request.view.favourites", "Stars");
+        add("createpipes.gui.request.view.favourites.tooltip", "Showing: only your favourites");
+        add("createpipes.gui.request.craft.on", "Crafting on: what is not in stock is made");
+        add("createpipes.gui.request.craft.off", "Crafting off: orders are met from stock or not at all");
+        add("createpipes.gui.request.craft.needed", "Not in stock, and crafting is off");
+        add("createpipes.gui.request.favourite", "Favourite");
+        add("createpipes.gui.request.click_hint3", "Middle-click: favourite");
+
+        add("createpipes.cover.not_here", "Geared pipes take no plugs or facades");
+        add("createpipes.facade.blank", "Right-click a block to give it a look first");
+        add("createpipes.facade.set", "Right-click a pipe to fit it. Sneak-right-click the pipe with an empty hand to take it off.");
+        add("createpipes.facade.not_this", "Only plain, whole blocks");
+        add("item.createpipes.pipe_facade.of", "Pipe Facade (%1$s)");
+        add("item.createpipes.pipe_plug.tooltip.summary", "Closes one side of a pipe: it joins _nothing_ there. Right-click the side or the arm. Sneak-right-click with an empty hand to take it out.");
+        add("item.createpipes.pipe_facade.tooltip.summary", "A thin plate that _looks like another block_ and covers one side of a pipe. It does not stop the pipe joining anything.");
+
         tierTooltips();
         tooltip(PipeType.WOODEN, "Pulls items out of the inventory at its _banded end_ and sends them down the line.",
                 "When Powered by Rotation",
@@ -185,6 +288,19 @@ public final class ModLang {
         tooltip(PipeType.CRAFTING, "Teaches the network a recipe: what goes _into_ the machine next to it and what comes _out_.",
                 "When its Output is Ordered",
                 "Orders the inputs, feeds the machine and sends on the result. Inputs that are themselves made by a Logistics Crafting Pipe are _ordered in turn_.");
+        tooltip(PipeType.TELEPORT, "Items that enter come out of _another Teleport Pipe_ on the same channel, at any distance and in any dimension.",
+                "When R-Clicked",
+                "Sets the _channel_, whether it sends, receives or both, and whether the channel is yours alone. The far pipe must be _loaded_; until it is, items wait. Ordered items find their way through.");
+        tooltip(PipeType.SATELLITE, "A _second way in_ to a machine: a Crafting Pipe with the same number sends its bottom row of inputs here.",
+                "When R-Clicked", "Sets its _number_. Put it on another face of the machine, or on a second block the recipe needs, such as a basin's burner.");
+        tooltip(PipeType.FIREWALL, "Splits a network in two: orders and loose items cross it only for the items it _allows_.",
+                "When R-Clicked", "Lists items and chooses whether they are the only ones let through or the only ones stopped. It connects to pipes only.");
+        tooltip(PipeType.CHASSIS, "Does the work of several logistics pipes at once: whatever the _module cards_ in it say.",
+                "When R-Clicked", "Holds up to four modules and one list of items they share: provide, take in, take in by contents or by mod, push out.");
+        tooltip(PipeType.STRIPES, "The working end of a line: _places_ the blocks that reach it in front of itself.",
+                "When Pulsed with Redstone", "_Breaks_ the block in front and sends what it drops back down the line. Other items drop out in front. It joins pipes only, and works only as a dead end.");
+        tooltip(PipeType.GATE, "Gives a _redstone signal_ while items pass or while the inventory next to it is full, empty or holds an item.",
+                "When R-Clicked", "Chooses the signal, and whether items are _held_ in the pipe while it is powered or unpowered. Its own signal counts as power.");
         tooltip(PipeType.IRON, "Items leave through _one side only_, whichever side they came from.",
                 "When Wrenched or Pulsed with Redstone",
                 "Moves the output to the _next connected side_. Wrench a specific arm to choose it.");

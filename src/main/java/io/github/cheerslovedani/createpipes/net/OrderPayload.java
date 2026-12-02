@@ -13,14 +13,20 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * Client to server, from the request screen: order this many of an item at the request pipe, or
- * with an empty stack just send the stock list again.
+ * with an empty stack just send the stock list again. {@code craft} says whether what is not in
+ * stock may be made; without it the order is met from stock or not at all.
  */
-public record OrderPayload(BlockPos pos, ItemStack stack, int amount) implements CustomPacketPayload {
+public record OrderPayload(BlockPos pos, ItemStack stack, int amount, boolean craft) implements CustomPacketPayload {
+    public OrderPayload(BlockPos pos, ItemStack stack, int amount) {
+        this(pos, stack, amount, true);
+    }
+
     public static final Type<OrderPayload> TYPE = new Type<>(CreatePipes.asResource("order"));
     public static final StreamCodec<RegistryFriendlyByteBuf, OrderPayload> STREAM_CODEC = StreamCodec.composite(
             BlockPos.STREAM_CODEC, OrderPayload::pos,
             ItemStack.OPTIONAL_STREAM_CODEC, OrderPayload::stack,
             ByteBufCodecs.VAR_INT, OrderPayload::amount,
+            ByteBufCodecs.BOOL, OrderPayload::craft,
             OrderPayload::new);
 
     public static void handle(OrderPayload payload, IPayloadContext context) {
@@ -30,7 +36,7 @@ public record OrderPayload(BlockPos pos, ItemStack stack, int amount) implements
             if (payload.stack.isEmpty())
                 RequestAccess.sendStock(player, payload.pos, false, null);
             else
-                RequestAccess.order(player, payload.pos, payload.stack, payload.amount);
+                RequestAccess.order(player, payload.pos, payload.stack, payload.amount, payload.craft);
         });
     }
 

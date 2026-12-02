@@ -1,5 +1,10 @@
 package io.github.cheerslovedani.createpipes.ponder;
 
+import io.github.cheerslovedani.createpipes.blockentity.PipeBlockEntity;
+import io.github.cheerslovedani.createpipes.item.ModuleItem;
+import io.github.cheerslovedani.createpipes.registry.ModItems;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RedstoneLampBlock;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 
@@ -834,6 +839,289 @@ public final class PipeScenes {
         text(scene, 80, "Faster rotation gives more, up to 6 blocks a second at 256 RPM", util.vector().topOf(4, 1, 2));
         text(scene, 80, "Unlike other boosters it lets items pass both ways, so it can also sit in the line",
                 util.vector().centerOf(booster));
+        scene.markAsFinished();
+    }
+
+    // ------------------------------------------------------------------ teleport, gate, stripes
+
+    public static void teleport(SceneBuilder builder, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
+        scene.title("teleport_pipe_link", "Sending Items afar with Teleport Pipes");
+        scene.configureBasePlate(0, 0, 7);
+        scene.showBasePlate();
+        scene.idle(5);
+        showLine(scene, util, 6, 3, 1);
+        power(scene, util, 5, 1, 32);
+        showLine(scene, util, 3, 1, 5);
+        scene.idle(10);
+
+        Vec3 start = centre(6, 1, 1);
+        Vec3 in = centre(3, 1, 1);
+        Vec3 out = centre(3, 1, 5);
+        Vec3 end = centre(1, 1, 5);
+        scene.overlay().showText(90).colored(PonderPalette.GREEN)
+                .text("What enters a Teleport Pipe comes out of another one on the same channel")
+                .pointAt(util.vector().topOf(3, 1, 1)).placeNearTarget().attachKeyFrame();
+        for (int i = 0; i < 5; i++) {
+            flow(scene, DIAMOND, 0.07f, start, in);
+            scene.idle(40);
+            flow(scene, DIAMOND, 0.07f, out, end);
+        }
+        scene.idle(50);
+        text(scene, 80, "Right-click it to set the channel. However far apart the two are, even in another dimension",
+                util.vector().topOf(3, 1, 5));
+        text(scene, 80, "A channel is yours alone unless you make the pipe public",
+                util.vector().centerOf(3, 1, 5));
+        scene.overlay().showText(90).colored(PonderPalette.RED)
+                .text("While the far pipe is not loaded, items wait inside the near one: nothing is lost")
+                .pointAt(util.vector().centerOf(3, 1, 1)).placeNearTarget().attachKeyFrame();
+        scene.idle(100);
+        scene.markAsFinished();
+    }
+
+    public static void gate(SceneBuilder builder, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
+        scene.title("gate_pipe_signal", "Redstone and Gate Pipes");
+        scene.configureBasePlate(0, 0, 5);
+        scene.showBasePlate();
+        scene.idle(5);
+        showLine(scene, util, 4, 0, 2);
+        power(scene, util, 3, 2, 32);
+        scene.world().showSection(util.select().position(2, 2, 2), Direction.DOWN);
+        scene.idle(10);
+
+        BlockPos gate = new BlockPos(2, 1, 2);
+        BlockPos lamp = new BlockPos(2, 2, 2);
+        Vec3 start = centre(4, 1, 2);
+        Vec3 middle = centre(2, 1, 2);
+        Vec3 end = centre(0, 1, 2);
+        scene.overlay().showText(90).colored(PonderPalette.RED)
+                .text("A Gate Pipe gives a redstone signal while items pass through it")
+                .pointAt(util.vector().topOf(lamp)).placeNearTarget().attachKeyFrame();
+        scene.world().modifyBlock(lamp, state -> state.setValue(RedstoneLampBlock.LIT, true), false);
+        for (int i = 0; i < 4; i++) {
+            flow(scene, COBBLE, 0.07f, start, end);
+            scene.idle(18);
+        }
+        scene.idle(50);
+        scene.world().modifyBlock(lamp, state -> state.setValue(RedstoneLampBlock.LIT, false), false);
+        text(scene, 80, "Or while the inventory next to it is full, is empty, or holds an item you choose",
+                util.vector().centerOf(gate));
+
+        scene.world().showSection(util.select().position(2, 1, 1), Direction.SOUTH);
+        scene.idle(10);
+        scene.overlay().showText(90).text("It can also hold items back while it is powered, or while it is not")
+                .pointAt(util.vector().centerOf(2, 1, 1)).placeNearTarget().attachKeyFrame();
+        flow(scene, COBBLE, 0.07f, start, middle);
+        scene.idle(100);
+        scene.world().hideSection(util.select().position(2, 1, 1), Direction.NORTH);
+        scene.idle(15);
+        flow(scene, COBBLE, 0.07f, middle, end);
+        scene.idle(40);
+        text(scene, 90, "Its own signal counts as power: set to Full and Powered, it stops the line when the chest is full",
+                util.vector().centerOf(gate));
+        scene.markAsFinished();
+    }
+
+    public static void stripes(SceneBuilder builder, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
+        scene.title("stripes_pipe_work", "Placing and Breaking Blocks with Stripes Pipes");
+        scene.configureBasePlate(0, 0, 5);
+        scene.showBasePlate();
+        scene.idle(5);
+        showLine(scene, util, 4, 1, 2);
+        power(scene, util, 3, 2, 32);
+        scene.idle(10);
+
+        BlockPos front = new BlockPos(0, 1, 2);
+        Vec3 start = centre(4, 1, 2);
+        Vec3 pipe = centre(1, 1, 2);
+        scene.overlay().showText(80).text("A Stripes Pipe at the end of a line places the blocks that reach it")
+                .pointAt(util.vector().blockSurface(new BlockPos(1, 1, 2), Direction.WEST)).placeNearTarget()
+                .attachKeyFrame();
+        flow(scene, COBBLE, 0.07f, start, pipe);
+        scene.idle(45);
+        scene.world().setBlock(front, Blocks.COBBLESTONE.defaultBlockState(), false);
+        scene.world().showSection(util.select().position(front), Direction.EAST);
+        scene.idle(50);
+        text(scene, 70, "Items that are not blocks drop out in front of it", util.vector().centerOf(front));
+
+        scene.world().showSection(util.select().position(1, 2, 2), Direction.DOWN);
+        scene.idle(15);
+        scene.world().toggleRedstonePower(util.select().position(1, 2, 2));
+        scene.effects().indicateRedstone(new BlockPos(1, 2, 2));
+        scene.world().destroyBlock(front);
+        scene.overlay().showText(90).colored(PonderPalette.RED)
+                .text("A redstone pulse makes it break the block in front and send the drops back down the line")
+                .pointAt(util.vector().centerOf(front)).placeNearTarget().attachKeyFrame();
+        scene.idle(5);
+        flow(scene, COBBLE, 0.07f, pipe, centre(3, 1, 2));
+        scene.idle(100);
+        scene.markAsFinished();
+    }
+
+    // ------------------------------------------------------------------ more logistics
+
+    public static void firewall(SceneBuilder builder, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
+        scene.title("firewall_pipe_split", "Splitting a Network with Firewall Pipes");
+        scene.configureBasePlate(0, 0, 7);
+        scene.showBasePlate();
+        scene.idle(5);
+        showLine(scene, util, 6, 1, 3);
+        scene.idle(10);
+
+        Vec3 wall = util.vector().topOf(4, 1, 3);
+        text(scene, 80, "A Firewall Pipe lists items. Only those may be ordered or sent across it", wall);
+        scene.overlay().showText(80).colored(PonderPalette.GREEN).text("Listed: the order goes through")
+                .pointAt(wall).placeNearTarget().attachKeyFrame();
+        for (int i = 0; i < 4; i++) {
+            flow(scene, REDSTONE, 0.09f, centre(6, 1, 3), centre(1, 1, 3));
+            scene.idle(14);
+        }
+        scene.idle(60);
+        scene.overlay().showText(90).colored(PonderPalette.RED)
+                .text("Not listed: the Request Pipe does not even see it in stock")
+                .pointAt(util.vector().topOf(2, 1, 3)).placeNearTarget().attachKeyFrame();
+        scene.idle(100);
+        text(scene, 80, "Its button turns the list round: everything passes except what is listed", wall);
+        scene.markAsFinished();
+    }
+
+    public static void satellite(SceneBuilder builder, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
+        scene.title("satellite_pipe_second_input", "A second way in with Satellite Pipes");
+        scene.configureBasePlate(0, 0, 7);
+        scene.showBasePlate();
+        scene.idle(5);
+        showLine(scene, util, 6, 1, 3);
+        scene.world().showSection(util.select().fromTo(4, 1, 2, 4, 2, 2), Direction.SOUTH);
+        scene.idle(10);
+        text(scene, 90, "A Crafting Pipe under a furnace can put fuel in and take ingots out, but ore only goes in at the top",
+                util.vector().centerOf(4, 2, 2));
+        scene.world().showSection(util.select().fromTo(4, 2, 3, 4, 3, 3), Direction.DOWN);
+        scene.world().showSection(util.select().position(4, 3, 2), Direction.DOWN);
+        scene.idle(15);
+        scene.overlay().showText(90).colored(PonderPalette.BLUE)
+                .text("Give a Satellite Pipe a number, and the Crafting Pipe the same number")
+                .pointAt(util.vector().topOf(4, 3, 2)).placeNearTarget().attachKeyFrame();
+        scene.idle(100);
+        scene.overlay().showText(100).text("The bottom row of the recipe's inputs then goes in through the satellite")
+                .pointAt(util.vector().centerOf(4, 1, 2)).placeNearTarget().attachKeyFrame();
+        for (int i = 0; i < 3; i++) {
+            flow(scene, new ItemStack(Items.COAL), 0.09f, centre(6, 1, 3), centre(4, 1, 3), centre(4, 1, 2), centre(4, 2, 2));
+            scene.idle(10);
+            flow(scene, new ItemStack(Items.RAW_IRON), 0.09f, centre(6, 1, 3), centre(4, 1, 3), centre(4, 3, 3),
+                    centre(4, 3, 2), centre(4, 2, 2));
+            scene.idle(20);
+        }
+        scene.idle(80);
+        for (int i = 0; i < 3; i++) {
+            flow(scene, new ItemStack(Items.IRON_INGOT), 0.09f, centre(4, 2, 2), centre(4, 1, 2), centre(4, 1, 3),
+                    centre(1, 1, 3));
+            scene.idle(14);
+        }
+        scene.idle(60);
+        scene.markAsFinished();
+    }
+
+    public static void chassis(SceneBuilder builder, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
+        scene.title("chassis_pipe_modules", "One Pipe, several jobs: the Chassis Pipe");
+        scene.configureBasePlate(0, 0, 7);
+        scene.showBasePlate();
+        scene.idle(5);
+        showLine(scene, util, 5, 1, 3);
+        scene.world().showSection(util.select().fromTo(3, 1, 1, 3, 1, 2), Direction.SOUTH);
+        scene.idle(10);
+
+        Vec3 chassis = util.vector().topOf(4, 1, 3);
+        text(scene, 80, "A Chassis Pipe does what the module cards in it say. It holds up to four", chassis);
+        scene.overlay().showControls(chassis, Pointing.DOWN, 50).withItem(ModItems.module(ModuleItem.Kind.PROVIDER));
+        scene.overlay().showText(80).colored(PonderPalette.BLUE).text("Provider: its chest is in stock and can be ordered from")
+                .pointAt(chassis).placeNearTarget().attachKeyFrame();
+        for (int i = 0; i < 3; i++) {
+            flow(scene, DIAMOND, 0.09f, centre(5, 1, 3), centre(1, 1, 3));
+            scene.idle(14);
+        }
+        scene.idle(60);
+        scene.overlay().showControls(chassis, Pointing.DOWN, 50).withItem(ModItems.module(ModuleItem.Kind.SINK));
+        scene.overlay().showText(80).colored(PonderPalette.GREEN).text("Sink: loose items that reach the network go into the same chest")
+                .pointAt(chassis).placeNearTarget().attachKeyFrame();
+        for (int i = 0; i < 3; i++) {
+            flow(scene, COBBLE, 0.09f, centre(3, 1, 1), centre(3, 1, 3), centre(5, 1, 3));
+            scene.idle(14);
+        }
+        scene.idle(60);
+        text(scene, 90, "Other cards take in by what the chest already holds or by mod, or push out what belongs elsewhere",
+                chassis);
+        scene.markAsFinished();
+    }
+
+    // ------------------------------------------------------------------ plugs and facades
+
+    private static void cover(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos pos,
+                              java.util.function.Consumer<io.github.cheerslovedani.createpipes.pipe.PipeCovers> change) {
+        scene.world().modifyBlockEntity(pos, PipeBlockEntity.class, pipe -> change.accept(pipe.covers()));
+        scene.world().modifyBlockEntityNBT(util.select().position(pos), PipeBlockEntity.class, nbt -> {
+        }, true);
+    }
+
+    public static void covers(SceneBuilder builder, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
+        scene.title("pipe_plug_covers", "Closing and hiding Pipes with Plugs and Facades");
+        scene.configureBasePlate(0, 0, 5);
+        scene.showBasePlate();
+        scene.idle(5);
+        showLine(scene, util, 4, 0, 2);
+        scene.world().showSection(util.select().position(2, 1, 1), Direction.SOUTH);
+        power(scene, util, 3, 2, 32);
+        scene.idle(10);
+
+        BlockPos corner = new BlockPos(2, 1, 2);
+        Vec3 start = centre(4, 1, 2);
+        Vec3 middle = centre(2, 1, 2);
+        text(scene, 70, "A pipe joins every pipe and inventory beside it, wanted or not",
+                util.vector().blockSurface(corner, Direction.NORTH));
+        for (int i = 0; i < 4; i++) {
+            flow(scene, COBBLE, 0.07f, start, middle, i % 2 == 0 ? centre(2, 1, 1) : centre(0, 1, 2));
+            scene.idle(18);
+        }
+        scene.idle(30);
+
+        scene.overlay().showControls(util.vector().blockSurface(corner, Direction.NORTH), Pointing.RIGHT, 40).rightClick()
+                .withItem(ModItems.PIPE_PLUG.asStack());
+        scene.idle(10);
+        cover(scene, util, corner, covers -> covers.setPlug(Direction.NORTH, true));
+        scene.world().modifyBlock(corner, state -> state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.NORTH, false), false);
+        scene.overlay().showText(80).colored(PonderPalette.RED).text("A Pipe Plug closes one side: nothing joins there any more")
+                .pointAt(util.vector().blockSurface(corner, Direction.NORTH)).placeNearTarget().attachKeyFrame();
+        for (int i = 0; i < 4; i++) {
+            flow(scene, COBBLE, 0.07f, start, centre(0, 1, 2));
+            scene.idle(18);
+        }
+        scene.idle(40);
+
+        BlockPos hidden = new BlockPos(1, 1, 2);
+        ItemStack facade = io.github.cheerslovedani.createpipes.item.FacadeItem.of(ModItems.PIPE_FACADE.get(),
+                Blocks.STONE_BRICKS.defaultBlockState());
+        text(scene, 80, "Right-click any plain block with Pipe Facades and they take its look",
+                util.vector().centerOf(hidden));
+        scene.overlay().showControls(util.vector().blockSurface(hidden, Direction.SOUTH), Pointing.RIGHT, 40).rightClick()
+                .withItem(facade);
+        scene.idle(10);
+        cover(scene, util, hidden, covers -> covers.setFacade(Direction.SOUTH, Blocks.STONE_BRICKS.defaultBlockState()));
+        scene.idle(10);
+        cover(scene, util, hidden, covers -> covers.setFacade(Direction.UP, Blocks.STONE_BRICKS.defaultBlockState()));
+        scene.overlay().showText(80).text("On a pipe, each one hides a side behind a thin plate. Items pass as before")
+                .pointAt(util.vector().blockSurface(hidden, Direction.UP)).placeNearTarget().attachKeyFrame();
+        for (int i = 0; i < 4; i++) {
+            flow(scene, COBBLE, 0.07f, start, centre(0, 1, 2));
+            scene.idle(18);
+        }
+        scene.idle(40);
+        text(scene, 70, "Sneak and right-click with an empty hand to take either off again",
+                util.vector().blockSurface(hidden, Direction.SOUTH));
         scene.markAsFinished();
     }
 }

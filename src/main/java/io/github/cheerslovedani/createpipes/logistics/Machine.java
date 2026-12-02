@@ -64,7 +64,10 @@ public record Machine(Process process, BlockPos pos, ItemStack icon, ItemStack h
      * @param heat   the heat it needs
      * @param fluid  a fluid it needs besides the items, or null
      */
-    public record Match(ItemStack result, HeatCondition heat, @Nullable String fluid) {
+    public record Match(ItemStack result, HeatCondition heat, @Nullable String fluid, List<ItemStack> extras) {
+        public Match(ItemStack result, HeatCondition heat, @Nullable String fluid) {
+            this(result, heat, fluid, List.of());
+        }
     }
 
     /** The machine next to the pipe at that position, or null when it touches none. */
@@ -208,9 +211,39 @@ public record Machine(Process process, BlockPos pos, ItemStack icon, ItemStack h
                         fluid = fluids.length == 0 ? "?" : fluids[0].getHoverName().getString();
                     }
                 }
-                found.add(new Match(result, heat, fluid));
+                found.add(new Match(result, heat, fluid, extras(recipe, result, times)));
             }
         return found;
+    }
+
+    /** What the recipe always leaves besides its result. */
+    private static List<ItemStack> extras(Recipe<?> recipe, ItemStack result, int times) {
+        List<ItemStack> extras = new ArrayList<>();
+        if (recipe instanceof ProcessingRecipe<?, ?> processing)
+            for (ProcessingOutput output : processing.getRollableResults()) {
+                ItemStack stack = output.getStack();
+                if (output.getChance() >= 1 && !stack.isEmpty() && !ItemStack.isSameItemSameComponents(stack, result))
+                    extras.add(stack.copyWithCount(Math.min(64, stack.getCount() * times)));
+            }
+        // A crafting recipe leaves what its ingredients leave: the bottle of a honey bottle, the bucket of milk.
+        if (recipe instanceof net.minecraft.world.item.crafting.CraftingRecipe)
+            for (net.minecraft.world.item.crafting.Ingredient ingredient : recipe.getIngredients()) {
+                ItemStack[] items = ingredient.getItems();
+                if (items.length == 0 || !items[0].hasCraftingRemainingItem())
+                    continue;
+                ItemStack left = items[0].getCraftingRemainingItem();
+                if (left.isEmpty() || ItemStack.isSameItemSameComponents(left, result))
+                    continue;
+                boolean merged = false;
+                for (ItemStack extra : extras)
+                    if (ItemStack.isSameItemSameComponents(extra, left)) {
+                        extra.setCount(Math.min(64, extra.getCount() + left.getCount() * times));
+                        merged = true;
+                    }
+                if (!merged)
+                    extras.add(left.copyWithCount(Math.min(64, left.getCount() * times)));
+            }
+        return extras;
     }
 
     private static ItemStack result(Level level, Recipe<?> recipe) {

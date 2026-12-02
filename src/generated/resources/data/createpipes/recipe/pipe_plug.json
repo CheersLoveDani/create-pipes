@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "create:andesite_alloy"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "pattern": [
+    "A",
+    "P"
+  ],
+  "result": {
+    "count": 8,
+    "id": "createpipes:pipe_plug"
+  }
+}

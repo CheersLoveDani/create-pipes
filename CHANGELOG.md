@@ -1,5 +1,54 @@
 # Changelog
 
+## 0.5.0
+
+- **Teleport Pipe** (netherite ingot, ender pearls, glass; makes 4). Items come out of another
+  teleport pipe on the same channel, at any distance and across dimensions. Channels are private
+  to whoever placed the pipe unless made public. Items wait in the sending pipe while there is
+  nobody to send to, so nothing is lost and no chunk is force-loaded. Logistics orders and their
+  items cross a linked pair as if it were one connection.
+- **Gate Pipe.** Gives a redstone signal while items flow, or while the inventory next to it is
+  full, empty or holds a chosen item; and holds items back while powered or unpowered. Its own
+  signal counts, so one gate can stop a line when a chest is full.
+- **Stripes Pipe.** Places the blocks that reach its open end, and on a redstone pulse breaks the
+  block in front and sends the drops back down the line. New setting `stripesBreakBlocks`.
+- **Pipe Plugs and Pipe Facades.** A plug closes one side of a pipe. A facade is a thin plate
+  that looks like any plain block and hides the pipe behind it.
+- **Logistics Satellite Pipe.** A second way into a machine: a Crafting Pipe with the same number
+  sends its bottom row of inputs there.
+- **Logistics Firewall Pipe.** Splits a network: orders, stock and loose items cross only for the
+  items it allows.
+- **Logistics Chassis Pipe and five module cards** (provider, sink, polymorphic sink, mod sink,
+  extractor): one pipe that does several jobs on one inventory.
+- **Sink Pipe modes.** Besides its list, a sink can take in more of what its inventory holds, or
+  everything from the mods of the items it lists.
+- **By-products.** A Crafting Pipe has two more slots for other things each craft leaves behind.
+  They are listed and can be ordered.
+- **Request screen.** A switch for stock-only orders, and favourites: middle-click to star an
+  item; starred items come first and have a view of their own.
+- Items that were made to wait in a pipe now pick their way out afresh when they are let go.
+- **Ponder scenes** for the teleport, gate, stripes, firewall, satellite and chassis pipes, and
+  for plugs and facades.
+- Facades of tinted blocks (grass, leaves) take the colour the block would have there.
+- Fuel for a furnace is ordered by how long it burns (one coal for eight items), not one piece
+  for every item.
+- A crafting pipe on a crafter offers what the recipe's ingredients leave behind (empty bottles,
+  buckets) as by-products.
+- `tools/audit.py` checks that every block and item has its name, tooltip, recipe, loot table,
+  textures, README entry and Ponder scene.
+- Logistics pipes carry what a machine or hopper pushes into them at an extractor's pace (1 block
+  a second) instead of a crawl: a crafter's output used to take five times as long to arrive.
+- A schematic no longer carries a teleport pipe's owner: a printed pipe is public, so it cannot
+  reach anyone's private channel.
+- A stripes pipe asks before placing a block, as it already did before breaking one, so claim and
+  protection mods can refuse it.
+- Plugs, facades and dye need leave to build: not in adventure mode.
+- Sounds of the mod's own, so subtitles read "Teleport Pipe sends" and "Pipe cover fitted".
+- Jade shows a teleport pipe's channel and link, and what a gate pipe is doing.
+- A facade of a glowing block gives that block's light.
+- 54 new game tests (209 in all) in five new test classes: one sends items to the Nether, one
+  runs a real furnace through a crafting pipe and a satellite.
+
 ## 0.4.0
 
 - **Logistics pipes.** Six new pipes turn a set of pipes into a network you can order from. Each

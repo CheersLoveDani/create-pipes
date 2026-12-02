@@ -235,6 +235,73 @@ def scenes():
     b[(1, 1, 3)] = pipe("request", "ew", status="linked")
     b[(0, 1, 3)] = BARREL
     s["booster_pipe/network"] = (7, b)
+    lamp = ("minecraft:redstone_lamp", {"lit": "false"})
+
+    b = floor(7)
+    source(b, 6, 1)
+    b[(4, 1, 1)] = pipe("cobblestone", "ew")
+    b[(3, 1, 1)] = pipe("teleport", "e")
+    b[(3, 1, 5)] = pipe("teleport", "w")
+    b[(2, 1, 5)] = pipe("cobblestone", "ew")
+    b[(1, 1, 5)] = BARREL
+    s["teleport_pipe/link"] = (7, b)
+
+    b = floor(5)
+    source(b, 4, 2)
+    b[(2, 1, 2)] = pipe("gate", "ew", powered="false")
+    b[(1, 1, 2)] = pipe("cobblestone", "ew")
+    b[(0, 1, 2)] = BARREL
+    b[(2, 2, 2)] = lamp
+    b[(2, 1, 1)] = ("minecraft:redstone_block", {})
+    s["gate_pipe/signal"] = (5, b)
+
+    b = floor(5)
+    source(b, 4, 2)
+    b[(2, 1, 2)] = pipe("cobblestone", "ew")
+    b[(1, 1, 2)] = pipe("stripes", "e", powered="false")
+    b[(1, 2, 2)] = LEVER
+    s["stripes_pipe/work"] = (5, b)
+
+    b = floor(7)
+    b[(6, 1, 3)] = BARREL
+    b[(5, 1, 3)] = pipe("provider", "ew", status="linked")
+    b[(4, 1, 3)] = pipe("firewall", "ew", status="linked")
+    b[(3, 1, 3)] = pipe("logistics", "ew", status="linked")
+    b[(2, 1, 3)] = pipe("request", "ew", status="linked")
+    b[(1, 1, 3)] = BARREL
+    s["firewall_pipe/split"] = (7, b)
+
+    b = floor(7)
+    b[(6, 1, 3)] = BARREL
+    b[(5, 1, 3)] = pipe("provider", "ew", status="linked")
+    b[(4, 1, 3)] = pipe("logistics", "ewnu", status="linked")
+    b[(4, 1, 2)] = pipe("crafting", "su", status="linked")
+    b[(4, 2, 2)] = ("minecraft:furnace", {"facing": "west", "lit": "false"})
+    b[(4, 3, 2)] = pipe("satellite", "ds", status="linked")
+    b[(4, 3, 3)] = pipe("logistics", "nd", status="linked")
+    b[(4, 2, 3)] = pipe("logistics", "ud", status="linked")
+    b[(3, 1, 3)] = pipe("logistics", "ew", status="linked")
+    b[(2, 1, 3)] = pipe("request", "ew", status="linked")
+    b[(1, 1, 3)] = BARREL
+    s["satellite_pipe/second_input"] = (7, b)
+
+    b = floor(5)
+    source(b, 4, 2)
+    b[(2, 1, 2)] = pipe("cobblestone", "ewn")
+    b[(2, 1, 1)] = BARREL
+    b[(1, 1, 2)] = pipe("cobblestone", "ew")
+    b[(0, 1, 2)] = BARREL
+    s["pipe_plug/covers"] = (5, b)
+
+    b = floor(7)
+    b[(5, 1, 3)] = BARREL
+    b[(4, 1, 3)] = pipe("chassis", "ew", status="linked")
+    b[(3, 1, 3)] = pipe("logistics", "ewn", status="linked")
+    b[(3, 1, 2)] = pipe("cobblestone", "ns")
+    b[(3, 1, 1)] = BARREL
+    b[(2, 1, 3)] = pipe("request", "ew", status="linked")
+    b[(1, 1, 3)] = BARREL
+    s["chassis_pipe/modules"] = (7, b)
     return s
 
 

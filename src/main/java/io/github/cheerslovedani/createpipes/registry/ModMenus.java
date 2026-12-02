@@ -26,6 +26,15 @@ public final class ModMenus {
                     () -> io.github.cheerslovedani.createpipes.client.LogisticsPipeScreen::new)
             .register();
 
+    public static final MenuEntry<io.github.cheerslovedani.createpipes.menu.TeleportPipeMenu> TELEPORT_PIPE = REGISTRATE
+            .menu("teleport_pipe", io.github.cheerslovedani.createpipes.menu.TeleportPipeMenu::new,
+                    () -> io.github.cheerslovedani.createpipes.client.TeleportPipeScreen::new)
+            .register();
+
+    public static final MenuEntry<io.github.cheerslovedani.createpipes.menu.GatePipeMenu> GATE_PIPE = REGISTRATE
+            .menu("gate_pipe", io.github.cheerslovedani.createpipes.menu.GatePipeMenu::new, () -> io.github.cheerslovedani.createpipes.client.GatePipeScreen::new)
+            .register();
+
     private ModMenus() {
     }
 

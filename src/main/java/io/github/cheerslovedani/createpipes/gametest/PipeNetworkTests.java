@@ -484,7 +484,7 @@ public final class PipeNetworkTests {
         LogisticsPipeBlockEntity crafter = logistics(helper, at(2, 2));
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         LogisticsPipeMenu menu = new LogisticsPipeMenu(ModMenus.LOGISTICS_PIPE.get(), 3, player.getInventory(), crafter);
-        helper.assertTrue(menu.ghostSlotCount() == 10 && menu.hasAmounts(), "nine inputs and an output, with amounts");
+        helper.assertTrue(menu.ghostSlotCount() == 12 && menu.hasAmounts(), "nine inputs, an output and two by-products, with amounts");
         menu.setCarried(new ItemStack(Items.WHEAT, 12));
         menu.clicked(0, 0, ClickType.PICKUP, player);
         helper.assertTrue(crafter.filters().getStackInSlot(0).is(Items.WHEAT) && crafter.amount(0) == 12,

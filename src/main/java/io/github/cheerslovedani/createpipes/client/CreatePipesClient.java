@@ -23,6 +23,7 @@ public final class CreatePipesClient {
         ModPartialModels.init();
         modBus.addListener(CreatePipesClient::registerBlockColours);
         modBus.addListener(CreatePipesClient::registerItemColours);
+        modBus.addListener(PipeCoverModel::onBake);
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) ->
                 net.createmod.ponder.foundation.PonderIndex.addPlugin(
                         new io.github.cheerslovedani.createpipes.ponder.PipesPonderPlugin()));
@@ -46,10 +47,24 @@ public final class CreatePipesClient {
 
     /** Lapis and daizuli pipes show their colour through tinted bands. */
     private static void registerBlockColours(RegisterColorHandlersEvent.Block event) {
-        event.register((state, level, pos, tintIndex) -> tintIndex == 0 && state.hasProperty(ItemPipeBlock.COLOR)
-                        ? state.getValue(ItemPipeBlock.COLOR).getTextureDiffuseColor()
-                        : -1,
-                ModBlocks.get(PipeType.LAPIS).get(), ModBlocks.get(PipeType.DAIZULI).get());
+        java.util.List<net.minecraft.world.level.block.Block> pipes = new java.util.ArrayList<>();
+        for (PipeType type : PipeType.values())
+            if (!type.isKinetic())
+                pipes.add(ModBlocks.get(type).get());
+        event.register((state, level, pos, tintIndex) -> {
+            if (tintIndex >= PipeCoverModel.FACADE_TINT) {
+                // A facade of grass or leaves takes the colour that block would have here.
+                int coded = tintIndex - PipeCoverModel.FACADE_TINT;
+                if (level == null || pos == null || coded >= 60
+                        || !(level.getBlockEntity(pos) instanceof io.github.cheerslovedani.createpipes.pipe.PipeHost host)
+                        || host.covers() == null)
+                    return -1;
+                var look = host.covers().facade(net.minecraft.core.Direction.from3DDataValue(coded / 10));
+                return look == null ? -1 : event.getBlockColors().getColor(look, level, pos, coded % 10);
+            }
+            return tintIndex == 0 && state.hasProperty(ItemPipeBlock.COLOR)
+                    ? state.getValue(ItemPipeBlock.COLOR).getTextureDiffuseColor() : -1;
+        }, pipes.toArray(net.minecraft.world.level.block.Block[]::new));
     }
 
     private static void registerItemColours(RegisterColorHandlersEvent.Item event) {

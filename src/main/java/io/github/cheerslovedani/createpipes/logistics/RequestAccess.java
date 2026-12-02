@@ -63,8 +63,13 @@ public final class RequestAccess {
 
     /** Places an order and tells the player what came of it. */
     public static Component order(Level level, BlockPos pos, ItemStack stack, int amount) {
+        return order(level, pos, stack, amount, true);
+    }
+
+    /** @param craft whether what is not in stock may be made */
+    public static Component order(Level level, BlockPos pos, ItemStack stack, int amount, boolean craft) {
         amount = Math.max(1, Math.min(amount, MAX_ORDER));
-        PipeLogistics.Result result = PipeLogistics.order(level, pos, stack, amount, false);
+        PipeLogistics.Result result = PipeLogistics.order(level, pos, stack, amount, false, craft);
         if (level.getBlockEntity(pos) instanceof io.github.cheerslovedani.createpipes.blockentity.LogisticsPipeBlockEntity pipe)
             pipe.ordered(amount, result.ok());
         if (result.ok())
@@ -82,7 +87,7 @@ public final class RequestAccess {
         return Component.translatable("createpipes.request.missing", missing).withStyle(ChatFormatting.RED);
     }
 
-    public static void order(ServerPlayer player, BlockPos pos, ItemStack stack, int amount) {
-        sendStock(player, pos, false, order(player.level(), pos, stack, amount));
+    public static void order(ServerPlayer player, BlockPos pos, ItemStack stack, int amount, boolean craft) {
+        sendStock(player, pos, false, order(player.level(), pos, stack, amount, craft));
     }
 }

@@ -11,6 +11,14 @@ public final class ModPartialModels {
      */
     public static final PartialModel COG = PartialModel.of(CreatePipes.asResource("block/pipe/cog"));
 
+    /** A plug on each side of a pipe, indexed by {@code Direction.get3DDataValue()}. */
+    public static final PartialModel[] PLUGS = new PartialModel[6];
+
+    static {
+        for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values())
+            PLUGS[side.get3DDataValue()] = PartialModel.of(CreatePipes.asResource("block/pipe/plug_" + side.getName()));
+    }
+
     private ModPartialModels() {
     }
 

@@ -1,5 +1,7 @@
 package io.github.cheerslovedani.createpipes.client;
 
+import io.github.cheerslovedani.createpipes.logic.Favourites;
+import net.neoforged.fml.loading.FMLPaths;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -47,13 +49,14 @@ public class RequestScreen extends Screen {
     private static final int MAX_AMOUNT = 6400;
     private static final int ACCENT = PipeGui.accent(PipeType.REQUEST);
     private static final int CRAFT = PipeGui.accent(PipeType.CRAFTING);
+    private static final int STAR = 0xFFFFD23C;
 
     private enum Sort {
         AMOUNT, NAME, MOD
     }
 
     private enum View {
-        ALL, STOCK, CRAFTABLE
+        ALL, STOCK, CRAFTABLE, FAVOURITES
     }
 
     /** One kind of item on the order. */
@@ -69,6 +72,10 @@ public class RequestScreen extends Screen {
     // Remembered between openings, like the search modes of any good terminal.
     private static Sort sort = Sort.AMOUNT;
     private static View view = View.ALL;
+    /** Whether an order may have made what is not in stock. */
+    private static boolean craft = true;
+    @Nullable
+    private static Favourites favourites;
 
     private final BlockPos pos;
     private List<StockPayload.Entry> entries = List.of();
@@ -90,6 +97,7 @@ public class RequestScreen extends Screen {
     private PipeButton viewButton;
     private PipeButton requestButton;
     private PipeButton clearButton;
+    private PipeButton craftButton;
 
     public RequestScreen(BlockPos pos) {
         super(Component.translatable("createpipes.gui.request.title"));
@@ -127,6 +135,16 @@ public class RequestScreen extends Screen {
 
     public BlockPos pos() {
         return pos;
+    }
+
+    private static Favourites favourites() {
+        if (favourites == null)
+            favourites = new Favourites(FMLPaths.CONFIGDIR.get().resolve("createpipes-favourites.txt"));
+        return favourites;
+    }
+
+    private static boolean starred(ItemStack stack) {
+        return favourites().contains(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
     }
 
     // ------------------------------------------------------------------ setting up
@@ -171,12 +189,21 @@ public class RequestScreen extends Screen {
         });
         addRenderableWidget(new PipeButton(THEME, ACCENT, left + 66, row, 14, 16, Component.literal("+"),
                 button -> step(1)));
-        clearButton = addRenderableWidget(new PipeButton(THEME, ACCENT, left + 84, row, 38, 16,
-                Component.translatable("createpipes.gui.request.clear"), button -> {
+        clearButton = addRenderableWidget(new PipeButton(THEME, ACCENT, left + 84, row, 18, 16,
+                Component.empty(), button -> {
                     cart.clear();
                     focus = -1;
                     refresh();
-                }));
+                }).icon(PipeGui.CROSS));
+        clearButton.setTooltip(Tooltip.create(Component.translatable("createpipes.gui.request.clear")));
+        craftButton = addRenderableWidget(new PipeButton(THEME, CRAFT, left + 104, row, 18, 16,
+                Component.empty(), button -> {
+                    craft = !craft;
+                    // What can no longer be made is cut back to what there is.
+                    cart.removeIf(line -> (line.count = Math.min(line.count, limit(line.stack))) <= 0 || entryOf(line.stack) == null
+                            || !craft && entryOf(line.stack).count() <= 0);
+                    refresh();
+                }).icon(PipeGui.symbol(PipeType.CRAFTING)).chosenWhen(() -> craft));
         requestButton = addRenderableWidget(new PipeButton(THEME, ACCENT, left + 124, row, 58, 16,
                 Component.translatable("createpipes.gui.request.button"), button -> send()));
         setInitialFocus(search);
@@ -187,17 +214,20 @@ public class RequestScreen extends Screen {
         shown.clear();
         String[] words = search == null ? new String[0] : search.getValue().toLowerCase(Locale.ROOT).trim().split("\\s+");
         for (StockPayload.Entry entry : entries) {
-            if (view == View.STOCK && entry.count() <= 0 || view == View.CRAFTABLE && !entry.craftable())
+            if (view == View.STOCK && entry.count() <= 0 || view == View.CRAFTABLE && !entry.craftable()
+                    || view == View.FAVOURITES && !starred(entry.stack()))
                 continue;
             if (matches(entry.stack(), words))
                 shown.add(entry);
         }
         Comparator<StockPayload.Entry> byName = Comparator.comparing(entry -> entry.stack().getHoverName().getString());
-        shown.sort(switch (sort) {
+        Comparator<StockPayload.Entry> order = switch (sort) {
             case AMOUNT -> Comparator.comparingInt((StockPayload.Entry entry) -> -entry.count()).thenComparing(byName);
             case NAME -> byName;
             case MOD -> Comparator.comparing((StockPayload.Entry entry) -> namespace(entry.stack())).thenComparing(byName);
-        });
+        };
+        // Favourites first, whatever the order of the rest.
+        shown.sort(Comparator.comparing((StockPayload.Entry entry) -> !starred(entry.stack())).thenComparing(order));
         scroll = Math.max(0, Math.min(scroll, maxScroll()));
         if (sortButton == null)
             return;
@@ -209,6 +239,8 @@ public class RequestScreen extends Screen {
         viewButton.setTooltip(Tooltip.create(Component.translatable(viewKey + ".tooltip")));
         requestButton.active = !cart.isEmpty();
         clearButton.active = !cart.isEmpty();
+        craftButton.setTooltip(Tooltip.create(Component.translatable(craft ? "createpipes.gui.request.craft.on"
+                : "createpipes.gui.request.craft.off")));
         focus = cart.isEmpty() ? -1 : Math.max(0, Math.min(focus, cart.size() - 1));
         amount.setEditable(focus >= 0);
         settingAmount = true;
@@ -256,7 +288,7 @@ public class RequestScreen extends Screen {
         StockPayload.Entry entry = entryOf(stack);
         if (entry == null)
             return 1;
-        return entry.craftable() ? MAX_AMOUNT : Math.max(1, Math.min(MAX_AMOUNT, entry.count()));
+        return entry.craftable() && craft ? MAX_AMOUNT : Math.min(MAX_AMOUNT, entry.count());
     }
 
     private int lineOf(ItemStack stack) {
@@ -273,6 +305,10 @@ public class RequestScreen extends Screen {
                 return;
             if (cart.size() >= MAX_LINES) {
                 say(Component.translatable("createpipes.gui.request.order_full").withStyle(ChatFormatting.RED));
+                return;
+            }
+            if (limit(stack) <= 0) {
+                say(Component.translatable("createpipes.gui.request.craft.needed").withStyle(ChatFormatting.RED));
                 return;
             }
             cart.add(new Line(stack.copyWithCount(1)));
@@ -295,7 +331,7 @@ public class RequestScreen extends Screen {
         if (cart.isEmpty())
             return;
         for (Line line : cart)
-            PacketDistributor.sendToServer(new OrderPayload(pos, line.stack, line.count));
+            PacketDistributor.sendToServer(new OrderPayload(pos, line.stack, line.count, craft));
         cart.clear();
         focus = -1;
         busyTicks = 60;
@@ -357,7 +393,10 @@ public class RequestScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         StockPayload.Entry entry = entryAt(mouseX, mouseY);
         if (entry != null) {
-            if (button == 1)
+            if (button == 2) {
+                favourites().toggle(BuiltInRegistries.ITEM.getKey(entry.stack().getItem()).toString());
+                refresh();
+            } else if (button == 1)
                 add(entry.stack(), hasShiftDown() ? -MAX_AMOUNT : -1);
             else
                 add(entry.stack(), hasShiftDown() ? entry.stack().getMaxStackSize() : hasControlDown() ? 10 : 1);
@@ -490,7 +529,15 @@ public class RequestScreen extends Screen {
                 if (entry.count() > 0)
                     PipeGui.count(graphics, font, PipeGui.compact(entry.count()), x, y, 0xFFFFFFFF);
                 else
-                    PipeGui.count(graphics, font, "+", x, y, CRAFT);
+                    PipeGui.count(graphics, font, "+", x, y, craft ? CRAFT : THEME.textDim());
+                if (starred(entry.stack())) {
+                    // A gold star in the corner.
+                    graphics.pose().pushPose();
+                    graphics.pose().translate(0, 0, 300);
+                    graphics.fill(x + 1, y, x + 2, y + 3, STAR);
+                    graphics.fill(x, y + 1, x + 3, y + 2, STAR);
+                    graphics.pose().popPose();
+                }
                 if (entry.craftable() && entry.count() > 0) {
                     // A violet corner: there is stock, and more can be made.
                     graphics.pose().pushPose();
@@ -557,8 +604,12 @@ public class RequestScreen extends Screen {
         if (line >= 0)
             lines.add(at, Component.translatable("createpipes.gui.request.ordering",
                     String.format("%,d", cart.get(line).count)).withStyle(ChatFormatting.WHITE));
+        if (starred(entry.stack()))
+            lines.add(at, Component.translatable("createpipes.gui.request.favourite")
+                    .withStyle(style -> style.withColor(STAR & 0xFFFFFF)));
         lines.add(Component.translatable("createpipes.gui.request.click_hint").withStyle(ChatFormatting.DARK_GRAY));
         lines.add(Component.translatable("createpipes.gui.request.click_hint2").withStyle(ChatFormatting.DARK_GRAY));
+        lines.add(Component.translatable("createpipes.gui.request.click_hint3").withStyle(ChatFormatting.DARK_GRAY));
         return lines;
     }
 

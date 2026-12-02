@@ -1,5 +1,6 @@
 package io.github.cheerslovedani.createpipes.block;
 
+import io.github.cheerslovedani.createpipes.pipe.PipeCovers;
 import javax.annotation.Nullable;
 
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
@@ -62,6 +63,7 @@ public class ItemPipeBlock extends Block implements SimpleWaterloggedBlock, IWre
     public static final EnumProperty<PipeStatus> STATUS = EnumProperty.create("status", PipeStatus.class);
 
     protected static final Direction[] DIRECTIONS = Direction.values();
+    private static final java.util.Map<Integer, VoxelShape> FACADE_SHAPES = new java.util.concurrent.ConcurrentHashMap<>();
     /** Connection property per side, indexed by {@link Direction#get3DDataValue()}. */
     private static final BooleanProperty[] SIDES = {
             BlockStateProperties.DOWN, BlockStateProperties.UP, BlockStateProperties.NORTH,
@@ -114,13 +116,14 @@ public class ItemPipeBlock extends Block implements SimpleWaterloggedBlock, IWre
     }
 
     public boolean connectsTo(BlockGetter level, BlockPos pos, BlockState state, Direction side) {
-        if (!allowsSide(state, side))
+        if (!allowsSide(state, side) || plugged(level, pos, side))
             return false;
         BlockPos neighbourPos = pos.relative(side);
         BlockState neighbour = level.getBlockState(neighbourPos);
         if (neighbour.getBlock() instanceof ItemPipeBlock other)
             return ConnectionRules.canPipesConnect(type, other.type)
-                    && other.allowsSide(neighbour, side.getOpposite());
+                    && other.allowsSide(neighbour, side.getOpposite())
+                    && !plugged(level, neighbourPos, side.getOpposite());
         // A funnel mounted on this pipe feeds it. It has no inventory of its own to find, and
         // nothing is ever routed towards it; the arm is there so the two look joined.
         if (neighbour.getBlock() instanceof AbstractFunnelBlock && AbstractFunnelBlock.getFunnelFacing(neighbour) == side)
@@ -129,6 +132,34 @@ public class ItemPipeBlock extends Block implements SimpleWaterloggedBlock, IWre
             return false;
         IItemHandler handler = world.getCapability(Capabilities.ItemHandler.BLOCK, neighbourPos, side.getOpposite());
         return handler != null && handler.getSlots() > 0;
+    }
+
+    /** Whether a plug has been fitted to that side of the pipe at {@code pos}. */
+    public static boolean plugged(BlockGetter level, BlockPos pos, Direction side) {
+        PipeCovers covers = level.getBlockEntity(pos) instanceof PipeHost host ? host.covers() : null;
+        return covers != null && covers.plugged(side);
+    }
+
+    /** Works out every connection afresh, for when something other than a neighbour changed. */
+    public void refreshConnections(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (state.getBlock() != this)
+            return;
+        BlockState updated = afterConnectionChange(withConnections(state, level, pos));
+        if (updated != state)
+            level.setBlock(pos, updated, Block.UPDATE_ALL);
+        else
+            level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
+        // A neighbouring pipe looks at this pipe's plugs too.
+        for (Direction side : DIRECTIONS) {
+            BlockPos other = pos.relative(side);
+            BlockState neighbour = level.getBlockState(other);
+            if (neighbour.getBlock() instanceof ItemPipeBlock pipe) {
+                BlockState fixed = pipe.recheckSide(neighbour, level, other, pos);
+                if (fixed != neighbour)
+                    level.setBlock(other, fixed, Block.UPDATE_ALL);
+            }
+        }
     }
 
     protected BlockState withConnections(BlockState state, BlockGetter level, BlockPos pos) {
@@ -201,6 +232,11 @@ public class ItemPipeBlock extends Block implements SimpleWaterloggedBlock, IWre
         // A wrench in hand means the player wants to wrench, not to open the filter.
         if (player.getMainHandItem().is(Tags.Items.TOOLS_WRENCH))
             return InteractionResult.PASS;
+        if (player.isShiftKeyDown() && player.getMainHandItem().isEmpty()) {
+            InteractionResult taken = PipeCoverActions.take(level, pos, player, hit);
+            if (taken != InteractionResult.PASS)
+                return taken;
+        }
         BlockEntity be = level.getBlockEntity(pos);
         MenuProvider provider = be instanceof MenuProvider direct ? direct
                 : be instanceof ExtractionPipeBlockEntity extraction && extraction.hasFilter()
@@ -215,7 +251,9 @@ public class ItemPipeBlock extends Block implements SimpleWaterloggedBlock, IWre
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
-        if (state.hasProperty(COLOR) && stack.getItem() instanceof DyeItem dye) {
+        if (PipeCoverActions.isCover(stack))
+            return PipeCoverActions.fit(stack, level, pos, player, hit);
+        if (state.hasProperty(COLOR) && stack.getItem() instanceof DyeItem dye && player.mayBuild()) {
             if (state.getValue(COLOR) == dye.getDyeColor())
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             if (!level.isClientSide)
@@ -237,9 +275,27 @@ public class ItemPipeBlock extends Block implements SimpleWaterloggedBlock, IWre
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!level.isClientSide && !onlyLamps(state, newState))
             PipeRoutes.changed();
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof PipeHost host)
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof PipeHost host) {
             host.transport().dropAll();
+            if (host.covers() != null && !level.isClientSide)
+                PipeCoverActions.drop(level, pos, host.covers());
+        }
+        if (!state.is(newState.getBlock()) && level.getAuxLightManager(pos) != null)
+            level.getAuxLightManager(pos).removeLightAt(pos);
         removeBlockEntity(state, level, pos, newState, isMoving);
+    }
+
+    // ------------------------------------------------------------------ light of facades
+
+    @Override
+    public boolean hasDynamicLightEmission(BlockState state) {
+        return true;
+    }
+
+    @Override
+    public int getLightEmission(BlockState state, BlockGetter level, BlockPos pos) {
+        net.neoforged.neoforge.common.world.AuxiliaryLightManager lights = level.getAuxLightManager(pos);
+        return lights == null ? 0 : lights.getLightAt(pos);
     }
 
     /** Whether the two states differ in nothing but their lamps, which no route depends on. */
@@ -265,7 +321,33 @@ public class ItemPipeBlock extends Block implements SimpleWaterloggedBlock, IWre
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return shape(connectionMask(state));
+        return withFacades(shape(connectionMask(state)), connectionMask(state), level, pos);
+    }
+
+    /** Adds the plates of any facades on the pipe at {@code pos} to its shape. */
+    protected static VoxelShape withFacades(VoxelShape shape, int mask, BlockGetter level, BlockPos pos) {
+        PipeCovers covers = level.getBlockEntity(pos) instanceof PipeHost host ? host.covers() : null;
+        int facades = covers == null ? 0 : covers.facadeMask();
+        if (facades == 0)
+            return shape;
+        return FACADE_SHAPES.computeIfAbsent(mask | facades << 6, key -> {
+            VoxelShape all = shape;
+            for (Direction side : DIRECTIONS)
+                if ((facades & 1 << side.get3DDataValue()) != 0)
+                    all = Shapes.or(all, plate(side));
+            return all.optimize();
+        });
+    }
+
+    private static VoxelShape plate(Direction side) {
+        return switch (side) {
+            case DOWN -> Block.box(0, 0, 0, 16, 1, 16);
+            case UP -> Block.box(0, 15, 0, 16, 16, 16);
+            case NORTH -> Block.box(0, 0, 0, 16, 16, 1);
+            case SOUTH -> Block.box(0, 0, 15, 16, 16, 16);
+            case WEST -> Block.box(0, 0, 0, 1, 16, 16);
+            case EAST -> Block.box(15, 0, 0, 16, 16, 16);
+        };
     }
 
     protected static VoxelShape shape(int mask) {

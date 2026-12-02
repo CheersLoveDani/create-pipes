@@ -133,7 +133,10 @@ public final class ModBlocks {
             case BOOSTER -> p -> new BoosterPipeBlock(type, p);
             case IRON -> IronPipeBlock::new;
             case REQUEST -> RequestPipeBlock::new;
-            case LOGISTICS, PROVIDER, SINK, SUPPLIER, CRAFTING -> p -> new LogisticsPipeBlock(type, p);
+            case STRIPES -> io.github.cheerslovedani.createpipes.block.StripesPipeBlock::new;
+            case GATE -> io.github.cheerslovedani.createpipes.block.GatePipeBlock::new;
+            case TELEPORT -> io.github.cheerslovedani.createpipes.block.TeleportPipeBlock::new;
+            case LOGISTICS, PROVIDER, SINK, SUPPLIER, CRAFTING, SATELLITE, FIREWALL, CHASSIS -> p -> new LogisticsPipeBlock(type, p);
             case LAPIS -> LapisPipeBlock::new;
             case DAIZULI -> DaizuliPipeBlock::new;
             default -> p -> new ItemPipeBlock(type, p);
@@ -175,12 +178,14 @@ public final class ModBlocks {
             case WOODEN -> MapColor.WOOD;
             case EMERALD -> MapColor.EMERALD;
             case OBSIDIAN, VOID -> MapColor.COLOR_BLACK;
+            case TELEPORT -> MapColor.COLOR_CYAN;
             case SANDSTONE -> MapColor.SAND;
             case QUARTZ -> MapColor.QUARTZ;
-            case BOOSTER -> MapColor.GOLD;
+            case BOOSTER, STRIPES -> MapColor.GOLD;
+            case GATE -> MapColor.COLOR_RED;
             case COPPER -> MapColor.COLOR_ORANGE;
             case PROVIDER, LOGISTICS -> MapColor.COLOR_GRAY;
-            case REQUEST, SINK, SUPPLIER, CRAFTING -> MapColor.COLOR_GRAY;
+            case REQUEST, SINK, SUPPLIER, CRAFTING, SATELLITE, FIREWALL, CHASSIS -> MapColor.COLOR_GRAY;
             case IRON -> MapColor.METAL;
             case DIAMOND -> MapColor.DIAMOND;
             case CLAY -> MapColor.CLAY;

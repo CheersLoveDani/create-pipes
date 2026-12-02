@@ -33,6 +33,8 @@ public final class TravellingItem {
     @Nullable
     public BlockPos destination;
     public boolean centreDone;
+    /** It has been made to wait at the centre of the pipe it is in. Not saved. */
+    public boolean held;
     /** How often the item has found no way forward; it may turn back once before it drops. */
     public byte deadEnds;
 

@@ -36,6 +36,7 @@ public class PipeBlockEntity extends SmartBlockEntity
     private final PipeType type;
     private final PipeTransport transport;
     private final IItemHandler[] insertionHandlers = new IItemHandler[6];
+    private final io.github.cheerslovedani.createpipes.pipe.PipeCovers covers = new io.github.cheerslovedani.createpipes.pipe.PipeCovers();
 
     public PipeBlockEntity(BlockEntityType<?> blockEntityType, BlockPos pos, BlockState state) {
         super(blockEntityType, pos, state);
@@ -59,6 +60,30 @@ public class PipeBlockEntity extends SmartBlockEntity
         return type;
     }
 
+    @Override
+    public io.github.cheerslovedani.createpipes.pipe.PipeCovers covers() {
+        return covers;
+    }
+
+    @Override
+    public void coversChanged() {
+        setChanged();
+        sendData();
+        updateLight();
+    }
+
+    /**
+     * Hands the light of the facades to the chunk, which keeps it: light is worked out while a
+     * chunk loads, before its block entities are there. See {@code ItemPipeBlock.getLightEmission}.
+     */
+    private void updateLight() {
+        if (level == null)
+            return;
+        net.neoforged.neoforge.common.world.AuxiliaryLightManager lights = level.getAuxLightManager(worldPosition);
+        if (lights != null && lights.getLightAt(worldPosition) != covers.light())
+            lights.setLightAt(worldPosition, covers.light());
+    }
+
     /** Capability provider: other blocks may insert through any side. */
     @Nullable
     public IItemHandler insertionHandler(@Nullable Direction side) {
@@ -69,6 +94,7 @@ public class PipeBlockEntity extends SmartBlockEntity
     public void onLoad() {
         super.onLoad();
         transport.onLoad();
+        updateLight();
     }
 
     /** Also what is sent with the chunk, so players arriving see the items already in the pipe. */
@@ -76,12 +102,22 @@ public class PipeBlockEntity extends SmartBlockEntity
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
         transport.save(tag, registries);
+        covers.save(tag);
     }
 
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
         transport.load(tag, registries);
+        int before = covers.signature();
+        covers.load(tag, registries.lookupOrThrow(net.minecraft.core.registries.Registries.BLOCK));
+        if (before != covers.signature())
+            updateLight();
+        if (clientPacket && level != null && before != covers.signature()) {
+            // Drawn with the chunk: have it drawn again.
+            requestModelDataUpdate();
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);
+        }
     }
 
     @Override

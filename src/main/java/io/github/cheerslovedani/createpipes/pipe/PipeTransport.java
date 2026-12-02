@@ -147,11 +147,39 @@ public final class PipeTransport {
         PipeSync.queue(level, be.getBlockPos(), item);
     }
 
+    /**
+     * Puts an item into the middle of this pipe, as if it had appeared there: it leaves through any
+     * connected side. Server only.
+     */
+    public void insertAtCentre(TravellingItem item) {
+        Level level = be.getLevel();
+        if (level == null || level.isClientSide || item.stack.isEmpty())
+            return;
+        item.input = openSide();
+        item.speed = host.entrySpeed(item, SpeedRules.onEnter(type, item.speed));
+        item.progress = 0.5f;
+        item.centreDone = true;
+        item.waitTicks = 0;
+        item.deadEnds = 0;
+        item.skipTick = level.getGameTime();
+        resolveOutput(item, level);
+        if (item.output == null && ItemPipeBlock.isConnected(be.getBlockState(), item.input))
+            item.output = item.input; // every side is joined: it may leave through any of them
+        items.add(item);
+        markUnsaved(level);
+        PipeTicker.activate(this);
+        PipeSync.queue(level, be.getBlockPos(), item);
+    }
+
     /** Chooses where the item will leave: a random side among those that can take it. */
     private void resolveOutput(TravellingItem item, Level level) {
         BlockState state = be.getBlockState();
         BlockPos pos = be.getBlockPos();
         boolean arrivedHere = false;
+        if (!item.centreDone && host.takesAtCentre(item)) {
+            item.output = null; // see PipeHost.atCentre
+            return;
+        }
         if (item.destination != null) {
             // In a logistics pipe an addressed item takes the way to its destination and ignores
             // what the pipe would otherwise do with it. If the next pipe is full it goes wherever
@@ -165,7 +193,11 @@ public final class PipeTransport {
                 item.destination = null;
                 arrivedHere = true;
                 host.arrived(item);
-            } else if (type.isLogistics()) {
+            } else if (type.knowsRoutes()) {
+                if (!item.centreDone && PipeRoutes.jump(level, pos, item.destination) != null) {
+                    item.output = null; // sent on from the centre, see PipeHost.atCentre
+                    return;
+                }
                 Direction way = PipeRoutes.next(level, pos, item.destination);
                 if (way == null)
                     item.destination = null; // no way there any more
@@ -288,7 +320,24 @@ public final class PipeTransport {
                 continue;
             item.progress += item.speed * multiplier;
             if (!item.centreDone && item.progress >= 0.5f) {
+                PipeHost.Centre centre = host.atCentre(item);
+                if (centre == PipeHost.Centre.HOLD) {
+                    item.progress = 0.5f; // waits here; asked again next tick
+                    item.held = true;
+                    continue;
+                }
+                if (centre == PipeHost.Centre.TAKEN) {
+                    remove(i, level, client);
+                    continue;
+                }
                 item.centreDone = true;
+                if (!client && (item.held || item.output == null && type == PipeType.TELEPORT)) {
+                    // It waited here, or was to be sent on from the centre and was not: what was
+                    // true when it came in may not be now, so it finds its way out afresh.
+                    item.held = false;
+                    resolveOutput(item, level);
+                    PipeSync.queue(level, be.getBlockPos(), item);
+                }
                 if (!passCentre(item, level, client)) {
                     remove(i, level, client);
                     continue;
@@ -336,7 +385,7 @@ public final class PipeTransport {
             return false;
         }
         if (item.output == null) {
-            if (!client)
+            if (!client && !host.deadEnd(item))
                 drop(item, level, 0f, item.input.getOpposite());
             return false;
         }

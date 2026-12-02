@@ -38,6 +38,17 @@ public final class PipeRecipes {
                     .save(provider);
             return;
         }
+        if (type == PipeType.TELEPORT) {
+            // Late game: netherite to hold the rift open, pearls either side of the glass.
+            ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, context.get(), 4)
+                    .pattern(" N ").pattern("EGE")
+                    .define('N', Tags.Items.INGOTS_NETHERITE)
+                    .define('E', Tags.Items.ENDER_PEARLS)
+                    .define('G', Tags.Items.GLASS_BLOCKS_COLORLESS)
+                    .unlockedBy("has_netherite", RegistrateRecipeProvider.has(Tags.Items.INGOTS_NETHERITE))
+                    .save(provider);
+            return;
+        }
         if (type == PipeType.LOGISTICS) {
             // The plain logistics pipe, which every other logistics pipe is made from.
             ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, context.get(), 8)
@@ -79,9 +90,11 @@ public final class PipeRecipes {
             case DIAMOND -> Ingredient.of(Tags.Items.GEMS_DIAMOND);
             case CLAY -> Ingredient.of(Items.CLAY);
             case VOID -> Ingredient.of(Tags.Items.DYES_BLACK);
+            case STRIPES -> Ingredient.of(Tags.Items.DYES_YELLOW);
+            case GATE -> Ingredient.of(Items.REDSTONE_TORCH);
             case LAPIS, DAIZULI -> Ingredient.of(Tags.Items.STORAGE_BLOCKS_LAPIS);
-            case BOOSTER, LOGISTICS -> Ingredient.EMPTY; // have their own recipes above
-            case PROVIDER, REQUEST, SINK, SUPPLIER, CRAFTING -> Ingredient.of(AllItems.BRASS_SHEET.get());
+            case BOOSTER, LOGISTICS, TELEPORT -> Ingredient.EMPTY; // have their own recipes above
+            case PROVIDER, REQUEST, SINK, SUPPLIER, CRAFTING, SATELLITE, FIREWALL, CHASSIS -> Ingredient.of(AllItems.BRASS_SHEET.get());
         };
     }
 
@@ -89,10 +102,15 @@ public final class PipeRecipes {
         return switch (type) {
             case VOID -> Ingredient.of(Tags.Items.DUSTS_REDSTONE);
             case DAIZULI -> Ingredient.of(Tags.Items.GEMS_DIAMOND);
+            case STRIPES -> Ingredient.of(Items.PISTON);
+            case GATE -> Ingredient.of(Items.COMPARATOR);
             case PROVIDER -> Ingredient.of(AllItems.ELECTRON_TUBE.get());
             case REQUEST, SUPPLIER -> Ingredient.of(AllItems.PRECISION_MECHANISM.get());
             case SINK -> Ingredient.of(AllBlocks.BRASS_FUNNEL.get());
             case CRAFTING -> Ingredient.of(AllBlocks.MECHANICAL_CRAFTER.get());
+            case SATELLITE -> Ingredient.of(AllItems.TRANSMITTER.get());
+            case FIREWALL -> Ingredient.of(Items.IRON_BARS);
+            case CHASSIS -> Ingredient.of(AllBlocks.BRASS_CASING.get());
             default -> left(type);
         };
     }

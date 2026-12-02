@@ -27,6 +27,8 @@ import net.neoforged.neoforge.network.connection.ConnectionType;
  * tellraw Dev "pipes-dev shot name"          saves screenshots/name.png
  * tellraw Dev "pipes-dev diamond" / "emerald [mode]"   the filter screens with sample filters
  * tellraw Dev "pipes-dev click dx dy [r]"    clicks the open screen, offsets from its centre
+ * tellraw Dev "pipes-dev use x y z [face] [sneak]"   right-clicks that block for real
+ * tellraw Dev "pipes-dev button id"       presses a menu button of the open screen
  * tellraw Dev "pipes-dev close"
  * tellraw Dev "pipes-dev ponder mod:item"     opens the first Ponder scene of that item
  * tellraw Dev "pipes-dev hud off"            hides hotbar, hand and crosshair ("on" brings them back)
@@ -110,11 +112,77 @@ final class DevShots {
             case "click" -> {
                 if (minecraft.screen != null)
                     minecraft.screen.mouseClicked(minecraft.screen.width / 2.0 + Integer.parseInt(args[2]),
-                            minecraft.screen.height / 2.0 + Integer.parseInt(args[3]), args.length > 4 ? 1 : 0);
+                            minecraft.screen.height / 2.0 + Integer.parseInt(args[3]),
+                            args.length <= 4 ? 0 : args[4].equals("m") ? 2 : 1);
             }
             case "shot" -> Screenshot.grab(minecraft.gameDirectory, args[2] + ".png", minecraft.getMainRenderTarget(),
                     message -> {
                     });
+            case "use" -> {
+                // use x y z [face] [sneak]: a real right-click on that block, so the server opens the real screen
+                BlockPos pos = new BlockPos(Integer.parseInt(args[2]), Integer.parseInt(args[3]), Integer.parseInt(args[4]));
+                net.minecraft.core.Direction face = args.length > 5 ? net.minecraft.core.Direction.byName(args[5])
+                        : net.minecraft.core.Direction.UP;
+                boolean sneak = args.length > 6;
+                minecraft.player.setShiftKeyDown(sneak);
+                if (sneak)
+                    minecraft.player.connection.send(new net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket(
+                            minecraft.player, net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action.PRESS_SHIFT_KEY));
+                net.minecraft.world.phys.Vec3 at = net.minecraft.world.phys.Vec3.atCenterOf(pos)
+                        .add(face.getStepX() * 0.25, face.getStepY() * 0.25, face.getStepZ() * 0.25);
+                minecraft.gameMode.useItemOn(minecraft.player, net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.phys.BlockHitResult(at, face, pos, false));
+                if (sneak)
+                    minecraft.player.connection.send(new net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket(
+                            minecraft.player, net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action.RELEASE_SHIFT_KEY));
+            }
+            case "button" -> {
+                // button id: presses a menu button of the open screen
+                if (minecraft.player.containerMenu != null)
+                    minecraft.gameMode.handleInventoryButtonClick(minecraft.player.containerMenu.containerId,
+                            Integer.parseInt(args[2]));
+            }
+            case "order" -> {
+                // order x y z item count [nocraft]: what the request screen sends for one line
+                BlockPos pos = new BlockPos(Integer.parseInt(args[2]), Integer.parseInt(args[3]), Integer.parseInt(args[4]));
+                ItemStack stack = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                        .get(net.minecraft.resources.ResourceLocation.parse(args[5])));
+                net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                        new io.github.cheerslovedani.createpipes.net.OrderPayload(pos, stack, Integer.parseInt(args[6]),
+                                args.length <= 7));
+            }
+            case "ghost" -> {
+                // ghost slot item: what a recipe viewer sends when an item is dropped on a filter slot
+                ItemStack stack = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                        .get(net.minecraft.resources.ResourceLocation.parse(args[3])));
+                net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                        new io.github.cheerslovedani.createpipes.net.GhostSlotPayload(
+                                minecraft.player.containerMenu.containerId, Integer.parseInt(args[2]), stack));
+            }
+            case "mouse" -> {
+                // mouse down|move|up x y: the screen's own mouse events, as the game hands them to mods such as
+                // JEI (screen coordinates). Sent one at a time so that real time passes during a drag.
+                if (minecraft.screen != null) {
+                    var screen = minecraft.screen;
+                    double x = Double.parseDouble(args[3]), y = Double.parseDouble(args[4]);
+                    switch (args[2]) {
+                        case "down" -> {
+                            if (!net.neoforged.neoforge.client.ClientHooks.onScreenMouseClickedPre(screen, x, y, 0)
+                                    && !screen.mouseClicked(x, y, 0))
+                                net.neoforged.neoforge.client.ClientHooks.onScreenMouseClickedPost(screen, x, y, 0, false);
+                        }
+                        case "move" -> {
+                            if (!net.neoforged.neoforge.client.ClientHooks.onScreenMouseDragPre(screen, x, y, 0, 4, 4))
+                                screen.mouseDragged(x, y, 0, 4, 4);
+                        }
+                        default -> {
+                            if (!net.neoforged.neoforge.client.ClientHooks.onScreenMouseReleasedPre(screen, x, y, 0)
+                                    && !screen.mouseReleased(x, y, 0))
+                                net.neoforged.neoforge.client.ClientHooks.onScreenMouseReleasedPost(screen, x, y, 0, false);
+                        }
+                    }
+                }
+            }
             case "reload" -> minecraft.reloadResourcePacks();
             case "close" -> minecraft.setScreen(null);
             case "ponder" -> minecraft.setScreen(net.createmod.ponder.foundation.ui.PonderUI.of(new ItemStack(

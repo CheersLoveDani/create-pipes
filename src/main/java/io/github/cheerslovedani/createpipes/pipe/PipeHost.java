@@ -10,7 +10,42 @@ import net.minecraft.world.level.block.state.BlockState;
  * reached through this interface.
  */
 public interface PipeHost {
+    /** What a pipe does with an item that has reached its centre. */
+    enum Centre {
+        /** Nothing: the item goes on to its output. */
+        PASS,
+        /** The pipe took the item; it is no longer in this pipe. */
+        TAKEN,
+        /** The item waits at the centre and the pipe is asked again next tick. */
+        HOLD
+    }
+
     PipeTransport transport();
+
+    /** The plugs and facades fitted to this pipe, or null if this kind of pipe takes none. */
+    @javax.annotation.Nullable
+    default PipeCovers covers() {
+        return null;
+    }
+
+    /** The covers were changed: save them and tell the clients. */
+    default void coversChanged() {
+    }
+
+    /** Asked when an item reaches the centre, on both sides: the client only guesses what the server does. */
+    default Centre atCentre(TravellingItem item) {
+        return Centre.PASS;
+    }
+
+    /** Whether {@link #atCentre} will take this item, so that it needs no way out of the pipe. Server only. */
+    default boolean takesAtCentre(TravellingItem item) {
+        return false;
+    }
+
+    /** An item has nowhere to go from here. True if the pipe dealt with it; false lets it drop out. Server only. */
+    default boolean deadEnd(TravellingItem item) {
+        return false;
+    }
 
     PipeType pipeType();
 

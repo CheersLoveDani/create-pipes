@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "create:brass_sheet"
+    },
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "create:brass_funnel"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "createpipes:sink_module"
+  }
+}

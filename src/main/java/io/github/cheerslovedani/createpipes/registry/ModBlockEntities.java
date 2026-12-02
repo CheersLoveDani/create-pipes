@@ -58,7 +58,23 @@ public final class ModBlockEntities {
             .blockEntity("logistics_pipe", LogisticsPipeBlockEntity::new)
             .validBlocks(ModBlocks.get(PipeType.LOGISTICS), ModBlocks.get(PipeType.PROVIDER),
                     ModBlocks.get(PipeType.REQUEST), ModBlocks.get(PipeType.SINK),
-                    ModBlocks.get(PipeType.SUPPLIER), ModBlocks.get(PipeType.CRAFTING))
+                    ModBlocks.get(PipeType.SUPPLIER), ModBlocks.get(PipeType.CRAFTING),
+                    ModBlocks.get(PipeType.SATELLITE), ModBlocks.get(PipeType.FIREWALL), ModBlocks.get(PipeType.CHASSIS))
+            .register();
+
+    public static final BlockEntityEntry<io.github.cheerslovedani.createpipes.blockentity.TeleportPipeBlockEntity> TELEPORT_PIPE = REGISTRATE
+            .blockEntity("teleport_pipe", io.github.cheerslovedani.createpipes.blockentity.TeleportPipeBlockEntity::new)
+            .validBlocks(ModBlocks.get(PipeType.TELEPORT))
+            .register();
+
+    public static final BlockEntityEntry<io.github.cheerslovedani.createpipes.blockentity.StripesPipeBlockEntity> STRIPES_PIPE = REGISTRATE
+            .blockEntity("stripes_pipe", io.github.cheerslovedani.createpipes.blockentity.StripesPipeBlockEntity::new)
+            .validBlocks(ModBlocks.get(PipeType.STRIPES))
+            .register();
+
+    public static final BlockEntityEntry<io.github.cheerslovedani.createpipes.blockentity.GatePipeBlockEntity> GATE_PIPE = REGISTRATE
+            .blockEntity("gate_pipe", io.github.cheerslovedani.createpipes.blockentity.GatePipeBlockEntity::new)
+            .validBlocks(ModBlocks.get(PipeType.GATE))
             .register();
 
     private ModBlockEntities() {
@@ -74,7 +90,7 @@ public final class ModBlockEntities {
 
     private static boolean typeIsPlain(PipeType type) {
         return switch (type) {
-            case DIAMOND, LOGISTICS, PROVIDER, REQUEST, SINK, SUPPLIER, CRAFTING -> false;
+            case DIAMOND, LOGISTICS, PROVIDER, REQUEST, SINK, SUPPLIER, CRAFTING, TELEPORT, SATELLITE, FIREWALL, CHASSIS, STRIPES, GATE -> false;
             default -> true;
         };
     }
@@ -85,7 +101,10 @@ public final class ModBlockEntities {
             case OBSIDIAN -> OBSIDIAN_PIPE.get();
             case BOOSTER -> BOOSTER_PIPE.get();
             case DIAMOND -> DIAMOND_PIPE.get();
-            case LOGISTICS, PROVIDER, REQUEST, SINK, SUPPLIER, CRAFTING -> LOGISTICS_PIPE.get();
+            case TELEPORT -> TELEPORT_PIPE.get();
+            case STRIPES -> STRIPES_PIPE.get();
+            case GATE -> GATE_PIPE.get();
+            case LOGISTICS, PROVIDER, REQUEST, SINK, SUPPLIER, CRAFTING, SATELLITE, FIREWALL, CHASSIS -> LOGISTICS_PIPE.get();
             default -> PIPE.get();
         };
     }

@@ -15,6 +15,7 @@ import io.github.cheerslovedani.createpipes.block.PipeStatus;
 import io.github.cheerslovedani.createpipes.blockentity.LogisticsPipeBlockEntity;
 import io.github.cheerslovedani.createpipes.blockentity.LogisticsPipeBlockEntity.Fault;
 import io.github.cheerslovedani.createpipes.client.PipeGui.PipeButton;
+import io.github.cheerslovedani.createpipes.item.ModuleItem;
 import io.github.cheerslovedani.createpipes.logistics.Machine;
 import io.github.cheerslovedani.createpipes.menu.LogisticsPipeMenu;
 import io.github.cheerslovedani.createpipes.pipe.PipeType;
@@ -86,8 +87,62 @@ public class LogisticsPipeScreen extends AbstractContainerScreen<LogisticsPipeMe
                         minecraft.gameMode.handleInventoryButtonClick(menu.containerId, LogisticsPipeMenu.BUTTON_CLEAR);
                 }).icon(PipeGui.CROSS);
         clear.setTooltip(Tooltip.create(Component.translatable("createpipes.gui.clear_filters")));
-        addRenderableWidget(clear);
+        if (menu.kind() != PipeType.SATELLITE)
+            addRenderableWidget(clear);
+        if (menu.kind() == PipeType.SINK || menu.kind() == PipeType.FIREWALL) {
+            PipeButton mode = new PipeButton(THEME, accent, leftPos + 78, topPos + 42, 90, 16, Component.empty(),
+                    button -> press(LogisticsPipeMenu.BUTTON_MODE)) {
+                @Override
+                public Component getMessage() {
+                    return Component.translatable(modeKey());
+                }
+
+                @Override
+                protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+                    setTooltip(Tooltip.create(Component.translatable(modeKey() + ".tooltip")));
+                    super.renderWidget(graphics, mouseX, mouseY, partialTick);
+                }
+            }.icon(PipeGui.CYCLE);
+            addRenderableWidget(mode);
+        }
+        if (menu.kind() == PipeType.SATELLITE) {
+            addRenderableWidget(new PipeButton(THEME, accent, leftPos + 44, topPos + 27, 22, 20, Component.literal("-"),
+                    button -> press(LogisticsPipeMenu.BUTTON_SATELLITE_DOWN)));
+            addRenderableWidget(new PipeButton(THEME, accent, leftPos + imageWidth - 66, topPos + 27, 22, 20,
+                    Component.literal("+"), button -> press(LogisticsPipeMenu.BUTTON_SATELLITE_UP)));
+        }
+        if (menu.kind() == PipeType.CRAFTING) {
+            PipeButton satellite = new PipeButton(THEME, accent, leftPos + 147, topPos + top + 24, 21, 14, Component.empty(),
+                    button -> press(hasShiftDown() ? LogisticsPipeMenu.BUTTON_SATELLITE_DOWN
+                            : LogisticsPipeMenu.BUTTON_SATELLITE_UP)) {
+                @Override
+                public Component getMessage() {
+                    // "#", not "S": in the game's font an S beside a digit reads as a 5.
+                    return Component.literal(menu.satellite() == 0 ? "#-" : "#" + menu.satellite());
+                }
+
+                @Override
+                protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+                    setTooltip(Tooltip.create(menu.satellite() == 0
+                            ? Component.translatable("createpipes.gui.satellite.crafting.off")
+                            : Component.translatable("createpipes.gui.satellite.crafting", menu.satellite())));
+                    super.renderWidget(graphics, mouseX, mouseY, partialTick);
+                }
+            }.chosenWhen(() -> menu.satellite() > 0);
+            addRenderableWidget(satellite);
+        }
         lookAtMachine();
+    }
+
+    private void press(int id) {
+        if (minecraft != null && minecraft.gameMode != null)
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
+    }
+
+    private String modeKey() {
+        return menu.kind() == PipeType.SINK
+                ? "createpipes.gui.sink.mode." + LogisticsPipeBlockEntity.SinkMode.byId(menu.mode()).key()
+                : "createpipes.gui.firewall.mode." + (menu.mode() & 1);
     }
 
     @Override
@@ -213,6 +268,10 @@ public class LogisticsPipeScreen extends AbstractContainerScreen<LogisticsPipeMe
                     mouseX, mouseY);
         else if (overBar(mouseX, mouseY) && machine != null && menu.getCarried().isEmpty())
             graphics.renderComponentTooltip(font, barTooltip(), mouseX, mouseY);
+        else if (menu.kind() == PipeType.CRAFTING && hoveredSlot != null && !hoveredSlot.hasItem()
+                && hoveredSlot.index >= LogisticsPipeBlockEntity.BYPRODUCT && hoveredSlot.index < menu.ghostSlotCount()
+                && menu.getCarried().isEmpty())
+            graphics.renderTooltip(font, Component.translatable("createpipes.gui.byproduct"), mouseX, mouseY);
     }
 
     private List<Component> barTooltip() {
@@ -254,7 +313,25 @@ public class LogisticsPipeScreen extends AbstractContainerScreen<LogisticsPipeMe
             }
             int flame = flameColour();
             if (flame != 0)
-                PipeGui.icon(graphics, PipeGui.FLAME, leftPos + 101, topPos + top + 60, 1, flame);
+                PipeGui.icon(graphics, PipeGui.FLAME, leftPos + 101, topPos + top + 64, 1, flame);
+            if (menu.satellite() > 0) {
+                // The row that goes to the satellite, marked in its colour.
+                int mark = PipeGui.accent(PipeType.SATELLITE);
+                int y = topPos + top + 59;
+                graphics.fill(leftPos + 26, y, leftPos + 28, y + 18, mark);
+                graphics.fill(leftPos + 84, y, leftPos + 86, y + 18, mark);
+                PipeGui.icon(graphics, PipeGui.symbol(PipeType.SATELLITE), leftPos + 16, y + 6, 1, mark);
+            }
+        }
+        if (menu.kind() == PipeType.SATELLITE) {
+            PipeGui.well(graphics, THEME, leftPos + 40, topPos + 22, imageWidth - 80, 30);
+        }
+        if (menu.kind() == PipeType.CHASSIS) {
+            PipeGui.well(graphics, THEME, leftPos + 78, topPos + 22, 90, 58);
+            for (int i = 0; i < LogisticsPipeBlockEntity.MODULES; i++) {
+                Slot slot = menu.slots.get(menu.moduleStart() + i);
+                PipeGui.slot(graphics, THEME, leftPos + slot.x - 1, topPos + slot.y - 1);
+            }
         }
         PipeGui.well(graphics, THEME, leftPos + 8, topPos + stripY, imageWidth - 16, 13);
         PipeGui.lamp(graphics, leftPos + 12, topPos + stripY + 4, menu.status());
@@ -298,6 +375,23 @@ public class LogisticsPipeScreen extends AbstractContainerScreen<LogisticsPipeMe
                     machine == null ? THEME.textDim() : THEME.text(), false);
             graphics.drawString(font, font.plainSubstrByWidth(barLine.getString(), room), 34, BAR_Y + 12, barColour, false);
         }
+        if (menu.kind() == PipeType.SATELLITE) {
+            String number = menu.satellite() == 0 ? "-" : String.valueOf(menu.satellite());
+            graphics.pose().pushPose();
+            graphics.pose().translate(imageWidth / 2f, 30, 0);
+            graphics.pose().scale(2f, 2f, 1f);
+            graphics.drawString(font, number, -font.width(number) / 2, 0, accent, false);
+            graphics.pose().popPose();
+            int y = 55;
+            for (var line : font.split(Component.translatable("createpipes.gui.satellite.hint"), imageWidth - 24)) {
+                graphics.drawString(font, line, 12, y, THEME.textDim(), false);
+                y += 8;
+            }
+        }
+        if (menu.kind() == PipeType.CHASSIS) {
+            Component label = Component.translatable("createpipes.gui.modules");
+            graphics.drawString(font, label, 123 - font.width(label) / 2, 25, THEME.textDim(), false);
+        }
         PipeStatus status = menu.status();
         Fault fault = menu.fault();
         boolean wrong = status == PipeStatus.FAULT && fault != Fault.NONE;
@@ -308,10 +402,25 @@ public class LogisticsPipeScreen extends AbstractContainerScreen<LogisticsPipeMe
         if (wrong)
             return;
         Component hint = menu.hasAmounts() ? Component.translatable("createpipes.gui.scroll_amount")
-                : menu.kind() == PipeType.SINK && menu.hasNoFilters() ? Component.translatable("createpipes.gui.sink_default")
+                : menu.kind() == PipeType.SINK ? sinkHint()
+                : menu.kind() == PipeType.FIREWALL ? Component.translatable("createpipes.gui.firewall."
+                        + (menu.hasNoFilters() ? (menu.mode() == 0 ? "none" : "all") : menu.mode() == 0 ? "some" : "rest"))
+                : menu.kind() == PipeType.SATELLITE ? Component.translatable(menu.satellite() == 0
+                        ? "createpipes.gui.satellite.off" : "createpipes.gui.satellite.number", menu.satellite())
+                : menu.kind() == PipeType.CHASSIS && menu.hasModule(ModuleItem.Kind.SINK) && menu.hasNoFilters()
+                        ? Component.translatable("createpipes.gui.sink_default")
                 : null;
         if (hint != null)
             graphics.drawString(font, hint, imageWidth - 12 - font.width(hint), stripY + 3, THEME.textDim(), false);
+    }
+
+    @Nullable
+    private Component sinkHint() {
+        return switch (LogisticsPipeBlockEntity.SinkMode.byId(menu.mode())) {
+            case ITEMS -> menu.hasNoFilters() ? Component.translatable("createpipes.gui.sink_default") : null;
+            case CONTENTS -> Component.translatable("createpipes.gui.sink.contents");
+            case MODS -> Component.translatable("createpipes.gui.sink.mods");
+        };
     }
 
     // ------------------------------------------------------------------ input

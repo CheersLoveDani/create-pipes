@@ -21,7 +21,8 @@ glass-windowed pipes, sorted, painted, sped up and delivered. Extraction is powe
 extractor pipes carry a cog that meshes with any cogwheel, and the faster it turns, the more they
 pull and the faster the items fly.
 
-- **14 pipes** with BuildCraft's rules for connecting, routing and item speed
+- **17 pipes** with BuildCraft's rules for connecting, routing and item speed, and **9 logistics pipes**
+  that turn them into a network you can order from
 - **No new materials and no world generation**: every recipe uses vanilla items, plus a Create
   cogwheel for the three powered pipes
 - **Works with what you have**: any inventory, hoppers, Create funnels, chutes, depots and vaults
@@ -78,7 +79,53 @@ filtered extractor shows its three modes side by side.
 | **Lapis** | Lapis block | Paints passing items with its colour. |
 | **Daizuli** | Lapis block + diamond | Sends items painted in its colour out of one side, all others elsewhere. |
 
-⚙ = needs rotational force. The five logistics pipes have [their own section](#logistics-pipes).
+| **Stripes** | Yellow dye + piston | The working end of a line: places the blocks that reach it, and breaks the block in front on a redstone pulse. |
+| **Gate** | Redstone torch + comparator | Gives a redstone signal for what happens in it, and holds items back on a signal. |
+| **Teleport** | Netherite ingot, ender pearls, glass | Items come out of another teleport pipe on the same channel, at any distance. Makes 4. |
+
+⚙ = needs rotational force. The logistics pipes have [their own section](#logistics-pipes).
+
+### Teleport, gate and stripes pipes
+
+![The teleport pipe's screen](docs/images/teleport_screen.png) ![The gate pipe's screen](docs/images/gate_screen.png)
+
+**Teleport pipe.** Right-click to set a channel from 0 to 9999 (click or scroll for 1, Shift for 10,
+Ctrl for 100). What enters one teleport pipe comes out of another on the same channel, however
+far away and in whatever dimension, as long as that pipe is loaded. With several receivers, items
+take turns. With none, or with the far chunk unloaded, items wait inside the sending pipe: nothing
+is lost and no chunk is kept loaded. Each pipe sends, receives or does both.
+
+A channel is **private** to whoever placed the pipe, so two players can both use channel 7.
+Switch a pipe to **public** and it joins everyone's public pipes on that number. Only the owner
+(or an operator) can change a private pipe. A logistics network treats a linked pair as one
+connection: stock on the far side shows up in a Request Pipe's list, and orders and their items
+cross by themselves (within one dimension).
+
+**Gate pipe.** Two rows of choices. *Redstone signal while*: items are flowing through, or the
+inventory next to it is full, is empty, or holds a chosen item. *Hold items*: never, while powered,
+or while unpowered; held items wait inside the pipe. The gate's own signal counts as power, so a
+gate set to *Full* and *Powered* stops its line when the chest fills up and starts it again when
+there is room.
+
+**Stripes pipe.** At the open end of a line it places each block item that arrives in front of
+itself, one block per stack, and sends the rest of the stack back. Items that are not blocks drop
+out in front. A redstone pulse makes it break the block in front and send the drops back down the
+line (never bedrock, liquids or blocks with contents; `stripesBreakBlocks` turns breaking off).
+It joins pipes only, and in the middle of a line it is an ordinary pipe.
+
+### Plugs and facades
+
+![A plug in a pipe and facades on two others](docs/images/covers.png)
+
+- **Pipe Plug** (andesite alloy over planks, makes 8): right-click a side or an arm of a pipe and
+  that side joins nothing any more, neither pipe nor inventory. Use it to run two lines side by
+  side or to keep a pipe out of a chest it passes.
+- **Pipe Facade** (paper, andesite alloy, paper, makes 6): right-click any plain, whole block and
+  the stack takes its look. Right-click a side of a pipe to fit one: a thin plate of that block
+  that hides the pipe from that side. Facades do not stop the pipe joining anything.
+
+Sneak-right-click with an empty hand takes a plug or facade off again. Both drop when the pipe is
+broken. Geared pipes (extractor, emerald, obsidian, booster) take neither.
 
 ### Which pipes connect
 
@@ -141,10 +188,10 @@ line fast. Every tier is its own item, crafted from the one below it.
 
 | Pipe | Made from | Needs | Pulls | Stress |
 |---|---|---|---|---|
-| Extractor / Emerald | planks or emerald, glass, cogwheel | any rotation | 0.2 items/s | 1 SU/RPM |
-| Andesite ... | the basic pipe + andesite alloy + large cogwheel (crafting table) | 32 RPM | 0.8 items/s | 2 SU/RPM |
-| Brass ... | a **Deployer** applies a brass sheet to the andesite pipe | 64 RPM | 3.2 items/s | 4 SU/RPM |
-| Precision ... | **Mechanical Crafters**: brass pipe, precision mechanism, electron tube, two brass sheets | 128 RPM | 1.6 to 25.6 items/s | 0.5 to 8 SU/RPM |
+| Extractor Pipe / Emerald Pipe | planks or emerald, glass, cogwheel | any rotation | 0.2 items/s | 1 SU/RPM |
+| Andesite Extractor Pipe / Andesite Emerald Pipe | the basic pipe + andesite alloy + large cogwheel (crafting table) | 32 RPM | 0.8 items/s | 2 SU/RPM |
+| Brass Extractor Pipe / Brass Emerald Pipe | a **Deployer** applies a brass sheet to the andesite pipe | 64 RPM | 3.2 items/s | 4 SU/RPM |
+| Precision Extractor Pipe / Precision Emerald Pipe | **Mechanical Crafters**: brass pipe, precision mechanism, electron tube, two brass sheets | 128 RPM | 1.6 to 25.6 items/s | 0.5 to 8 SU/RPM |
 
 - Below its minimum speed a tier does nothing. Goggles say so.
 - Stress is per RPM, so run a pipe at its minimum speed: faster only costs more.
@@ -161,10 +208,10 @@ gate. Standing still, or below its minimum speed, it is a plain pipe.
 
 | Pipe | Made from | Works from | Gains up to | Fastest throw | Stress |
 |---|---|---|---|---|---|
-| Booster | cobblestone pipe, two golden sheets, two shafts (makes 2) | any speed | 64 RPM | 1.5 blocks/s | 1 SU/RPM |
-| Andesite Booster | booster + andesite alloy + large cogwheel | 32 RPM | 128 RPM | 3 blocks/s | 2 SU/RPM |
-| Brass Booster | a **Deployer** applies a brass sheet to the andesite booster | 64 RPM | 256 RPM | 6 blocks/s | 4 SU/RPM |
-| Precision Logistics Booster | **Mechanical Crafters**: brass booster, electron tube, brass sheets, precision mechanism | 128 RPM | 256 RPM | 6 blocks/s, for every logistics pipe joined to it | 8 SU/RPM |
+| Booster Pipe | cobblestone pipe, two golden sheets, two shafts (makes 2) | any speed | 64 RPM | 1.5 blocks/s | 1 SU/RPM |
+| Andesite Booster Pipe | booster + andesite alloy + large cogwheel | 32 RPM | 128 RPM | 3 blocks/s | 2 SU/RPM |
+| Brass Booster Pipe | a **Deployer** applies a brass sheet to the andesite booster | 64 RPM | 256 RPM | 6 blocks/s | 4 SU/RPM |
+| Precision Logistics Booster Pipe | **Mechanical Crafters**: brass booster, electron tube, brass sheets, precision mechanism | 128 RPM | 256 RPM | 6 blocks/s, for every logistics pipe joined to it | 8 SU/RPM |
 
 ## Logistics pipes
 
@@ -253,7 +300,8 @@ Pipe makes is ordered from that one in turn, as many steps deep as it takes. If 
 chain is lacking, nothing moves and you are told what was missing.
 
 - Finished output already lying in the machine is used before anything new is made.
-- By-products (the seeds a millstone gives with flour) are taken out and treated as loose items.
+- By-products (the seeds a millstone gives with flour) are taken out and treated as loose items,
+  unless someone ordered them, see [More logistics pipes](#more-logistics-pipes).
 - A line that ends somewhere else works too: if the result comes back into the network loose,
   say off the end of a belt through a funnel, it is sent to whoever ordered it.
 - Breaking a Logistics Crafting Pipe drops what it was holding for its machine and forgets its open orders.
@@ -262,6 +310,48 @@ chain is lacking, nothing moves and you are told what was missing.
 first one whose filters name it, else one without filters. Sinks with no room are passed over. This
 is how items coming in from belts, funnels or extractor pipes find a home, and where an order goes
 that does not fit where it was sent. With no sink, loose items behave as in any other pipe.
+
+### More logistics pipes
+
+![The new logistics pipes](docs/images/new_pipes.png)
+
+**Stock only.** The grid button beside *Request* on the request screen switches crafting off: an
+order is then met from stock or not at all. **Favourites.** Middle-click an item in the list to
+star it. Starred items come first in every sort order, and the *Stars* view shows only them. The
+stars are kept on your computer (`config/createpipes-favourites.txt`), so they follow you to
+every world.
+
+**By-products.** The two slots under a Crafting Pipe's output name other things each craft leaves
+behind (the seeds with the flour). They appear in the request list and can be ordered; ordering
+one runs the machine and the main output waits there for its next order. A by-product nobody
+ordered still leaves as a loose item. The *offer* in the output slot fills them in for Create
+recipes that always give more than one thing, and for crafter recipes whose ingredients leave
+something behind (honey bottles give sugar and the empty bottles).
+
+**Logistics Satellite Pipe** (brass sheet, Logistics Pipe, transmitter). A second way in. Give it
+a number, give a Crafting Pipe the same number with its **#** button, and that pipe's bottom row
+of inputs is delivered to the satellite instead. A furnace is the usual case: the Crafting Pipe
+sits under it, where fuel goes in and ingots come out, and the satellite on top puts the ore in.
+
+**Logistics Firewall Pipe** (brass sheet, Logistics Pipe, iron bars). Splits a network. Orders,
+stock lists and loose items cross it only for the items it lists (*Allow*), or for everything but
+those (*Block*). It joins pipes only.
+
+![The chassis pipe's screen](docs/images/chassis_screen.png)
+
+**Logistics Chassis Pipe** (brass sheet, Logistics Pipe, brass casing). One pipe that does several
+jobs on one inventory, set by up to four **module cards** (brass sheet, paper and one more part):
+
+| Module | Extra part | What it makes the chassis do |
+|---|---|---|
+| **Provider Module** | Electron tube | Offer what is in the inventory, like a Provider Pipe. |
+| **Sink Module** | Brass funnel | Take in loose items it lists, or anything if it lists nothing. |
+| **Polymorphic Sink Module** | Brass funnel, comparator | Take in more of whatever the inventory already holds. |
+| **Mod Sink Module** | Brass funnel, book | Take in anything from the same mods as the items it lists. |
+| **Extractor Module** | Electron tube, hopper | Push out whatever another pipe on the network has a place for. |
+
+The **Logistics Sink Pipe** has the same three ways of choosing built in: its button cycles
+*Listed*, *Contents* and *By mod*.
 
 Create's own packages, packagers, frogports and stock tickers are untouched and still work with
 every pipe, see the next section.
@@ -296,7 +386,7 @@ Sophisticated Storage, Storage Drawers and so on. Beyond that:
 |---|---|
 | **Create** | Wrench, Engineer's Goggles, stress values and tooltips. **Filter items work in pipe filters**: put a List, Attribute or Package Filter in a diamond or emerald pipe slot and it matches whatever that filter matches. Pipes keep their items when moved by a contraption. |
 | **JEI** | Drag an item from the item list straight into a filter slot. Recipes show up as normal crafting recipes. |
-| **Jade** | Looking at a pipe shows how many items it is carrying. |
+| **Jade** | Looking at a pipe shows how many items it is carrying, a teleport pipe's channel and a gate pipe's state. |
 | **Inventory Profiles Next** | Sorting and move-all only touch your own inventory on pipe screens, never the filter slots. |
 | **Mouse Tweaks** | Wheel scrolling is turned off on pipe screens for the same reason. |
 | **Carry On** | Powered pipes cannot be picked up (a carried kinetic block keeps stale rotation data); other pipes can, with their contents. |
@@ -325,6 +415,7 @@ pipe for data packs and other mods.
 |---|---|---|
 | `speedMultiplier` | 1.0 | Multiplies item speed in every pipe. |
 | `maxStacksPerPipe` | 64 | Stacks one pipe holds before refusing more. |
+| `stripesBreakBlocks` | true | Whether a stripes pipe breaks the block in front of it on a redstone pulse. |
 | `bounceWhenBlocked` | false | If true, an item with no way forward turns back once before it drops, so a backed-up line returns items to their source instead of spilling them. |
 | `energyPerRpm` | 0.125 | Energy an obsidian pipe gains per tick per RPM (10 energy per item and block of reach). |
 | `obsidianRange` | 4 | Reach of a powered obsidian pipe, in blocks. |

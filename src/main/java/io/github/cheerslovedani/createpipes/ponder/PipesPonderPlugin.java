@@ -64,6 +64,21 @@ public class PipesPonderPlugin implements PonderPlugin {
         scenes.forComponents(ModBlocks.tierEntry(PipeType.BOOSTER, ExtractionTier.PRECISION), pipe(PipeType.LOGISTICS),
                         pipe(PipeType.BOOSTER))
                 .addStoryBoard("booster_pipe/network", PipeScenes::boosterNetwork);
+        scenes.forComponents(pipe(PipeType.TELEPORT))
+                .addStoryBoard("teleport_pipe/link", PipeScenes::teleport, AllCreatePonderTags.LOGISTICS);
+        scenes.forComponents(pipe(PipeType.GATE))
+                .addStoryBoard("gate_pipe/signal", PipeScenes::gate, AllCreatePonderTags.LOGISTICS);
+        scenes.forComponents(pipe(PipeType.STRIPES))
+                .addStoryBoard("stripes_pipe/work", PipeScenes::stripes, AllCreatePonderTags.LOGISTICS);
+        scenes.forComponents(pipe(PipeType.FIREWALL))
+                .addStoryBoard("firewall_pipe/split", PipeScenes::firewall);
+        scenes.forComponents(pipe(PipeType.SATELLITE), pipe(PipeType.CRAFTING))
+                .addStoryBoard("satellite_pipe/second_input", PipeScenes::satellite);
+        scenes.forComponents(pipe(PipeType.CHASSIS))
+                .addStoryBoard("chassis_pipe/modules", PipeScenes::chassis);
+        scenes.forComponents(io.github.cheerslovedani.createpipes.registry.ModItems.PIPE_PLUG,
+                        io.github.cheerslovedani.createpipes.registry.ModItems.PIPE_FACADE)
+                .addStoryBoard("pipe_plug/covers", PipeScenes::covers);
         scenes.forComponents(pipe(PipeType.LAPIS), pipe(PipeType.DAIZULI))
                 .addStoryBoard("lapis_pipe/colours", PipeScenes::colours);
     }

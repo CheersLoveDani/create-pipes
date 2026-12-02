@@ -35,6 +35,7 @@ public record PipeItemsPayload(List<Entry> entries) implements CustomPacketPaylo
             TravellingItem item = new TravellingItem(stack.copy(), speed);
             item.colour = colour;
             item.progress = progress;
+            item.centreDone = progress >= 0.5f; // it appeared at the centre
             item.input = TravellingItem.side(input, net.minecraft.core.Direction.NORTH);
             item.output = TravellingItem.side(output, null);
             return item;

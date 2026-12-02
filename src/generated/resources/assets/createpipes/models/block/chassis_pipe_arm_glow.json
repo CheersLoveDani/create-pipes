@@ -1,0 +1,6 @@
+{
+  "parent": "createpipes:block/pipe/arm_light",
+  "textures": {
+    "light": "createpipes:block/chassis_pipe_glow"
+  }
+}

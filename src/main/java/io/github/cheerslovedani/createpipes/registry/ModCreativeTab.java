@@ -29,6 +29,10 @@ public final class ModCreativeTab {
                                     output.accept(ModBlocks.item(type, tier));
                         }
                         output.accept(ModItems.WIRELESS_REQUESTER.asStack());
+                        output.accept(ModItems.PIPE_PLUG.asStack());
+                        output.accept(ModItems.PIPE_FACADE.asStack());
+                        for (var module : ModItems.MODULES.values())
+                            output.accept(module.asStack());
                     })
                     .build());
 
