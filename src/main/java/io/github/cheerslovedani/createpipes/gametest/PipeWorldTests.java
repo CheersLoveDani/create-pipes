@@ -30,6 +30,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -342,5 +343,22 @@ public final class PipeWorldTests {
             helper.assertTrue(helper.getBlockState(at(3, 2)).isAir(), "nothing was placed");
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(deny);
         });
+    }
+
+    /**
+     * An inventory that appears without telling its neighbours, as a storage proxy does when its
+     * network comes up: the pipe's second look joins it.
+     */
+    @GameTest(template = EMPTY)
+    public static void aPipeLooksAgainAtAnInventoryThatWasNotReady(GameTestHelper helper) {
+        pipe(helper, at(1, 2), PipeType.COBBLESTONE);
+        BlockPos pipe = helper.absolutePos(at(1, 2));
+        BlockPos chest = pipe.above();
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        level.setBlock(chest, Blocks.BARREL.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        helper.assertTrue(!ItemPipeBlock.isConnected(level.getBlockState(pipe), Direction.UP), "nobody told the pipe");
+        level.getBlockState(pipe).tick(level, pipe, level.random);
+        helper.assertTrue(ItemPipeBlock.isConnected(level.getBlockState(pipe), Direction.UP), "its second look joins them");
+        helper.succeed();
     }
 }

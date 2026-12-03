@@ -404,8 +404,10 @@ pipe for data packs and other mods.
 - **Extraction is paced by tier, not by energy.** Items always launch at 1 block a second.
 - **Emerald pipes** cost the same energy per item as extractor pipes, and filters can be in any slot.
 - **Diamond pipes** pick at random among several matching sides instead of alternating.
-- **Not included:** fluid and power pipes (Create has pipes and shafts), stripes and emzuli pipes,
-  pipe painting, gates and facades.
+- **Gates are a pipe, not a part fitted to one:** the Gate Pipe gives and takes redstone signals;
+  there are no wires or logic gates. Facades are thin plates on single sides.
+- **Not included:** fluid and power pipes (Create has pipes and shafts), emzuli pipes and pipe
+  painting.
 
 ## Configuration
 

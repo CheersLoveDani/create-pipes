@@ -46,7 +46,9 @@
 - Sounds of the mod's own, so subtitles read "Teleport Pipe sends" and "Pipe cover fitted".
 - Jade shows a teleport pipe's channel and link, and what a gate pipe is doing.
 - A facade of a glowing block gives that block's light.
-- 54 new game tests (209 in all) in five new test classes: one sends items to the Nether, one
+- A pipe looks a second time at an inventory that was not ready when it was placed, such as a
+  Tom's Simple Storage Inventory Proxy, and joins it.
+- 55 new game tests (210 in all) in five new test classes: one sends items to the Nether, one
   runs a real furnace through a crafting pipe and a satellite.
 
 ## 0.4.0

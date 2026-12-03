@@ -70,6 +70,7 @@ public class ItemPipeBlock extends Block implements SimpleWaterloggedBlock, IWre
             BlockStateProperties.SOUTH, BlockStateProperties.WEST, BlockStateProperties.EAST
     };
     private static final VoxelShape[] SHAPES = new VoxelShape[64];
+    private static final int RETRY_TICKS = 40;
 
     protected final PipeType type;
 
@@ -219,9 +220,45 @@ public class ItemPipeBlock extends Block implements SimpleWaterloggedBlock, IWre
         if (side == null)
             return state;
         boolean connected = connectsTo(level, pos, state, side);
+        if (!connected)
+            lookAgainLater(level, pos, side);
         if (connected == isConnected(state, side))
             return state;
         return afterConnectionChange(state.setValue(sideProperty(side), connected));
+    }
+
+    /**
+     * Some inventories are not ready when they are placed, and say nothing when they are: a
+     * storage network's proxy has no slots until it has found its network. A pipe with a block
+     * entity beside it that it did not join looks once more, two seconds on.
+     */
+    private void lookAgainLater(Level level, BlockPos pos, Direction side) {
+        if (level.isClientSide || !type.connectsToInventories())
+            return;
+        BlockState neighbour = level.getBlockState(pos.relative(side));
+        if (neighbour.hasBlockEntity() && !(neighbour.getBlock() instanceof ItemPipeBlock))
+            level.scheduleTick(pos, this, RETRY_TICKS);
+    }
+
+    @Override
+    protected void tick(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos,
+                        net.minecraft.util.RandomSource random) {
+        BlockState updated = afterConnectionChange(withConnections(state, level, pos));
+        if (updated != state)
+            level.setBlock(pos, updated, Block.UPDATE_ALL);
+        if (!type.connectsToInventories())
+            return;
+        // An inventory with no slots yet may still get some: keep looking while there is one.
+        for (Direction side : DIRECTIONS) {
+            if (isConnected(updated, side) || !allowsSide(updated, side) || plugged(level, pos, side)
+                    || level.getBlockState(pos.relative(side)).getBlock() instanceof ItemPipeBlock)
+                continue;
+            IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, pos.relative(side), side.getOpposite());
+            if (handler != null && handler.getSlots() == 0) {
+                level.scheduleTick(pos, this, RETRY_TICKS);
+                return;
+            }
+        }
     }
 
     // ------------------------------------------------------------------ interaction
@@ -268,6 +305,10 @@ public class ItemPipeBlock extends Block implements SimpleWaterloggedBlock, IWre
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
         if (!level.isClientSide && !onlyLamps(oldState, state))
             PipeRoutes.changed();
+        if (!state.is(oldState.getBlock()))
+            for (Direction side : DIRECTIONS)
+                if (!isConnected(state, side))
+                    lookAgainLater(level, pos, side);
         super.onPlace(state, level, pos, oldState, isMoving);
     }
 
